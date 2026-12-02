@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, Clock } from 'lucide-vue-next'
+import { ArrowLeft, ArrowUpRight, Clock } from '@lucide/vue'
 import { getArticleBySlug, getRelatedArticles, getServiceById } from '~/content'
 import type { LocaleCode, Service } from '~/types/domain'
 import { formatDateLocalized, getLocalizedList, getLocalizedText } from '~/utils/formatting'

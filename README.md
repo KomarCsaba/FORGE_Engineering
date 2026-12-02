@@ -55,9 +55,9 @@ A vizuális rendszer a svájci tipográfiai rácsokat, a brutalista betonarchite
 - **Keretrendszer:** Nuxt 4 (`^4.7.1`), Vue 3 Composition API (`<script setup lang="ts">`)
 - **Nyelv és validáció:** TypeScript (`strict: true`), Zod (`^4.3.5`)
 - **Stílusrendszer:** Tailwind CSS v4 (`@tailwindcss/vite`) + egyedi CSS designrendszer (`app/assets/css/main.css`)
-- **Állapotkezelés és segédek:** Pinia (`@pinia/nuxt`), VueUse (`@vueuse/nuxt`), GSAP (`^3.15.1`), Lucide Icons (`lucide-vue-next`)
-- **Többnyelvűség és média:** `@nuxtjs/i18n` (`^10.7.0`), `@nuxt/image` (`^2.2.1`)
-- **Minőségbiztosítás és tesztelés:** ESLint (`@nuxt/eslint`), Vitest, Playwright, `@axe-core/playwright`, GitHub Actions CI
+- **Állapotkezelés és segédek:** Pinia (`@pinia/nuxt`), VueUse (`@vueuse/nuxt`), GSAP (`^3.15.1` dinamikus importtal), Lucide Icons (`@lucide/vue`)
+- **Többnyelvűség és média:** `@nuxtjs/i18n` (`^10.7.0`), `@nuxt/image` (`^2.2.1`) + `sharp` reszponzív WebP-generálás
+- **Minőségbiztosítás és tesztelés:** ESLint 10 (`@nuxt/eslint`), Vitest, Playwright, `@axe-core/playwright`, GitHub Actions CI (`0` ismert `npm audit` sérülékenység)
 
 ## 5. Funkciók és oldaltérkép
 
@@ -158,21 +158,36 @@ npm run test:e2e
 
 ## 11. Képek forrásai és vizuális állapot
 
-A projektben használt vizuális anyagok helyben tároltak (`public/images/`):
+A projektben használt vizuális anyagok helyben tároltak (`public/images/`), és a `scripts/optimize-images.mjs` szkripttel (`sharp`) progresszív JPEG-re optimalizáltak, majd `@nuxt/image` (`/_ipx/`) segítségével reszponzív WebP változatokban szolgálódnak ki:
 
-- **11 egyedi generált építészeti és ipari fotó (`.jpg`):** `forge-hero-steel.jpg`, `forge-studio-engineering.jpg`, `vector-logistics-cover.jpg`, `atlas-industrial-cover.jpg`, `horizon-residential-cover.jpg`, `foundry-04-cover.jpg`, `gridworks-facility-cover.jpg`, `dockside-logistics-cover.jpg`, `urban-core-retrofit-cover.jpg`, `interior-highbay-truss.jpg`, `interior-crane-bay.jpg`.
-- **5 egyedi építészeti nézet- és metszetrajz (`.svg`):** A fennmaradó 5 projekt (`Meridian Business Campus`, `Northline Distribution Center`, `Axis Commercial Center`, `Silverline Manufacturing`, `Terracon Research Center`) egyedi homlokzati/metszeti nézetrajzot kapott az azonos csarnokfotók ismétlésének elkerülése érdekében, mivel az AI-képgeneráló modell kvótakerete (HTTP 429) a további fotók generálása közben kimerült.
+- **23 egyedi generált építészeti, belső téri és kivitelezési fotó (`.jpg`):**
+  - *Hero és tervezőiroda (2 db):* `forge-hero-steel.jpg`, `forge-studio-engineering.jpg`.
+  - *Mind a 12 referencia-projekt egyedi borítófotója (12 db):* `vector-logistics-cover.jpg`, `atlas-industrial-cover.jpg`, `meridian-campus-cover.jpg`, `northline-distribution-cover.jpg`, `horizon-residential-cover.jpg`, `foundry-04-cover.jpg`, `gridworks-facility-cover.jpg`, `axis-commercial-cover.jpg`, `silverline-manufacturing-cover.jpg`, `terracon-research-cover.jpg`, `dockside-logistics-cover.jpg`, `urban-core-retrofit-cover.jpg`.
+  - *Belső téri, kivitelezési és szerkezeti részletfotók (9 db):* `interior-highbay-truss.jpg`, `interior-crane-bay.jpg`, `interior-logistics-docks.jpg`, `interior-office-concrete.jpg`, `interior-research-lab.jpg`, `construction-steel-erection.jpg`, `construction-substructure.jpg`, `detail-facade-curtainwall.jpg`, `detail-mep-corridor.jpg`.
+- **5 egyedi építészeti nézet- és metszetrajz (`.svg`):** `meridian-campus-elevation.svg`, `northline-distribution-elevation.svg`, `axis-commercial-elevation.svg`, `silverline-manufacturing-elevation.svg`, `terracon-research-elevation.svg` (a projektgalériák kiegészítő műszaki rajzlemezei).
 - **4 műszaki csomóponti rajzlemez (`.svg`):** `truss-connection-detail.svg`, `industrial-slab-joint.svg`, `mep-corridor-section.svg`, `curtainwall-thermal-node.svg`.
 - **6 csapatprofil-monogram:** Az `app/pages/team.vue` oldalon ipari monogram-panelek szerepelnek valós személyek vagy portrék helyett.
 
-## 12. Vercel- és Netlify-deploy
+## 12. Mérési eredmények (Lighthouse – `/hu` főoldal)
+
+Helyi `node .output/server/index.mjs` produkciós szerveren (`http://127.0.0.1:3147/hu`) futtatott Lighthouse-mérések:
+
+| Nézet | Performance | Accessibility | Best Practices | SEO | FCP | LCP | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Asztali (Desktop) | **95** | **100** | **100** | **69**\* | 0.3 s | 1.5 s | 0.024 |
+| Mobilos (Mobile) | **75** | **100** | **100** | **69**\* | 1.4 s | 7.5 s | 0 |
+
+\* *Megjegyzés a SEO-értékhez:* A `69`-es SEO-pontszám kizárólag a demonstrációs jelleg miatti szándékos `noindex, nofollow` és `Disallow: /` (`is-crawlable`) tiltás következménye. A mobilos LCP értéke a helyi HTTP/1.1 szerver szimulált 4G fojtása alatt mérve alakult ki.
+
+## 13. Vercel- és Netlify-deploy
 
 A projekt külső adatbázis és fizetős szolgáltatás nélkül, ingyenesen telepíthető:
 
+- **Környezeti változók (fontos):** Telepítéskor **mindenképpen állítsa be a `NUXT_PUBLIC_SITE_URL` változót a tényleges éles domainre** (pl. `https://forge-demo.vercel.app` vagy `https://forge-demo.netlify.app`), különben a canonical, Open Graph, `hreflang` és `sitemap.xml` URL-ek az alapértelmezett példa-domainre (`https://forge-engineering.example.com`) mutatnak. Az indexelés tiltásához hagyja a `NUXT_PUBLIC_ALLOW_INDEXING=false` értéken.
 - **Netlify:** A repó tartalmazza a `netlify.toml` konfigurációt (`npm run generate`, publish könyvtár: `.output/public`).
-- **Vercel:** Csatlakoztassa a repót a Vercel Nuxt presetjével (`nuxt build` vagy statikus `nuxt generate`), állítsa be opcionálisan a `NUXT_PUBLIC_SITE_URL` és `NUXT_PUBLIC_ALLOW_INDEXING=false` változókat.
+- **Vercel:** Csatlakoztassa a repót a Vercel Nuxt presetjével (`nuxt build` vagy statikus `nuxt generate`), és adja meg a fenti környezeti változókat (`.env.example`).
 
-## 13. Demonstrációs korlátozások
+## 14. Demonstrációs korlátozások
 
 - Az ajánlatkérési, kapcsolatfelvételi és karrieroldali űrlapok nem küldenek adatot külső szerverre és nem tárolnak személyes adatokat.
 - A fiktív vállalat nem nyújt valós mérnöki tervezési, statikai vagy kivitelezési szolgáltatást.

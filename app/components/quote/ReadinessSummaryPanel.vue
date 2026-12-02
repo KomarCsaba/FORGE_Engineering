@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckCircle2, FileText, Layers } from 'lucide-vue-next'
+import { CheckCircle2, FileText, Layers } from '@lucide/vue'
 import type { LocaleCode } from '~/types/domain'
 import type { QuoteSelection, ReadinessAssessment } from '~/types/quote'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'

@@ -144,6 +144,30 @@ export function validateStep2Services(selection: QuoteSelection): FieldValidatio
 }
 
 /**
+ * Szigorú naptári dátum-ellenőrzés (ÉÉÉÉ-HH vagy ÉÉÉÉ-HH-NN).
+ * Elutasítja a hibás hónapokat (pl. 2027-99, 2027-00) és a nem létező napokat (pl. 2026-02-30).
+ */
+export function isValidCalendarYearMonthOrDate(raw: string): boolean {
+  const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(raw.trim())
+  if (!match) return false
+
+  const year = Number.parseInt(match[1]!, 10)
+  const month = Number.parseInt(match[2]!, 10)
+  const day = match[3] ? Number.parseInt(match[3], 10) : 1
+
+  if (year < 2020 || year > 2050) return false
+  if (month < 1 || month > 12) return false
+  if (day < 1 || day > 31) return false
+
+  const utcDate = new Date(Date.UTC(year, month - 1, day))
+  return (
+    utcDate.getUTCFullYear() === year &&
+    utcDate.getUTCMonth() === month - 1 &&
+    utcDate.getUTCDate() === day
+  )
+}
+
+/**
  * Ellenőrzi a kezdő és befejezési dátum (YYYY-MM vagy YYYY-MM-DD) érvényességét és sorrendjét.
  */
 export function validateQuoteDateRange(
@@ -151,24 +175,23 @@ export function validateQuoteDateRange(
   targetCompletion: string,
 ): FieldValidationResult {
   const errors: Record<string, LocalizedText> = {}
-  const datePattern = /^\d{4}-\d{2}(-\d{2})?$/
 
-  if (!plannedStart || !datePattern.test(plannedStart)) {
+  if (!plannedStart || !isValidCalendarYearMonthOrDate(plannedStart)) {
     errors.plannedStart = {
-      hu: 'Adjon meg érvényes tervezett kezdési időpontot (ÉÉÉÉ-HH).',
-      en: 'Enter a valid planned start month (YYYY-MM).',
+      hu: 'Adjon meg érvényes naptári kezdési időpontot (ÉÉÉÉ-HH, hónap 01–12).',
+      en: 'Enter a valid calendar start month (YYYY-MM, month 01–12).',
     }
   }
-  if (!targetCompletion || !datePattern.test(targetCompletion)) {
+  if (!targetCompletion || !isValidCalendarYearMonthOrDate(targetCompletion)) {
     errors.targetCompletion = {
-      hu: 'Adjon meg érvényes célzott befejezési időszakot (ÉÉÉÉ-HH).',
-      en: 'Enter a valid target completion month (YYYY-MM).',
+      hu: 'Adjon meg érvényes naptári befejezési időszakot (ÉÉÉÉ-HH, hónap 01–12).',
+      en: 'Enter a valid calendar completion month (YYYY-MM, month 01–12).',
     }
   }
 
   if (!errors.plannedStart && !errors.targetCompletion) {
-    const startNorm = plannedStart.slice(0, 7)
-    const endNorm = targetCompletion.slice(0, 7)
+    const startNorm = plannedStart.trim().slice(0, 7)
+    const endNorm = targetCompletion.trim().slice(0, 7)
     if (endNorm <= startNorm) {
       errors.targetCompletion = {
         hu: 'A célzott befejezési időpontnak a tervezett kezdés után kell lennie.',
@@ -413,13 +436,46 @@ export function validateQuoteStep(step: number, selection: QuoteSelection): Fiel
     case 4:
       return validateStep4Readiness(selection)
     case 5:
-      // Az 5. lépés (demonstrációs fájlcsatolás) opcionális
+      // Az 5. lépés (demonstrációs fájlcsatolás) opcionális, de ellenőrizzük az elemek integritását
+      if (selection.documents.length > SITE_CONFIG.maxUploadFileCount) {
+        return {
+          valid: false,
+          errors: {
+            documents: {
+              hu: `Legfeljebb ${SITE_CONFIG.maxUploadFileCount} demonstrációs dokumentum csatolható.`,
+              en: `Up to ${SITE_CONFIG.maxUploadFileCount} demonstration documents are allowed.`,
+            },
+          },
+        }
+      }
       return { valid: true, errors: {} }
     case 6:
       return validateStep6Contact(selection.contact)
     default:
       return { valid: true, errors: {} }
   }
+}
+
+/**
+ * Szekvenciálisan ellenőrzi az 1..maxStep lépések érvényességét.
+ * Visszaadja az első hibás lépés sorszámát, hogy visszalépés után se lehessen érvénytelen adatot átugrani.
+ */
+export function validateQuoteStepsRange(
+  selection: QuoteSelection,
+  fromStep = 1,
+  toStep = 6,
+): { valid: boolean; firstInvalidStep: number | null; errors: Record<string, LocalizedText> } {
+  for (let step = fromStep; step <= toStep; step += 1) {
+    const res = validateQuoteStep(step, selection)
+    if (!res.valid) {
+      return {
+        valid: false,
+        firstInvalidStep: step,
+        errors: res.errors,
+      }
+    }
+  }
+  return { valid: true, firstInvalidStep: null, errors: {} }
 }
 
 export function createDemoContactPreset(locale: LocaleCode): QuoteContactInfo {

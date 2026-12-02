@@ -1,9 +1,9 @@
 /**
  * SSR-kompatibilis, precíz és mechanikus karakterű GSAP animációs segédcomposable.
- * Tiszteletben tartja a prefers-reduced-motion beállítást, és komponenslebontáskor takarít.
+ * Dinamikusan tölti be a GSAP-ot onMounted-ban, így nem terheli a kezdeti JS-csomagot,
+ * és tiszteletben tartja a prefers-reduced-motion beállítást.
  */
 
-import gsap from 'gsap'
 import type { Ref } from 'vue'
 
 export function useForgeMotion() {
@@ -13,32 +13,36 @@ export function useForgeMotion() {
   }
 
   /**
-   * Határozott, lineáris belépési animációk a megadott gyökérelem belsejében lévő [data-forge-reveal] elemekhez.
+   * Finom, nem blokkoló belépési animációk a hajtás alatti [data-forge-reveal] elemekhez.
    */
   function useStaggerReveal(containerRef: Ref<HTMLElement | null>) {
-    let ctx: gsap.Context | null = null
+    let revertFn: (() => void) | null = null
 
-    onMounted(() => {
+    onMounted(async () => {
       if (!containerRef.value || prefersReducedMotion()) return
 
-      ctx = gsap.context(() => {
-        const targets = containerRef.value?.querySelectorAll('[data-forge-reveal]')
-        if (!targets || targets.length === 0) return
+      const targets = containerRef.value.querySelectorAll('[data-forge-reveal]')
+      if (!targets || targets.length === 0) return
 
+      const { default: gsap } = await import('gsap')
+      if (!containerRef.value) return
+
+      const ctx = gsap.context(() => {
         gsap.from(targets, {
-          y: 18,
-          opacity: 0,
-          duration: 0.45,
-          stagger: 0.06,
+          y: 12,
+          duration: 0.35,
+          stagger: 0.05,
           ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          clearProps: 'transform',
         })
       }, containerRef.value)
+
+      revertFn = () => ctx.revert()
     })
 
     onUnmounted(() => {
-      ctx?.revert()
-      ctx = null
+      revertFn?.()
+      revertFn = null
     })
   }
 

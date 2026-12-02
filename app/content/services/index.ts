@@ -276,10 +276,10 @@ export const SERVICES: Service[] = [
     },
     image: {
       id: 'srv-img-03',
-      src: '/images/projects/vector-logistics-cover.jpg',
+      src: '/images/projects/construction-steel-erection.jpg',
       alt: {
-        hu: 'Előregyártott betonelemekből és acélból épült létesítmény',
-        en: 'Precast concrete and structural steel facility',
+        hu: 'Nagy fesztávú acélszerkezet és előregyártott vasbeton pillérek szerelése',
+        en: 'Long-span structural steel truss erection on precast concrete columns',
       },
       caption: {
         hu: 'Precíziós szerkezetépítési geometria',
@@ -526,7 +526,7 @@ export const SERVICES: Service[] = [
     },
     image: {
       id: 'srv-img-05',
-      src: '/images/projects/meridian-campus-elevation.svg',
+      src: '/images/projects/meridian-campus-cover.jpg',
       alt: {
         hu: 'Modern irodakomplexum geometrikus homlokzata',
         en: 'Modern corporate office campus geometric facade',
@@ -776,10 +776,10 @@ export const SERVICES: Service[] = [
     },
     image: {
       id: 'srv-img-07',
-      src: '/images/projects/gridworks-facility-cover.jpg',
+      src: '/images/projects/detail-mep-corridor.jpg',
       alt: {
-        hu: 'Műszaki és gépészeti kiszolgáló létesítmény',
-        en: 'Technical utility and mechanical service facility',
+        hu: 'Összehangolt ipari épületgépészeti és kábeltálca-folyosó',
+        en: 'Coordinated industrial MEP piping and cable tray distribution corridor',
       },
       caption: {
         hu: 'Rendszerintegráció és szakági nyomvonalkoordináció',
@@ -901,7 +901,7 @@ export const SERVICES: Service[] = [
     },
     image: {
       id: 'srv-img-08',
-      src: '/images/projects/northline-distribution-elevation.svg',
+      src: '/images/projects/northline-distribution-cover.jpg',
       alt: {
         hu: 'Logisztikai központ strukturált előregyártott homlokzata',
         en: 'Structured precast facade of a logistics distribution center',

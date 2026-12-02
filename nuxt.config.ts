@@ -78,6 +78,12 @@ export default defineNuxtConfig({
     },
   },
 
+  routeRules: {
+    '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/images/**': { headers: { 'cache-control': 'public, max-age=2592000' } },
+  },
+
   nitro: {
     prerender: {
       crawlLinks: true,

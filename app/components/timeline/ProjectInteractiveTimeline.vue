@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Calendar, Layers, Table2 } from 'lucide-vue-next'
+import { Calendar, Layers, Table2 } from '@lucide/vue'
 import type { LocaleCode, ProjectMilestone, ProjectPhase } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 import { calculateMilestonePositions, calculatePhasePositions } from '~/utils/timeline'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, ArrowUpRight, Compass, Cpu, HardHat, Layers } from 'lucide-vue-next'
+import { ArrowRight, ArrowUpRight, Compass, Cpu, HardHat, Layers } from '@lucide/vue'
 import { INDUSTRIES, SERVICES, getFeaturedProjects } from '~/content'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedText } from '~/utils/formatting'
@@ -109,42 +109,42 @@ const serviceQuickLinks = computed(() => SERVICES.slice(0, 4))
   <div ref="heroContainerRef">
     <!-- 00 // ASZIMMETRIKUS GEOMETRIKUS HERO SZAKASZ -->
     <section class="relative forge-grid-dark border-b border-[#383D43] overflow-hidden">
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 lg:py-20">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-12 lg:py-20">
         <!-- Felső műszaki koordináta sáv -->
         <div
           data-forge-reveal
-          class="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b border-[#383D43] font-mono-tech text-[11px] uppercase tracking-[0.14em]"
+          class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-5 sm:pb-6 sm:mb-8 border-b border-[#383D43] font-mono-tech text-[11px] uppercase tracking-[0.14em]"
         >
           <span class="text-[#FF641E]">{{ t('home.heroEyebrow') }}</span>
-          <span class="text-[#A2A8B0]">{{ t('home.heroMeta.coordinateValue') }}</span>
+          <span class="text-[#A2A8B0] hidden sm:inline">{{ t('home.heroMeta.coordinateValue') }}</span>
         </div>
 
-        <!-- Aszimmetrikus fő kompozíció: 7 oszlop tipográfia + adatok / 5+7 vizuális eltolás -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-          <div class="lg:col-span-6 flex flex-col justify-between space-y-8">
+        <!-- Aszimmetrikus fő kompozíció: 6 oszlop tipográfia + adatok / 6 oszlop fotó -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 items-stretch">
+          <div class="lg:col-span-6 flex flex-col justify-between space-y-5 sm:space-y-8">
             <div data-forge-reveal>
-              <h1 class="font-display font-bold uppercase text-5xl sm:text-6xl lg:text-7xl xl:text-[5.25rem] leading-[0.92] tracking-tight text-[#F5F5F2]">
+              <h1 class="font-display font-bold uppercase text-4xl sm:text-6xl lg:text-7xl xl:text-[5.25rem] leading-[0.94] tracking-tight text-[#F5F5F2]">
                 {{ t('home.heroTitle') }}
               </h1>
-              <p class="mt-6 text-lg sm:text-xl text-[#D4D5D0] max-w-xl leading-relaxed">
+              <p class="mt-3 sm:mt-6 text-base sm:text-xl text-[#D4D5D0] max-w-xl leading-snug sm:leading-relaxed">
                 {{ t('home.heroLead') }}
               </p>
 
-              <div class="mt-8 flex flex-wrap gap-3">
-                <NuxtLink :to="localePath('/request-quote')" class="forge-btn-primary">
+              <div class="mt-5 sm:mt-8 flex flex-wrap gap-2.5 sm:gap-3">
+                <NuxtLink :to="localePath('/request-quote')" class="forge-btn-primary !py-3 !px-4 sm:!py-3.5 sm:!px-6">
                   <span>{{ t('home.heroPrimaryCta') }}</span>
                   <ArrowUpRight class="w-4 h-4" aria-hidden="true" />
                 </NuxtLink>
-                <NuxtLink :to="localePath('/projects')" class="forge-btn-secondary-dark">
+                <NuxtLink :to="localePath('/projects')" class="forge-btn-secondary-dark !py-3 !px-4 sm:!py-3.5 sm:!px-6">
                   <span>{{ t('home.heroSecondaryCta') }}</span>
                   <ArrowRight class="w-4 h-4" aria-hidden="true" />
                 </NuxtLink>
               </div>
             </div>
 
-            <!-- Alsó műszaki tájékoztató blokk -->
-            <div data-forge-reveal class="grid grid-cols-1 sm:grid-cols-2 border border-[#383D43] bg-[#22252A]">
-              <div class="p-4 border-b sm:border-b-0 sm:border-r border-[#383D43]">
+            <!-- Alsó műszaki tájékoztató blokk (mobilon kompakt, asztalon teljes rács) -->
+            <div data-forge-reveal class="hidden sm:grid grid-cols-2 border border-[#383D43] bg-[#22252A]">
+              <div class="p-4 border-r border-[#383D43]">
                 <span class="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#A2A8B0] block">
                   {{ t('home.heroMeta.scopeLabel') }}
                 </span>
@@ -165,7 +165,7 @@ const serviceQuickLinks = computed(() => SERVICES.slice(0, 4))
 
           <!-- Jobb oldali műszaki fotókeret mérővonal-motívumokkal -->
           <div data-forge-reveal class="lg:col-span-6 relative">
-            <div class="relative h-full min-h-[280px] sm:min-h-[380px] lg:min-h-[480px] border border-[#383D43] bg-[#22252A] p-2.5 sm:p-3">
+            <div class="relative h-full min-h-[220px] sm:min-h-[380px] lg:min-h-[480px] border border-[#383D43] bg-[#22252A] p-2 sm:p-3">
               <!-- Sarokjelölők -->
               <span class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#FF641E]" aria-hidden="true" />
               <span class="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#FF641E]" aria-hidden="true" />
@@ -173,14 +173,18 @@ const serviceQuickLinks = computed(() => SERVICES.slice(0, 4))
               <span class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#FF641E]" aria-hidden="true" />
 
               <div class="relative w-full h-full overflow-hidden bg-[#17191C]">
-                <img
+                <NuxtImg
                   src="/images/hero/forge-hero-steel.jpg"
                   :alt="currentLocale === 'hu' ? 'Modern acélszerkezetes ipari csarnok kivitelezés közben' : 'Modern structural steel industrial hall under organized construction'"
-                  width="1600"
-                  height="1000"
+                  width="1440"
+                  height="800"
+                  sizes="xs:400px sm:640px md:720px lg:680px"
+                  quality="78"
+                  format="webp"
                   fetchpriority="high"
+                  :preload="{ fetchPriority: 'high' }"
                   class="w-full h-full object-cover"
-                >
+                />
                 <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#17191C]/90 border border-[#383D43] font-mono-tech text-[11px]">
                   <span class="text-[#F5F5F2]">STRUCTURAL STEEL // CLEAR SPAN BAY</span>
                   <span class="text-[#FF641E]">AXIS 01–14</span>

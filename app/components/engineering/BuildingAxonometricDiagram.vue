@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Layers, ListTree } from 'lucide-vue-next'
+import { Layers, ListTree } from '@lucide/vue'
 import { BUILDING_LAYERS } from '~/content'
 import type { BuildingLayerSpec, LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'

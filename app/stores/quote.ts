@@ -21,6 +21,7 @@ import {
   mapServiceSlugOrIdToQuoteOption,
   validateDemoFileMetadata,
   validateQuoteStep,
+  validateQuoteStepsRange,
 } from '~/utils/quoteValidation'
 import { buildReadinessAssessment } from '~/utils/readinessAssessment'
 
@@ -127,14 +128,13 @@ export const useQuoteStore = defineStore('forge-quote', () => {
   }
 
   function validateAndAdvance(): boolean {
-    const result = validateQuoteStep(currentStep.value, selection.value)
-    if (!result.valid) {
-      stepErrors.value = result.errors
-      return false
-    }
-    stepErrors.value = {}
-
     if (currentStep.value < 7) {
+      const result = validateQuoteStep(currentStep.value, selection.value)
+      if (!result.valid) {
+        stepErrors.value = result.errors
+        return false
+      }
+      stepErrors.value = {}
       currentStep.value += 1
       if (currentStep.value > highestUnlockedStep.value) {
         highestUnlockedStep.value = currentStep.value
@@ -143,11 +143,21 @@ export const useQuoteStore = defineStore('forge-quote', () => {
     }
 
     if (currentStep.value === 7) {
+      // Véglegesítés előtt minden korábbi lépést (1–6) újra validálunk,
+      // hogy visszalépés után se maradhasson érvénytelen adat.
+      const fullCheck = validateQuoteStepsRange(selection.value, 1, 6)
+      if (!fullCheck.valid && fullCheck.firstInvalidStep !== null) {
+        currentStep.value = fullCheck.firstInvalidStep
+        stepErrors.value = fullCheck.errors
+        return false
+      }
+
       // A 8. lépésben véglegesítjük a demonstrációt, majd azonnal töröljük a megadott adatokat
       isCompleted.value = true
       currentStep.value = 8
       highestUnlockedStep.value = 8
       selection.value = createInitialQuoteSelection()
+      stepErrors.value = {}
       documentError.value = null
       return true
     }
@@ -159,10 +169,22 @@ export const useQuoteStore = defineStore('forge-quote', () => {
     if (isCompleted.value && step < 8) {
       return
     }
-    if (step >= 1 && step <= highestUnlockedStep.value && step <= 7) {
-      stepErrors.value = {}
-      currentStep.value = step
+    if (step < 1 || step > highestUnlockedStep.value || step > 7) {
+      return
     }
+
+    // Visszalépés mindig engedélyezett, előreugráskor viszont ellenőrizzük a köztes lépéseket
+    if (step > currentStep.value) {
+      const check = validateQuoteStepsRange(selection.value, currentStep.value, step - 1)
+      if (!check.valid && check.firstInvalidStep !== null) {
+        currentStep.value = check.firstInvalidStep
+        stepErrors.value = check.errors
+        return
+      }
+    }
+
+    stepErrors.value = {}
+    currentStep.value = step
   }
 
   function goBack() {

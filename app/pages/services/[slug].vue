@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, CheckSquare2 } from 'lucide-vue-next'
+import { ArrowLeft, ArrowUpRight, CheckSquare2 } from '@lucide/vue'
 import {
   ENGINEERING_COMPETENCIES,
   getProjectsByServiceId,

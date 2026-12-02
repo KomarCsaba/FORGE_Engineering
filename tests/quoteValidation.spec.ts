@@ -4,9 +4,11 @@ import {
   applyProjectTypeDependencies,
   createDemoContactPreset,
   createInitialQuoteSelection,
+  isValidCalendarYearMonthOrDate,
   mapServiceSlugOrIdToQuoteOption,
   validateDemoFileMetadata,
   validateQuoteDateRange,
+  validateQuoteStepsRange,
   validateStep3ProjectDetails,
   validateStep6Contact,
 } from '~/utils/quoteValidation'
@@ -82,5 +84,36 @@ describe('Quote Validation, Dependent Fields & Readiness Engine', () => {
     expect(assessment.selectedServiceCount).toBe(1)
     expect(assessment.nextPhases.find((p) => p.status === 'active_focus')?.code).toBe('03')
     expect(assessment.recommendedDocuments.hu.length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('rejects impossible calendar dates like 2027-99, 2027-00, and 2026-02-30', () => {
+    expect(isValidCalendarYearMonthOrDate('2027-99')).toBe(false)
+    expect(isValidCalendarYearMonthOrDate('2027-00')).toBe(false)
+    expect(isValidCalendarYearMonthOrDate('2027-13')).toBe(false)
+    expect(isValidCalendarYearMonthOrDate('2026-02-30')).toBe(false)
+    expect(isValidCalendarYearMonthOrDate('2027-06')).toBe(true)
+
+    expect(validateQuoteDateRange('2027-01', '2027-99').valid).toBe(false)
+    expect(validateQuoteDateRange('2027-99', '2028-01').valid).toBe(false)
+  })
+
+  it('validates all prior steps sequentially so invalid edits cannot be skipped', () => {
+    const selection = createInitialQuoteSelection('general_contracting')
+    selection.projectType = 'logistics_hub'
+    selection.location = 'Győr'
+    selection.floorArea = 12000
+    selection.currentStatus = 'site_selected'
+    selection.plannedStart = '2026-05'
+    selection.targetCompletion = '2027-06'
+    selection.readiness = 'concept_ready'
+    selection.contact = createDemoContactPreset('hu')
+
+    expect(validateQuoteStepsRange(selection, 1, 6).valid).toBe(true)
+
+    // Szimulálunk egy érvénytelenre módosított 3. lépést a 7. lépésről visszalépve
+    selection.floorArea = 50
+    const check = validateQuoteStepsRange(selection, 1, 6)
+    expect(check.valid).toBe(false)
+    expect(check.firstInvalidStep).toBe(3)
   })
 })

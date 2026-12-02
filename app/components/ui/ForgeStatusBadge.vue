@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckSquare2, Clock, Compass } from 'lucide-vue-next'
+import { CheckSquare2, Clock, Compass } from '@lucide/vue'
 import type { ProjectStatus } from '~/types/domain'
 
 /**

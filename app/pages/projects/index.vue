@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LayoutGrid, List, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-vue-next'
+import { LayoutGrid, List, RotateCcw, Search, SlidersHorizontal, X } from '@lucide/vue'
 import { PROJECTS, SERVICES } from '~/content'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedText } from '~/utils/formatting'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, CheckCircle2, Mail, MapPin, Phone } from 'lucide-vue-next'
+import { ArrowUpRight, CheckCircle2, Mail, MapPin, Phone } from '@lucide/vue'
 import { z } from 'zod'
 import { SITE_CONFIG } from '~/config/site'
 import { INDUSTRIES } from '~/content'

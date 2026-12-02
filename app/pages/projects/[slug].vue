@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, CheckCircle2, MapPin } from 'lucide-vue-next'
+import { ArrowLeft, ArrowUpRight, CheckCircle2, MapPin } from '@lucide/vue'
 import { getProjectBySlug, getRelatedProjects, getServiceById } from '~/content'
 import type { LocaleCode, Service } from '~/types/domain'
 import {

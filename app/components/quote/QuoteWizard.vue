@@ -8,7 +8,7 @@ import {
   FilePlus2,
   Trash2,
   UploadCloud,
-} from 'lucide-vue-next'
+} from '@lucide/vue'
 import { useQuoteStore } from '~/stores/quote'
 import type { LocaleCode } from '~/types/domain'
 import type {

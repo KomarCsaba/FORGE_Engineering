@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Maximize2, X } from '@lucide/vue'
 import type { GalleryImage, GalleryImageCategory, LocaleCode } from '~/types/domain'
 import { getLocalizedText } from '~/utils/formatting'
 

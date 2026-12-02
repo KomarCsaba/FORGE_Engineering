@@ -158,8 +158,13 @@ test.describe('FORGE Engineering E2E & Accessibility', () => {
     await page.getByRole('button', { name: /Mintaadatok automatikus kitöltése/i }).click()
     await page.getByRole('button', { name: /Tovább a következő lépésre/i }).click()
 
-    // 7. lépés – Összesítés + visszalépés és módosítás ellenőrzése
+    // 7. lépés – Összesítés + visszalépés, érvénytelen adat átugrásának tiltása és módosítás ellenőrzése
     await page.getByRole('button', { name: /Szerkesztés/i }).nth(2).click()
+    await page.fill('#quote-floor-area', '50')
+    await page.getByRole('button', { name: /07.*Összesítés/i }).click()
+    await expect(page.getByText(/legalább 100 m² legyen/i)).toBeVisible()
+    await expect(page.getByRole('button', { name: /03.*Projektadatok/i })).toHaveAttribute('aria-current', 'step')
+
     await page.fill('#quote-floor-area', '18500')
     await page.getByRole('button', { name: /07.*Összesítés/i }).click()
     await expect(page.getByText(/18\s?500 m²/)).toBeVisible()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight } from 'lucide-vue-next'
+import { ArrowUpRight } from '@lucide/vue'
 import type { LocaleCode, Project } from '~/types/domain'
 import { formatAreaSqm, getLocalizedText } from '~/utils/formatting'
 

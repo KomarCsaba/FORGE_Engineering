@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, MapPin } from 'lucide-vue-next'
+import { ArrowUpRight, MapPin } from '@lucide/vue'
 import type { LocaleCode, Project } from '~/types/domain'
 import { formatAreaSqm, getLocalizedText } from '~/utils/formatting'
 
@@ -40,9 +40,23 @@ const isLight = computed(() => props.surface === 'light')
       class="block relative overflow-hidden bg-[#17191C]"
       :class="featuredLayout === 'wide' ? 'lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[320px]' : 'aspect-[16/10]'"
     >
-      <img
+      <NuxtImg
+        v-if="!project.coverImage.src.endsWith('.svg')"
         :src="project.coverImage.src"
         :alt="getLocalizedText(project.coverImage.alt, currentLocale)"
+        width="1440"
+        height="900"
+        sizes="xs:100vw sm:50vw lg:640px"
+        format="webp"
+        loading="lazy"
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      />
+      <img
+        v-else
+        :src="project.coverImage.src"
+        :alt="getLocalizedText(project.coverImage.alt, currentLocale)"
+        width="1600"
+        height="1000"
         class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         loading="lazy"
       >

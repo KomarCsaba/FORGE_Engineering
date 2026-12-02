@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, Globe, Menu, X } from 'lucide-vue-next'
+import { ArrowUpRight, Globe, Menu, X } from '@lucide/vue'
 
 /**
  * Fő vállalati navigációs fejléc: egyedi FORGE Engineering wordmark,

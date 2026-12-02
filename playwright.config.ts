@@ -10,7 +10,7 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 2,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3000',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3147',
     channel: localChannel,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
@@ -34,10 +34,10 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node .output/server/index.mjs',
-    url: 'http://127.0.0.1:3000/hu',
+    url: 'http://127.0.0.1:3147/hu',
     env: {
       HOST: '127.0.0.1',
-      PORT: '3000',
+      PORT: '3147',
     },
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

@@ -249,7 +249,7 @@ export const ARTICLES: Article[] = [
     readingTimeMinutes: 5,
     coverImage: {
       id: 'art-img-04',
-      src: '/images/projects/meridian-campus-elevation.svg',
+      src: '/images/projects/meridian-campus-cover.jpg',
       alt: {
         hu: 'Tartós beton- és üvegszerkezetű irodakomplexum',
         en: 'Durable architectural concrete and glass office campus',
@@ -317,10 +317,10 @@ export const ARTICLES: Article[] = [
     readingTimeMinutes: 5,
     coverImage: {
       id: 'art-img-05',
-      src: '/images/hero/forge-hero-steel.jpg',
+      src: '/images/projects/construction-steel-erection.jpg',
       alt: {
-        hu: 'Rendezett ipari építkezés toronydaruval és anyagdepóval',
-        en: 'Organized industrial construction site with tower crane and staging',
+        hu: 'Előregyártott pillérek és acél rácsostartók darus szerelése',
+        en: 'Crane-assisted erection of precast concrete columns and steel trusses',
       },
       caption: {
         hu: 'Fegyelmezett munkaterületi logisztika és daruzási zónák',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, CheckCircle2, Search, X } from 'lucide-vue-next'
+import { ArrowUpRight, CheckCircle2, Search, X } from '@lucide/vue'
 import { CAREER_POSITIONS } from '~/content'
 import type { CareerPosition, LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUpRight } from 'lucide-vue-next'
+import { ArrowDown, ArrowUpRight } from '@lucide/vue'
 import { CONSTRUCTION_PROCESS_PHASES, getServiceById } from '~/content'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
