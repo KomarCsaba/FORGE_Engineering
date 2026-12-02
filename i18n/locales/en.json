@@ -1,0 +1,544 @@
+{
+  "brand": {
+    "name": "FORGE Engineering",
+    "slogan": "Built with precision. Engineered for tomorrow.",
+    "demoBadge": "Demonstration Concept",
+    "disclaimer": "FORGE Engineering is a web development concept for a fictional construction and engineering company. All projects, technical specifications, personnel profiles, and services are presented for demonstration purposes only."
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "projects": "Projects",
+    "engineering": "Engineering",
+    "process": "Process",
+    "sustainability": "Sustainability",
+    "about": "About",
+    "team": "Team",
+    "careers": "Careers",
+    "insights": "Insights",
+    "contact": "Contact",
+    "requestQuote": "Request Quote",
+    "skipToContent": "Skip to main content",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "switchLanguage": "Switch language"
+  },
+  "common": {
+    "learnMore": "Details",
+    "viewAll": "View All",
+    "backToOverview": "Back to Overview",
+    "demoNoticeTitle": "Demonstration Content",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next",
+    "filter": "Filter",
+    "clearFilters": "Clear Filters",
+    "search": "Search",
+    "results": "results",
+    "noResults": "No items match your active filters.",
+    "reset": "Reset",
+    "required": "Required",
+    "optional": "Optional"
+  },
+  "status": {
+    "planned": "Planned",
+    "in_progress": "In Progress",
+    "completed": "Completed"
+  },
+  "industries": {
+    "logistics": "Logistics",
+    "industrial_manufacturing": "Industrial Manufacturing",
+    "commercial": "Commercial Properties",
+    "office": "Office Facilities",
+    "residential": "Residential Development",
+    "infrastructure": "Infrastructure Facilities",
+    "renovation": "Building Modernization"
+  },
+  "projectTypes": {
+    "industrial_facility": "Industrial Facility",
+    "logistics_hub": "Logistics Hub",
+    "commercial_complex": "Commercial Complex",
+    "office_campus": "Office Campus",
+    "residential_development": "Residential Development",
+    "industrial_retrofit": "Industrial Retrofit",
+    "technical_facility": "Technical Facility"
+  },
+  "regions": {
+    "central_hungary": "Central Hungary",
+    "western_transdanubia": "Western Transdanubia",
+    "northern_hungary": "Northern Hungary",
+    "southern_great_plain": "Southern Great Plain",
+    "eastern_hungary": "Eastern Hungary"
+  },
+  "sizeCategories": {
+    "compact": "Compact (< 5,000 m²)",
+    "medium": "Medium (5,000 – 14,999 m²)",
+    "large": "Large (15,000 – 34,999 m²)",
+    "mega": "Major (35,000+ m²)"
+  },
+  "home": {
+    "heroEyebrow": "FORGE // INTEGRATED ENGINEERING SYSTEM",
+    "heroTitle": "WE BUILD WHAT'S NEXT.",
+    "heroLead": "Integrated engineering design, project management, and construction delivery for complex capital investments.",
+    "heroPrimaryCta": "Start a Project",
+    "heroSecondaryCta": "View Reference Projects",
+    "heroMeta": {
+      "coordinateLabel": "REFERENCE SYSTEM",
+      "coordinateValue": "47.4979° N // 19.0402° E",
+      "scopeLabel": "DISCIPLINES",
+      "scopeValue": "DESIGN · CONSTRUCTION · COORDINATION"
+    },
+    "competencies": {
+      "eyebrow": "01 // CAPABILITIES",
+      "title": "CORE TECHNICAL PILLARS",
+      "subtitle": "Four interconnected engineering and construction disciplines from preparation through handover."
+    },
+    "featuredProjects": {
+      "eyebrow": "02 // FEATURED PROJECT CONCEPTS",
+      "title": "SELECTED CAPITAL DEVELOPMENTS",
+      "subtitle": "Demonstration case studies across industrial, logistics, and urban architectural concepts.",
+      "viewCaseStudy": "Case Study"
+    },
+    "mindset": {
+      "eyebrow": "03 // ENGINEERING MINDSET",
+      "title": "PREDICTABILITY AND EXECUTION DISCIPLINE",
+      "subtitle": "Every structural and multidisciplinary decision is evaluated for field buildability and long-term maintainability.",
+      "topics": {
+        "predictability": {
+          "title": "Predictability",
+          "desc": "Locking clear quantity, technical, and schedule baselines prior to procurement."
+        },
+        "constructability": {
+          "title": "Constructability",
+          "desc": "Reviewing connection geometry and erection sequences to eliminate field rework."
+        },
+        "quality": {
+          "title": "Quality Control",
+          "desc": "Stage-gate inspection hold points and tolerance checks at every structural milestone."
+        },
+        "risk": {
+          "title": "Risk Management",
+          "desc": "Early identification of utility, geotechnical, and procurement interface constraints."
+        },
+        "coordination": {
+          "title": "Technical Coordination",
+          "desc": "Synchronizing architectural, structural, and MEP systems via federated BIM workflows."
+        },
+        "documentation": {
+          "title": "Documentation",
+          "desc": "Revision-controlled drawing registers and structured as-built handover packages."
+        }
+      }
+    },
+    "lifecycle": {
+      "eyebrow": "04 // PROJECT LIFECYCLE",
+      "title": "SEVEN STAGES FROM BRIEF TO HANDOVER",
+      "subtitle": "Select any stage to inspect its core technical activities and primary deliverables.",
+      "steps": [
+        {
+          "code": "01",
+          "title": "Needs Assessment",
+          "summary": "Capturing operational flows, spatial geometry, and structural load criteria.",
+          "detail": "At project initiation, we formalize functional space programs, clear height targets, logistics constraints, and strategic delivery milestones.",
+          "output": "Technical Brief & Project Charter"
+        },
+        {
+          "code": "02",
+          "title": "Feasibility",
+          "summary": "Evaluating site constraints, utility capacities, and zoning envelopes.",
+          "detail": "We assess geotechnical profiles and site traffic access, benchmark layout options, and surface early technical risks.",
+          "output": "Feasibility Study & Constraint Matrix"
+        },
+        {
+          "code": "03",
+          "title": "Design",
+          "summary": "Concept massing, structural grid, and multidisciplinary BIM coordination.",
+          "detail": "Architectural, structural, mechanical, and electrical models are coordinated in a shared digital environment to resolve clashes early.",
+          "output": "Concept & Coordinated Execution Package"
+        },
+        {
+          "code": "04",
+          "title": "Preparation",
+          "summary": "Trade package scoping, baseline scheduling, and site mobilization planning.",
+          "detail": "We define trade scope boundaries, sequence long-lead procurement items, and establish site staging logistics.",
+          "output": "Baseline Master Schedule & Cost Framework"
+        },
+        {
+          "code": "05",
+          "title": "Construction",
+          "summary": "From foundations and primary framing through MEP installation.",
+          "detail": "Zoned field management, weekly technical coordination forums, and physical progress tracking maintain execution cadence.",
+          "output": "Weekly Progress Reports & Site Logs"
+        },
+        {
+          "code": "06",
+          "title": "Quality Control",
+          "summary": "Dimensional survey checks and integrated systems commissioning.",
+          "detail": "Each stage concludes with documented inspection sign-offs, functional plant tests, and pre-handover walkthroughs.",
+          "output": "Commissioning & QA Inspection Dossiers"
+        },
+        {
+          "code": "07",
+          "title": "Handover",
+          "summary": "As-built documentation archive and operations team orientation.",
+          "detail": "The completed facility is handed over with a coded digital O&M archive and preventive maintenance structure.",
+          "output": "As-Built Archive & Handover Certification"
+        }
+      ]
+    },
+    "industriesSection": {
+      "eyebrow": "05 // SECTORS",
+      "title": "TARGET INDUSTRIES & FACILITY TYPES",
+      "subtitle": "Select any industry sector to view filtered project concepts in the catalog."
+    },
+    "closingCta": {
+      "eyebrow": "06 // PROJECT PREPARATION",
+      "title": "STRUCTURE YOUR NEXT CAPITAL DEVELOPMENT.",
+      "subtitle": "Explore our interactive 8-step B2B quote and project readiness demonstration.",
+      "primary": "Launch Quote Demonstration",
+      "secondary": "Contact Us"
+    }
+  },
+  "projects": {
+    "eyebrow": "REFERENCE CATALOG",
+    "title": "ENGINEERING PROJECT CONCEPTS",
+    "subtitle": "Demonstration registry of fictional industrial, logistics, commercial, and urban projects.",
+    "searchPlaceholder": "Search by project name, code, or city...",
+    "filters": {
+      "industry": "Industry",
+      "projectType": "Project Type",
+      "service": "Service",
+      "region": "Region",
+      "size": "Project Size",
+      "status": "Status",
+      "year": "Start Year",
+      "featuredOnly": "Featured projects only",
+      "all": "All",
+      "mobileToggle": "Filters & Sorting"
+    },
+    "sort": {
+      "label": "Sort by",
+      "newest": "Newest First",
+      "oldest": "Oldest First",
+      "area_asc": "Floor Area (Ascending)",
+      "area_desc": "Floor Area (Descending)",
+      "title": "Project Title (A–Z)"
+    },
+    "view": {
+      "grid": "Visual Grid",
+      "list": "Engineering Register"
+    },
+    "table": {
+      "code": "Code",
+      "project": "Project",
+      "industry": "Industry",
+      "location": "Location",
+      "area": "Floor Area",
+      "duration": "Duration",
+      "status": "Status",
+      "action": "Case Study"
+    },
+    "caseStudy": {
+      "demoBanner": "Demonstration Case Study: all project data, locations, and milestones presented here form a fictional portfolio concept.",
+      "datasheetTitle": "Technical Datasheet",
+      "floorArea": "Gross Floor Area",
+      "siteArea": "Site Area",
+      "projectType": "Building Type",
+      "region": "Region",
+      "duration": "Planned Duration",
+      "monthsUnit": "months",
+      "servicesScope": "Services Scope",
+      "introTitle": "Project Overview & Business Needs",
+      "objectiveLabel": "Project Objectives",
+      "baselineLabel": "Baseline Situation",
+      "clientNeedsLabel": "Conceptual Client Requirements",
+      "approachLabel": "Planned Technical Approach",
+      "scopeLabel": "Project Scope",
+      "challengesTitle": "Engineering Challenges & Solutions",
+      "challengeLabel": "Challenge",
+      "solutionLabel": "Engineering Solution",
+      "timelineTitle": "Interactive Project Timeline",
+      "galleryTitle": "Project Gallery",
+      "outcomesTitle": "Conceptual Outcome Summary",
+      "relatedTitle": "Related Projects"
+    }
+  },
+  "timeline": {
+    "notice": "Demonstration timeline – bar offsets and durations are computed directly from the project data model.",
+    "chartView": "Graphic Schedule",
+    "tableView": "Text Alternative",
+    "phasesLabel": "Project Phases",
+    "milestonesLabel": "Milestones",
+    "selectedPhase": "Selected Phase Details",
+    "track": "Workstream",
+    "period": "Timeframe",
+    "duration": "Duration",
+    "deliverables": "Key Deliverables",
+    "keyboardHint": "Use arrow keys to navigate between project phases."
+  },
+  "gallery": {
+    "allCategories": "All",
+    "categories": {
+      "exterior": "Exterior",
+      "construction": "Construction",
+      "structure": "Structure",
+      "interior": "Interior",
+      "completed": "Completed",
+      "technical": "Technical"
+    },
+    "openLightbox": "Open image in fullscreen lightbox",
+    "closeLightbox": "Close gallery (Escape)",
+    "prevImage": "Previous image",
+    "nextImage": "Next image"
+  },
+  "services": {
+    "eyebrow": "SERVICES",
+    "title": "ENGINEERING & CONSTRUCTION SERVICES",
+    "subtitle": "Eight integrated service disciplines covering the full capital investment arc from feasibility to handover.",
+    "problemTitle": "Technical & Business Problem Framing",
+    "responsibilitiesTitle": "Core Responsibilities",
+    "applicationsTitle": "Application Areas",
+    "processTitle": "Service Delivery Process",
+    "competenciesTitle": "Related Competencies",
+    "projectsTitle": "Related Project Concepts",
+    "faqTitle": "Frequently Asked Questions",
+    "ctaTitle": "Planning a similar scope?",
+    "ctaButton": "Launch Quote Demo with This Service"
+  },
+  "engineeringPage": {
+    "eyebrow": "ENGINEERING COMPETENCIES",
+    "title": "SYSTEMS-DRIVEN ENGINEERING",
+    "subtitle": "Coordinated application of structural, BIM, scheduling, and quality assurance disciplines.",
+    "diagramEyebrow": "INTERACTIVE CONCEPTUAL TECHNICAL DIAGRAM",
+    "diagramTitle": "AXONOMETRIC BUILDING SYSTEMS MODEL",
+    "diagramSubtitle": "Select any building layer via click or keyboard to inspect its discipline scope and coordination focus.",
+    "diagramDisclaimer": "Conceptual illustration only; does not represent certified construction drawings.",
+    "diagramTextAlternative": "View text layer breakdown",
+    "keyElements": "Primary System Elements",
+    "coordinationFocus": "Coordination Focus",
+    "deliverablesLabel": "Typical Deliverables"
+  },
+  "processPage": {
+    "eyebrow": "CONSTRUCTION PROCESS",
+    "title": "EIGHT-PHASE DELIVERY FRAMEWORK",
+    "subtitle": "From initial brief to handover, every phase operates with numbered inputs and verified deliverables.",
+    "jumpPrompt": "Select any phase node to jump to its detailed breakdown",
+    "tasks": "Typical Activities",
+    "participants": "Key Participants",
+    "deliverables": "Documentation Outputs",
+    "relatedServices": "Related Services"
+  },
+  "sustainabilityPage": {
+    "eyebrow": "SUSTAINABILITY MINDSET",
+    "title": "LIFECYCLE-ORIENTED CONSTRUCTION",
+    "subtitle": "General engineering and maintainability principles—presented without fabricated certifications or unverified metrics.",
+    "disclaimer": "These principles illustrate FORGE Engineering's conceptual philosophy and do not represent measured environmental performance or third-party certifications.",
+    "diagramTitle": "LIFECYCLE INTEGRATION MODEL",
+    "diagramStages": {
+      "design": "Rational Design",
+      "execution": "Disciplined Execution",
+      "operation": "Maintainable Operation",
+      "adaptation": "Retrofit & Reuse"
+    }
+  },
+  "aboutPage": {
+    "eyebrow": "ABOUT FORGE",
+    "title": "STRUCTURED ENGINEERING CONCEPT",
+    "subtitle": "FORGE Engineering is a fictional industrial and B2B construction company concept built around technical clarity and disciplined execution.",
+    "conceptTitle": "The FORGE Concept",
+    "conceptBody": "Our concept rests on a straightforward premise: capital industrial and commercial projects succeed not through marketing slogans, but through early technical clarity, disciplined cross-trade coordination, and methodical site execution.",
+    "valuesTitle": "Engineering Values",
+    "operatingTitle": "Project-Centered Operating Model",
+    "teamPreviewTitle": "Conceptual Technical Leadership",
+    "teamLink": "Meet the Full Team"
+  },
+  "teamPage": {
+    "eyebrow": "PROFESSIONAL TEAM",
+    "title": "FICTIONAL LEADERSHIP & ENGINEERING PROFILES",
+    "subtitle": "Six demonstration profiles illustrating how multidisciplinary project responsibilities are structured.",
+    "disclaimer": "All names, portraits, and roles shown here are fictional demonstration entries. No real credentials or licensing claims are associated with real individuals.",
+    "competencies": "Core Competencies",
+    "relatedServices": "Related Services"
+  },
+  "careersPage": {
+    "eyebrow": "CAREERS // SAMPLE ROLES",
+    "title": "ENGINEERING WORKPLACE CONCEPT",
+    "subtitle": "Demonstration careers portal with role filtering and a data-free application preview.",
+    "disclaimer": "Notice: all positions below are sample demonstration roles for portfolio showcase only. No active hiring or personal CV collection occurs.",
+    "searchPlaceholder": "Search by position title...",
+    "allDepartments": "All Departments",
+    "responsibilities": "Core Responsibilities",
+    "requirements": "Expected Competencies",
+    "offers": "Conceptual Environment",
+    "demoApply": "Open Application Demo",
+    "demoApplyTitle": "Demonstration Application Modal",
+    "demoApplyText": "This modal demonstrates the candidate interaction flow only. No personal information or CV files are collected or transmitted.",
+    "demoApplyRole": "Selected Sample Role",
+    "demoApplyConfirm": "Simulate Sample Application",
+    "demoApplySuccess": "Sample role application demonstration completed. No personal data was stored or transmitted."
+  },
+  "insightsPage": {
+    "eyebrow": "ENGINEERING MAGAZINE",
+    "title": "TECHNICAL ARTICLES & METHODOLOGY",
+    "subtitle": "Six bilingual articles examining industrial hall planning, BIM coordination, site logistics, and asset modernization.",
+    "readingTime": "min read",
+    "readArticle": "Read Article",
+    "relatedArticles": "Related Articles",
+    "relatedServices": "Related Services",
+    "keyTakeaway": "Key Engineering Takeaway",
+    "articleDisclaimer": "Articles discuss general engineering and organizational principles; they do not constitute project-specific structural or execution instructions."
+  },
+  "contactPage": {
+    "eyebrow": "CONTACT // DEMO",
+    "title": "CONCEPTUAL INQUIRY DESK",
+    "subtitle": "Minimalist B2B contact page with a fictional headquarters location and a demonstration inquiry form.",
+    "disclaimer": "The listed address, phone number, and email are fictional demonstration placeholders; FORGE Engineering does not operate a physical office.",
+    "hqLabel": "Fictional Corporate HQ",
+    "channelsLabel": "Demonstration Channels",
+    "areasLabel": "Conceptual Service Coverage",
+    "formTitle": "Demonstration Contact Form",
+    "formCompany": "Company Name (Fictional / Sample)",
+    "formName": "Contact Name",
+    "formEmail": "Email Address",
+    "formTopic": "Topic",
+    "formMessage": "Message",
+    "formSubmit": "Test Demonstration Form",
+    "formSuccess": "Contact form demonstration succeeded. No real message was sent or stored."
+  },
+  "quote": {
+    "eyebrow": "B2B QUOTE WORKFLOW // DEMO",
+    "title": "PROJECT PREPARATION & QUOTE SYSTEM",
+    "subtitle": "Eight-step interactive flow featuring demonstration project inputs, file validation, and a deterministic readiness summary.",
+    "disclaimer": "This form does not generate binding construction quotes, store personal data, or upload files to an external server.",
+    "stepLabel": "Step",
+    "ofLabel": "of",
+    "nextStep": "Continue to Next Step",
+    "prevStep": "Back to Previous Step",
+    "submitDemo": "Complete Demonstration",
+    "editStep": "Edit",
+    "steps": {
+      "1": "Project Type",
+      "2": "Services",
+      "3": "Project Data",
+      "4": "Readiness",
+      "5": "Documents",
+      "6": "Contact",
+      "7": "Summary",
+      "8": "Confirmation"
+    },
+    "projectTypes": {
+      "industrial_facility": { "title": "Industrial Facility", "desc": "Manufacturing halls, plants, and process spaces" },
+      "logistics_hub": { "title": "Logistics Hub", "desc": "Long-span warehouses and cross-dock bases" },
+      "commercial_property": { "title": "Commercial Property", "desc": "Showrooms, retail centers, and commercial complexes" },
+      "office_building": { "title": "Office Building", "desc": "Multi-story corporate campuses and R&D centers" },
+      "residential_development": { "title": "Residential Development", "desc": "Multi-unit urban residential frames and contracting" },
+      "renovation": { "title": "Renovation & Retrofit", "desc": "Modernization of existing industrial or urban assets" },
+      "engineering_design": { "title": "Engineering Design", "desc": "BIM coordination, structural concept, and pre-construction" },
+      "other": { "title": "Other Investment", "desc": "Specialized technical or mixed-use facility" }
+    },
+    "servicesList": {
+      "design": "Engineering Design",
+      "general_contracting": "General Contracting",
+      "structural_works": "Structural Construction",
+      "project_management": "Project Management",
+      "technical_coordination": "Technical & BIM Coordination",
+      "building_modernization": "Building Modernization",
+      "cost_planning": "Pre-Construction & Cost Planning"
+    },
+    "fields": {
+      "location": "Location or Region",
+      "locationPlaceholder": "e.g. Gyor / Western Transdanubia",
+      "floorArea": "Planned Gross Floor Area (m²)",
+      "siteArea": "Site Area (m²) – optional",
+      "currentStatus": "Current Project Status",
+      "plannedStart": "Planned Start (YYYY-MM)",
+      "targetCompletion": "Target Completion (YYYY-MM)",
+      "budgetBand": "Demonstration Budget Category (Informational Only)"
+    },
+    "currentStatuses": {
+      "site_selected": "Site Selected",
+      "land_acquisition": "Land Acquisition in Progress",
+      "existing_building": "Existing Building Available",
+      "concept_phase": "Concept Phase",
+      "tender_preparation": "Pre-Tender Preparation"
+    },
+    "budgetBands": {
+      "tier_1": "Base Development Tier (Demo I)",
+      "tier_2": "Mid-Scale Capital Tier (Demo II)",
+      "tier_3": "Large Industrial Tier (Demo III)",
+      "tier_4": "Major Complex Tier (Demo IV)",
+      "undecided": "Not Yet Determined"
+    },
+    "readinessStages": {
+      "initial_idea": {
+        "title": "Initial Idea",
+        "guidance": "Recommended next step: formalize the functional space brief and initial site zoning assessment."
+      },
+      "concept_ready": {
+        "title": "Concept Design Available",
+        "guidance": "Next step: refine feasibility parameters and align structural and MEP system baselines."
+      },
+      "design_in_progress": {
+        "title": "Design in Progress",
+        "guidance": "Focus on federating discipline BIM models and locking trade package boundaries."
+      },
+      "execution_plans_ready": {
+        "title": "Execution Drawings Available",
+        "guidance": "Following drawing consistency checks, tender packages and baseline schedules can be finalized."
+      },
+      "contractor_selection": {
+        "title": "Contractor Selection in Progress",
+        "guidance": "Priority shifts to mobilization logistics, long-lead procurement, and field milestone alignment."
+      }
+    },
+    "documents": {
+      "dropzoneTitle": "Drag and drop demonstration files here, or click to browse",
+      "dropzoneHint": "No real upload occurs—only local file name, type, and size validation. Max 5 files, 10 MB each (.pdf, .dwg, .dxf, .ifc, .xlsx, .docx, .png, .jpg).",
+      "browseButton": "Browse Local File",
+      "sampleTitle": "Built-in Fictional Sample Documents",
+      "sampleSubtitle": "Add sample files with one click to test the validation and attachment list:",
+      "attachedTitle": "Attached Demonstration Files",
+      "emptyList": "No demonstration documents attached yet (this step is optional).",
+      "removeFile": "Remove"
+    },
+    "contact": {
+      "fillDemo": "Auto-fill Sample Contact Data",
+      "clearFields": "Clear Fields",
+      "companyName": "Fictional Company Name",
+      "contactName": "Contact Name",
+      "role": "Job Title / Role",
+      "email": "Email Address",
+      "phone": "Phone Number",
+      "notes": "Project Notes"
+    },
+    "summary": {
+      "title": "Review Your Demonstration Inputs",
+      "projectType": "Project Type",
+      "services": "Requested Services",
+      "specs": "Technical Baseline",
+      "timing": "Schedule & Budget Tier",
+      "readiness": "Project Readiness",
+      "documents": "Demonstration Documents",
+      "contact": "Contact Details",
+      "noneAttached": "No sample documents attached."
+    },
+    "readinessModule": {
+      "eyebrow": "INTERACTIVE PROJECT READINESS SUMMARY",
+      "title": "COMPUTED PREPARATION PROFILE",
+      "notice": "Rule-based deterministic demonstration summary—does not constitute professional engineering advice.",
+      "selectedServices": "Selected Services",
+      "sizeCategory": "Project Size Category",
+      "readinessLevel": "Current Readiness",
+      "nextPhases": "Project Phase Roadmap",
+      "recommendedDocs": "Standard Preparation Documents",
+      "focusLabel": "Coordination Focus"
+    },
+    "confirmation": {
+      "badge": "DEMONSTRATION COMPLETED",
+      "message": "Quote request demonstration succeeded. No real inquiry was submitted and no data was transmitted.",
+      "submessage": "All entered demonstration inputs have been cleared from active state.",
+      "restart": "Start New Demonstration",
+      "backHome": "Return to Home"
+    }
+  }
+}

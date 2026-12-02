@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest'
+import { SITE_CONFIG } from '~/config/site'
+import {
+  applyProjectTypeDependencies,
+  createDemoContactPreset,
+  createInitialQuoteSelection,
+  mapServiceSlugOrIdToQuoteOption,
+  validateDemoFileMetadata,
+  validateQuoteDateRange,
+  validateStep3ProjectDetails,
+  validateStep6Contact,
+} from '~/utils/quoteValidation'
+import { buildReadinessAssessment } from '~/utils/readinessAssessment'
+
+describe('Quote Validation, Dependent Fields & Readiness Engine', () => {
+  it('maps service slugs from URL params and handles dependent projectType transitions', () => {
+    expect(mapServiceSlugOrIdToQuoteOption('industrial-halls')).toBe('general_contracting')
+    expect(mapServiceSlugOrIdToQuoteOption('mep-coordination')).toBe('technical_coordination')
+
+    const initial = createInitialQuoteSelection()
+    const renovated = applyProjectTypeDependencies(initial, 'renovation')
+    expect(renovated.currentStatus).toBe('existing_building')
+    expect(renovated.services).toContain('building_modernization')
+  })
+
+  it('validates date ordering and rejects invalid project numeric ranges', () => {
+    const badDates = validateQuoteDateRange('2026-08', '2026-05')
+    expect(badDates.valid).toBe(false)
+    expect(badDates.errors.targetCompletion).toBeDefined()
+
+    const goodDates = validateQuoteDateRange('2026-05', '2027-02')
+    expect(goodDates.valid).toBe(true)
+
+    const selection = createInitialQuoteSelection('general_contracting')
+    selection.projectType = 'logistics_hub'
+    selection.location = 'Győr'
+    selection.floorArea = 50 // túl kicsi (<100)
+    selection.currentStatus = 'site_selected'
+    selection.plannedStart = '2026-05'
+    selection.targetCompletion = '2027-02'
+
+    const step3 = validateStep3ProjectDetails(selection)
+    expect(step3.valid).toBe(false)
+    expect(step3.errors.floorArea).toBeDefined()
+  })
+
+  it('validates demo file metadata (type, size, duplicates, max count)', () => {
+    const existing = [
+      {
+        id: '1',
+        name: 'plan.pdf',
+        sizeBytes: 1024,
+        extension: '.pdf',
+        mimeType: 'application/pdf',
+        category: 'sample' as const,
+        addedAt: '2026-01-01',
+      },
+    ]
+
+    expect(validateDemoFileMetadata({ name: 'malware.exe', sizeBytes: 500 }, existing).valid).toBe(false)
+    expect(validateDemoFileMetadata({ name: 'plan.pdf', sizeBytes: 500 }, existing).valid).toBe(false)
+    expect(
+      validateDemoFileMetadata({ name: 'huge.pdf', sizeBytes: SITE_CONFIG.maxUploadFileSizeBytes + 1 }, existing).valid,
+    ).toBe(false)
+    expect(validateDemoFileMetadata({ name: 'grid.dwg', sizeBytes: 2048 }, existing).valid).toBe(true)
+  })
+
+  it('validates contact preset and computes deterministic readiness assessment', () => {
+    const contact = createDemoContactPreset('hu')
+    expect(validateStep6Contact(contact).valid).toBe(true)
+
+    const invalidContact = { ...contact, email: 'not-an-email' }
+    expect(validateStep6Contact(invalidContact).valid).toBe(false)
+
+    const selection = createInitialQuoteSelection('technical_coordination')
+    selection.projectType = 'industrial_facility'
+    selection.floorArea = 22000
+    selection.readiness = 'design_in_progress'
+
+    const assessment = buildReadinessAssessment(selection)
+    expect(assessment.sizeCategory).toBe('large')
+    expect(assessment.selectedServiceCount).toBe(1)
+    expect(assessment.nextPhases.find((p) => p.status === 'active_focus')?.code).toBe('03')
+    expect(assessment.recommendedDocuments.hu.length).toBeGreaterThanOrEqual(3)
+  })
+})

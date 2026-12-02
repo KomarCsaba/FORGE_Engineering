@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#17191C"/>
+  <g stroke="#22252A" stroke-width="1">
+    <path d="M0 100H1600M0 200H1600M0 300H1600M0 400H1600M0 500H1600M0 600H1600M0 700H1600M0 800H1600M0 900H1600"/>
+    <path d="M160 0V1000M320 0V1000M480 0V1000M640 0V1000M800 0V1000M960 0V1000M1120 0V1000M1280 0V1000M1440 0V1000"/>
+  </g>
+  <rect x="48" y="48" width="1504" height="904" stroke="#383D43" stroke-width="2"/>
+  <g fill="#777D84" font-family="monospace" font-size="16">
+    <text x="72" y="84">ELEVATION // PRJ-10 TERRACON RESEARCH CENTER // STEPPED LAB &amp; ATRIUM</text>
+    <text x="1280" y="84">SCALE 1:200 [CONCEPT]</text>
+  </g>
+  <!-- Lépcsőzetes tömegformálás -->
+  <rect x="180" y="300" width="520" height="470" fill="#22252A" stroke="#D4D5D0" stroke-width="2.5"/>
+  <rect x="700" y="420" width="720" height="350" fill="#1B1E23" stroke="#D4D5D0" stroke-width="2.5"/>
+  <!-- Laboratóriumi műszaki tető-gépészeti árnyékoló -->
+  <rect x="230" y="235" width="420" height="65" fill="#17191C" stroke="#777D84" stroke-width="1.5"/>
+  <path d="M250 250H630M250 265H630M250 280H630" stroke="#FF641E" stroke-width="1.5"/>
+  <!-- Vízszintes acél árnyékoló lamellák -->
+  <g stroke="#D4D5D0" stroke-width="2">
+    <line x1="180" y1="365" x2="700" y2="365"/><line x1="180" y1="485" x2="1420" y2="485"/>
+    <line x1="180" y1="605" x2="1420" y2="605"/>
+  </g>
+  <!-- Átrium összekötő üvegzóna -->
+  <rect x="650" y="420" width="140" height="350" fill="#141619" stroke="#FF641E" stroke-width="2"/>
+  <line x1="665" y1="740" x2="775" y2="450" stroke="#D4D5D0" stroke-width="2"/>
+  <line x1="100" y1="770" x2="1500" y2="770" stroke="#D4D5D0" stroke-width="2"/>
+  <g fill="#A2A8B0" font-family="monospace" font-size="14">
+    <text x="230" y="215">HVAC PLANT PENTHOUSE</text>
+    <text x="720" y="395" fill="#FF641E">TESTING BAY &amp; ATRIUM CORE</text>
+  </g>
+  <rect x="72" y="878" width="1456" height="48" fill="#22252A" stroke="#383D43"/>
+  <text x="96" y="908" fill="#F5F5F2" font-family="monospace" font-size="15">FORGE ENGINEERING // ARCHITECTURAL ELEVATION PLATE // STEPPED R&amp;D VOLUMES &amp; SUNSHADE SYSTEM</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#17191C"/>
+  <g stroke="#22252A" stroke-width="1">
+    <path d="M0 100H1600M0 200H1600M0 300H1600M0 400H1600M0 500H1600M0 600H1600M0 700H1600M0 800H1600M0 900H1600"/>
+    <path d="M160 0V1000M320 0V1000M480 0V1000M640 0V1000M800 0V1000M960 0V1000M1120 0V1000M1280 0V1000M1440 0V1000"/>
+  </g>
+  <rect x="48" y="48" width="1504" height="904" stroke="#383D43" stroke-width="2"/>
+  <text x="72" y="84" fill="#777D84" font-family="monospace" font-size="16">DETAIL SECTION // OVERHEAD MEP CORRIDOR ZONING &amp; TRUSS INTEGRATION [CONCEPT]</text>
+  <!-- Tetőszerkezeti öv és szelemenek -->
+  <rect x="160" y="180" width="1280" height="26" fill="#D4D5D0"/>
+  <rect x="160" y="460" width="1280" height="22" fill="#D4D5D0"/>
+  <path d="M200 206L340 460L480 206L620 460L760 206L900 460L1040 206L1180 460L1320 206" stroke="#777D84" stroke-width="8"/>
+  <!-- Zone 1: Sprinkler -->
+  <rect x="220" y="250" width="1160" height="44" fill="#22252A" stroke="#FF641E" stroke-width="2"/>
+  <!-- Zone 2: HVAC főcsatorna -->
+  <rect x="280" y="315" width="480" height="110" fill="#1B1E23" stroke="#D4D5D0" stroke-width="2"/>
+  <line x1="280" y1="315" x2="760" y2="425" stroke="#383D43" stroke-width="1.5"/>
+  <line x1="760" y1="315" x2="280" y2="425" stroke="#383D43" stroke-width="1.5"/>
+  <!-- Zone 3: Erős- és gyengeáramú kábeltálcák -->
+  <rect x="850" y="330" width="240" height="24" fill="#22252A" stroke="#FF641E" stroke-width="2"/>
+  <rect x="850" y="385" width="240" height="24" fill="#22252A" stroke="#D4D5D0" stroke-width="2"/>
+  <!-- Hasznos belmagasság határvonal -->
+  <line x1="140" y1="530" x2="1460" y2="530" stroke="#FF641E" stroke-width="2" stroke-dasharray="10 6"/>
+  <g fill="#A2A8B0" font-family="monospace" font-size="14">
+    <text x="240" y="277" fill="#FF641E">BAND A // FIRE SUPPRESSION MAIN LOOP</text>
+    <text x="310" y="375">BAND B // PRIMARY HVAC SUPPLY &amp; RETURN TRUNK</text>
+    <text x="1115" y="347" fill="#FF641E">POWER CABLE TRAY</text>
+    <text x="1115" y="402">LOW-VOLTAGE / BMS TRAY</text>
+    <text x="160" y="560" fill="#FF641E">CLEARANCE DATUM LINE // UNOBSTRUCTED OPERATIONAL ENVELOPE</text>
+  </g>
+  <rect x="72" y="878" width="1456" height="48" fill="#22252A" stroke="#383D43"/>
+  <text x="96" y="908" fill="#F5F5F2" font-family="monospace" font-size="15">FORGE ENGINEERING // TECHNICAL PLATE T-03 // CLASH-FREE OVERHEAD MEP CORRIDORS</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#17191C"/>
+  <g stroke="#22252A" stroke-width="1">
+    <path d="M0 100H1600M0 200H1600M0 300H1600M0 400H1600M0 500H1600M0 600H1600M0 700H1600M0 800H1600M0 900H1600"/>
+    <path d="M160 0V1000M320 0V1000M480 0V1000M640 0V1000M800 0V1000M960 0V1000M1120 0V1000M1280 0V1000M1440 0V1000"/>
+  </g>
+  <rect x="48" y="48" width="1504" height="904" stroke="#383D43" stroke-width="2"/>
+  <g fill="#777D84" font-family="monospace" font-size="16">
+    <text x="72" y="84">ELEVATION // PRJ-04 NORTHLINE DISTRIBUTION CENTER // BAY SPAN 24.0 M</text>
+    <text x="1280" y="84">SCALE 1:250 [CONCEPT]</text>
+  </g>
+  <!-- Csarnok fő tömeg és rácsostartó sáv -->
+  <rect x="140" y="290" width="1320" height="430" fill="#22252A" stroke="#D4D5D0" stroke-width="2.5"/>
+  <!-- Tetőrácsostartó metszeti sáv -->
+  <rect x="140" y="290" width="1320" height="70" fill="#17191C" stroke="#777D84" stroke-width="1.5"/>
+  <path d="M140 360L210 290L280 360L350 290L420 360L490 290L560 360L630 290L700 360L770 290L840 360L910 290L980 360L1050 290L1120 360L1190 290L1260 360L1330 290L1400 360L1460 300" stroke="#777D84" stroke-width="2"/>
+  <!-- Előregyártott falpanel osztások -->
+  <g stroke="#383D43" stroke-width="1.5">
+    <line x1="250" y1="360" x2="250" y2="720"/><line x1="360" y1="360" x2="360" y2="720"/>
+    <line x1="470" y1="360" x2="470" y2="720"/><line x1="580" y1="360" x2="580" y2="720"/>
+    <line x1="690" y1="360" x2="690" y2="720"/><line x1="800" y1="360" x2="800" y2="720"/>
+    <line x1="910" y1="360" x2="910" y2="720"/><line x1="1020" y1="360" x2="1020" y2="720"/>
+    <line x1="1130" y1="360" x2="1130" y2="720"/><line x1="1240" y1="360" x2="1240" y2="720"/>
+    <line x1="1350" y1="360" x2="1350" y2="720"/>
+  </g>
+  <!-- Felülvilágító sáv -->
+  <rect x="200" y="390" width="1200" height="32" fill="#17191C" stroke="#D4D5D0" stroke-width="1.5"/>
+  <!-- Előtető és dokkolókapu-sor -->
+  <rect x="140" y="545" width="1110" height="16" fill="#FF641E"/>
+  <g fill="#141619" stroke="#D4D5D0" stroke-width="1.5">
+    <rect x="175" y="585" width="60" height="105"/><rect x="260" y="585" width="60" height="105"/>
+    <rect x="345" y="585" width="60" height="105"/><rect x="430" y="585" width="60" height="105"/>
+    <rect x="515" y="585" width="60" height="105"/><rect x="600" y="585" width="60" height="105"/>
+    <rect x="685" y="585" width="60" height="105"/><rect x="770" y="585" width="60" height="105"/>
+    <rect x="855" y="585" width="60" height="105"/><rect x="940" y="585" width="60" height="105"/>
+    <rect x="1025" y="585" width="60" height="105"/><rect x="1110" y="585" width="60" height="105"/>
+  </g>
+  <!-- Fejépület irodazóna jobb oldalon -->
+  <rect x="1250" y="420" width="210" height="300" fill="#1B1E23" stroke="#D4D5D0" stroke-width="2"/>
+  <rect x="1275" y="455" width="160" height="50" fill="#17191C" stroke="#777D84"/>
+  <rect x="1275" y="535" width="160" height="50" fill="#17191C" stroke="#777D84"/>
+  <!-- Kamionrámpa és udvarszint -->
+  <line x1="90" y1="720" x2="1510" y2="720" stroke="#D4D5D0" stroke-width="2"/>
+  <path d="M140 720H1250V760H140V720Z" fill="#2A2E34" stroke="#777D84"/>
+  <g fill="#A2A8B0" font-family="monospace" font-size="14">
+    <text x="150" y="255">CLEAR HEIGHT 12.00 M // DOCK LEVEL +1.20 M // APRON 35.0 M</text>
+    <text x="1275" y="405" fill="#FF641E">ADMIN HEADHOUSE</text>
+  </g>
+  <rect x="72" y="878" width="1456" height="48" fill="#22252A" stroke="#383D43"/>
+  <text x="96" y="908" fill="#F5F5F2" font-family="monospace" font-size="15">FORGE ENGINEERING // ARCHITECTURAL ELEVATION PLATE // PRECAST TILT-UP HALL &amp; DOCKING APRON</text>
+</svg>

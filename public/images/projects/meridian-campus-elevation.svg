@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#17191C"/>
+  <!-- Finom koordinátaháló -->
+  <g stroke="#22252A" stroke-width="1">
+    <path d="M0 100H1600M0 200H1600M0 300H1600M0 400H1600M0 500H1600M0 600H1600M0 700H1600M0 800H1600M0 900H1600"/>
+    <path d="M160 0V1000M320 0V1000M480 0V1000M640 0V1000M800 0V1000M960 0V1000M1120 0V1000M1280 0V1000M1440 0V1000"/>
+  </g>
+  <!-- Külső rajzkeret és tengelyjelölések -->
+  <rect x="48" y="48" width="1504" height="904" stroke="#383D43" stroke-width="2"/>
+  <g fill="#777D84" font-family="monospace" font-size="16">
+    <text x="72" y="84">ELEVATION // PRJ-03 MERIDIAN BUSINESS CAMPUS // GRID 8.10 x 8.10 M</text>
+    <text x="1280" y="84">SCALE 1:200 [CONCEPT]</text>
+    <text x="235" y="160">A</text><text x="415" y="160">B</text><text x="595" y="160">C</text>
+    <text x="775" y="160">D</text><text x="955" y="160">E</text><text x="1135" y="160">F</text><text x="1315" y="160">G</text>
+  </g>
+  <!-- Függőleges rasztertengelyek -->
+  <g stroke="#383D43" stroke-width="1" stroke-dasharray="6 6">
+    <line x1="240" y1="175" x2="240" y2="830"/>
+    <line x1="420" y1="175" x2="420" y2="830"/>
+    <line x1="600" y1="175" x2="600" y2="830"/>
+    <line x1="780" y1="175" x2="780" y2="830"/>
+    <line x1="960" y1="175" x2="960" y2="830"/>
+    <line x1="1140" y1="175" x2="1140" y2="830"/>
+    <line x1="1320" y1="175" x2="1320" y2="830"/>
+  </g>
+  <!-- Épülettömeg: 5 szintes beton és függönyfal raszter -->
+  <rect x="220" y="250" width="1120" height="530" fill="#22252A" stroke="#D4D5D0" stroke-width="2.5"/>
+  <!-- Tetőgépészeti attika zóna -->
+  <rect x="340" y="205" width="460" height="45" fill="#1B1E23" stroke="#777D84" stroke-width="1.5"/>
+  <path d="M360 220H780M360 232H780" stroke="#383D43" stroke-width="2"/>
+  <!-- Szintek és üvegezett sávok -->
+  <g stroke="#383D43" stroke-width="1.5">
+    <rect x="240" y="275" width="1080" height="75" fill="#17191C"/>
+    <rect x="240" y="375" width="1080" height="75" fill="#17191C"/>
+    <rect x="240" y="475" width="1080" height="75" fill="#17191C"/>
+    <rect x="240" y="575" width="1080" height="75" fill="#17191C"/>
+    <rect x="240" y="675" width="1080" height="90" fill="#141619"/>
+  </g>
+  <!-- Beton pillérek és vízszintes szemöldökgerendák -->
+  <g fill="#D4D5D0" opacity="0.88">
+    <rect x="220" y="250" width="22" height="530"/>
+    <rect x="409" y="250" width="22" height="530"/>
+    <rect x="589" y="250" width="22" height="530"/>
+    <rect x="769" y="250" width="22" height="530"/>
+    <rect x="949" y="250" width="22" height="530"/>
+    <rect x="1129" y="250" width="22" height="530"/>
+    <rect x="1318" y="250" width="22" height="530"/>
+    <rect x="220" y="250" width="1120" height="25"/>
+    <rect x="220" y="350" width="1120" height="25"/>
+    <rect x="220" y="450" width="1120" height="25"/>
+    <rect x="220" y="550" width="1120" height="25"/>
+    <rect x="220" y="650" width="1120" height="25"/>
+  </g>
+  <!-- Függönyfal osztás -->
+  <g stroke="#777D84" stroke-width="1" opacity="0.6">
+    <path d="M285 275V765M330 275V765M375 275V765M465 275V765M510 275V765M555 275V765M645 275V765M690 275V765M735 275V765M825 275V765M870 275V765M915 275V765M1005 275V765M1050 275V765M1095 275V765M1185 275V765M1230 275V765M1275 275V765"/>
+  </g>
+  <!-- Merevítő mag kiemelése narancssárga műszaki vonallal -->
+  <rect x="769" y="250" width="202" height="530" stroke="#FF641E" stroke-width="2.5" stroke-dasharray="10 5"/>
+  <rect x="971" y="675" width="158" height="90" stroke="#FF641E" stroke-width="2"/>
+  <!-- Alépítmény és talajszint -->
+  <line x1="120" y1="780" x2="1480" y2="780" stroke="#FF641E" stroke-width="2"/>
+  <rect x="220" y="780" width="1120" height="55" fill="#121417" stroke="#383D43" stroke-width="1.5"/>
+  <!-- Szintmagasság jelölések -->
+  <g fill="#A2A8B0" font-family="monospace" font-size="14">
+    <text x="1370" y="255">+21.80 M // PARAPET</text>
+    <text x="1370" y="355">+16.40 M // L04</text>
+    <text x="1370" y="455">+12.30 M // L03</text>
+    <text x="1370" y="555">+08.20 M // L02</text>
+    <text x="1370" y="655">+04.10 M // L01</text>
+    <text x="1370" y="784" fill="#FF641E">±0.00 M // DATUM</text>
+    <text x="1370" y="832">-03.60 M // SUBGRADE</text>
+  </g>
+  <rect x="72" y="878" width="1456" height="48" fill="#22252A" stroke="#383D43"/>
+  <text x="96" y="908" fill="#F5F5F2" font-family="monospace" font-size="15">FORGE ENGINEERING // ARCHITECTURAL ELEVATION PLATE // STRUCTURAL CONCRETE GRID &amp; CURTAIN WALL SYSTEM</text>
+</svg>

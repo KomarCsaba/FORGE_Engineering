@@ -1,0 +1,16 @@
+# Nuxt build & cache
+.nuxt
+.output
+.data
+dist
+node_modules
+
+# Logs & reports
+*.log
+playwright-report
+test-results
+
+# Environment
+.env
+.env.*
+!.env.example

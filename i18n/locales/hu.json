@@ -1,0 +1,544 @@
+{
+  "brand": {
+    "name": "FORGE Engineering",
+    "slogan": "Precízen építve. A jövőre tervezve.",
+    "demoBadge": "Demonstrációs koncepció",
+    "disclaimer": "A FORGE Engineering egy fiktív építőipari és mérnöki vállalat webfejlesztési koncepciója. A projektek, műszaki adatok, személyek és szolgáltatások demonstrációs célokat szolgálnak."
+  },
+  "nav": {
+    "home": "Főoldal",
+    "services": "Szolgáltatások",
+    "projects": "Projektek",
+    "engineering": "Mérnöki kompetenciák",
+    "process": "Folyamat",
+    "sustainability": "Fenntarthatóság",
+    "about": "Rólunk",
+    "team": "Csapat",
+    "careers": "Karrier",
+    "insights": "Magazin",
+    "contact": "Kapcsolat",
+    "requestQuote": "Ajánlatkérés",
+    "skipToContent": "Ugrás a fő tartalomhoz",
+    "openMenu": "Navigációs menü megnyitása",
+    "closeMenu": "Navigációs menü bezárása",
+    "switchLanguage": "Nyelvváltás"
+  },
+  "common": {
+    "learnMore": "Részletek",
+    "viewAll": "Összes megtekintése",
+    "backToOverview": "Vissza az áttekintéshez",
+    "demoNoticeTitle": "Demonstrációs tartalom",
+    "close": "Bezárás",
+    "previous": "Előző",
+    "next": "Következő",
+    "filter": "Szűrés",
+    "clearFilters": "Szűrők törlése",
+    "search": "Keresés",
+    "results": "találat",
+    "noResults": "Nincs a szűrésnek megfelelő találat.",
+    "reset": "Alaphelyzet",
+    "required": "Kötelező mező",
+    "optional": "Opcionális"
+  },
+  "status": {
+    "planned": "Tervezett",
+    "in_progress": "Folyamatban",
+    "completed": "Befejezett"
+  },
+  "industries": {
+    "logistics": "Logisztika",
+    "industrial_manufacturing": "Ipari gyártás",
+    "commercial": "Kereskedelmi ingatlanok",
+    "office": "Irodai létesítmények",
+    "residential": "Lakóingatlan-fejlesztés",
+    "infrastructure": "Infrastrukturális beruházások",
+    "renovation": "Épületkorszerűsítés"
+  },
+  "projectTypes": {
+    "industrial_facility": "Ipari létesítmény",
+    "logistics_hub": "Logisztikai központ",
+    "commercial_complex": "Kereskedelmi komplexum",
+    "office_campus": "Irodakomplexum",
+    "residential_development": "Lakóingatlan-fejlesztés",
+    "industrial_retrofit": "Ipari korszerűsítés",
+    "technical_facility": "Műszaki létesítmény"
+  },
+  "regions": {
+    "central_hungary": "Közép-Magyarország",
+    "western_transdanubia": "Nyugat-Dunántúl",
+    "northern_hungary": "Észak-Magyarország",
+    "southern_great_plain": "Dél-Alföld",
+    "eastern_hungary": "Kelet-Magyarország"
+  },
+  "sizeCategories": {
+    "compact": "Kompakt (< 5 000 m²)",
+    "medium": "Közepes (5 000 – 14 999 m²)",
+    "large": "Nagy (15 000 – 34 999 m²)",
+    "mega": "Kiemelt (35 000+ m²)"
+  },
+  "home": {
+    "heroEyebrow": "FORGE // INTEGRÁLT MÉRNÖKI RENDSZER",
+    "heroTitle": "MI ÉPÍTJÜK A KÖVETKEZŐ LÉPÉST.",
+    "heroLead": "Integrált mérnöki tervezés, projektmenedzsment és kivitelezés komplex beruházásokhoz.",
+    "heroPrimaryCta": "Projekt indítása",
+    "heroSecondaryCta": "Referenciák megtekintése",
+    "heroMeta": {
+      "coordinateLabel": "REFERENCIA-RENDSZER",
+      "coordinateValue": "47.4979° N // 19.0402° E",
+      "scopeLabel": "TEVÉKENYSÉG",
+      "scopeValue": "TERVEZÉS · KIVITELEZÉS · KOORDINÁCIÓ"
+    },
+    "competencies": {
+      "eyebrow": "01 // KOMPETENCIÁK",
+      "title": "MŰSZAKI ALAPPILLÉREK",
+      "subtitle": "Négy összekapcsolt szakterület az előkészítéstől az átadásig."
+    },
+    "featuredProjects": {
+      "eyebrow": "02 // KIEMELT REFERENCIA-KONCEPCIÓK",
+      "title": "VÁLOGATOTT BERUHÁZÁSI KONCEPCIÓK",
+      "subtitle": "Demonstrációs esettanulmányok különböző ipari, logisztikai és városi létesítményekről.",
+      "viewCaseStudy": "Esettanulmány"
+    },
+    "mindset": {
+      "eyebrow": "03 // MÉRNÖKI SZEMLÉLET",
+      "title": "TERVEZHETŐSÉG ÉS KIVITELEZÉSI FEGYELEM",
+      "subtitle": "Minden szerkezeti és szakági döntést a helyszíni megvalósíthatóság és a hosszú távú üzemeltethetőség szempontrendszerében vizsgálunk.",
+      "topics": {
+        "predictability": {
+          "title": "Tervezhetőség",
+          "desc": "Korai mennyiségi, műszaki és ütemezési alapvonalak rögzítése még a beszerzések előtt."
+        },
+        "constructability": {
+          "title": "Kivitelezhetőség",
+          "desc": "Csomóponti és technológiai sorrend-ellenőrzés a helyszíni átalakítások megelőzésére."
+        },
+        "quality": {
+          "title": "Minőségellenőrzés",
+          "desc": "Fáziszáró ellenőrzési pontok és tűréshatár-vizsgálatok minden szerkezeti lépésnél."
+        },
+        "risk": {
+          "title": "Kockázatkezelés",
+          "desc": "Közmű-, geotechnikai és szállítási interfészek előzetes azonosítása és pufferelése."
+        },
+        "coordination": {
+          "title": "Műszaki koordináció",
+          "desc": "Federált BIM-folyamatokkal összehangolt építészeti, statikai és gépészeti rendszerek."
+        },
+        "documentation": {
+          "title": "Dokumentáció",
+          "desc": "Verziókövetett tervnyilvántartás és átlátható megvalósulási adatszerkezet."
+        }
+      }
+    },
+    "lifecycle": {
+      "eyebrow": "04 // A PROJEKT ÉLETCIKLUSA",
+      "title": "HÉT LÉPÉS AZ IGÉNYTŐL AZ ÁTADÁSIG",
+      "subtitle": "Válassza ki az egyes projektfázisokat a kapcsolódó műszaki feladatok és eredménytermékek megtekintéséhez.",
+      "steps": [
+        {
+          "code": "01",
+          "title": "Igényfelmérés",
+          "summary": "Technológiai áramlások, területi és terhelési igények strukturált rögzítése.",
+          "detail": "Az induló szakaszban pontosítjuk az épület funkcionális programját, a belmagassági és logisztikai elvárásokat, valamint a beruházási mérföldköveket.",
+          "output": "Műszaki igényprogram és projekt-alapokmány"
+        },
+        {
+          "code": "02",
+          "title": "Megvalósíthatóság",
+          "summary": "Telekadottságok, közműkapacitások és beépítési keretek vizsgálata.",
+          "detail": "Elemezzük a telek geotechnikai és közlekedési adottságait, összehasonlítjuk az elhelyezési variációkat, és feltárjuk a kezdeti műszaki kockázatokat.",
+          "output": "Megvalósíthatósági tanulmány és kockázati mátrix"
+        },
+        {
+          "code": "03",
+          "title": "Tervezés",
+          "summary": "Koncepció, szerkezeti raszter és szakági BIM-koordináció.",
+          "detail": "Összehangoljuk az építészeti, statikai, gépészeti és villamos rendszereket egy közös digitális modellben a csomóponti ütközések kiszűrésére.",
+          "output": "Koncepcionális és koordinált kiviteli tervcsomag"
+        },
+        {
+          "code": "04",
+          "title": "Előkészítés",
+          "summary": "Szakági csomagbontás, ütemezés és munkaterület-szervezés.",
+          "detail": "Kialakítjuk a munkanemi csomaghatárokat, rögzítjük a hosszú átfutású beszerzések menetrendjét és a felvonulási logisztikai tervet.",
+          "output": "Alapvonal-ütemterv és előkészítési költségkeret"
+        },
+        {
+          "code": "05",
+          "title": "Kivitelezés",
+          "summary": "Alapozástól a szerkezetépítésen át a szakági szerelésekig.",
+          "detail": "Zónásított helyszíni irányítással, rendszeres műszaki kooperációkkal és heti előrehaladás-méréssel vezetjük a munkafolyamatokat.",
+          "output": "Heti építési riportok és helyszíni nyilvántartás"
+        },
+        {
+          "code": "06",
+          "title": "Minőségellenőrzés",
+          "summary": "Geodéziai tűrésvizsgálat és komplex rendszertesztelés.",
+          "detail": "Minden fázis lezárását dokumentált ellenőrzési pontok, nyomás- és funkcionális próbák, valamint előátadási bejárások igazolják.",
+          "output": "Üzembe helyezési és minőségellenőrzési jegyzőkönyvek"
+        },
+        {
+          "code": "07",
+          "title": "Átadás",
+          "summary": "Megvalósulási dokumentáció és üzemeltetői betanítás.",
+          "detail": "A kész létesítményt kódolt digitális dokumentációs archívummal és karbantartási kerettervvel adjuk át az üzemeltető csapatnak.",
+          "output": "Megvalósulási dokumentáció és átadási tanúsítás"
+        }
+      ]
+    },
+    "industriesSection": {
+      "eyebrow": "05 // IPARÁGAK",
+      "title": "SZAKTERÜLETEK ÉS LÉTESÍTMÉNYTÍPUSOK",
+      "subtitle": "Válasszon iparágat a kapcsolódó referencia-koncepciók szűréséhez."
+    },
+    "closingCta": {
+      "eyebrow": "06 // PROJEKT-ELŐKÉSZÍTÉS",
+      "title": "TERVEZZÜK MEG A KÖVETKEZŐ BERUHÁZÁS STRUKTÚRÁJÁT.",
+      "subtitle": "Próbálja ki interaktív, 8 lépéses B2B ajánlatkérési és előkészítési demonstrációnkat.",
+      "primary": "Ajánlatkérési demonstráció indítása",
+      "secondary": "Kapcsolatfelvétel"
+    }
+  },
+  "projects": {
+    "eyebrow": "REFERENCIA-KATALÓGUS",
+    "title": "MÉRNÖKI PROJEKTKONCEPCIÓK",
+    "subtitle": "Fiktív ipari, logisztikai, kereskedelmi és városi projektek demonstrációs nyilvántartása.",
+    "searchPlaceholder": "Keresés projektnév, kód vagy város alapján...",
+    "filters": {
+      "industry": "Iparág",
+      "projectType": "Projekttípus",
+      "service": "Szolgáltatás",
+      "region": "Régió",
+      "size": "Projektméret",
+      "status": "Állapot",
+      "year": "Kezdési év",
+      "featuredOnly": "Csak kiemelt projektek",
+      "all": "Összes",
+      "mobileToggle": "Szűrők és rendezés"
+    },
+    "sort": {
+      "label": "Rendezés",
+      "newest": "Legújabb elöl",
+      "oldest": "Legrégebbi elöl",
+      "area_asc": "Alapterület növekvő",
+      "area_desc": "Alapterület csökkenő",
+      "title": "Projektnév (A–Z)"
+    },
+    "view": {
+      "grid": "Rácsnézet",
+      "list": "Mérnöki jegyzék"
+    },
+    "table": {
+      "code": "Kód",
+      "project": "Projekt",
+      "industry": "Iparág",
+      "location": "Helyszín",
+      "area": "Alapterület",
+      "duration": "Időtartam",
+      "status": "Állapot",
+      "action": "Esettanulmány"
+    },
+    "caseStudy": {
+      "demoBanner": "Demonstrációs esettanulmány: a bemutatott projektadatok, helyszínek és mérföldkövek fiktív portfóliókoncepciót képeznek.",
+      "datasheetTitle": "Műszaki adatlap",
+      "floorArea": "Bruttó alapterület",
+      "siteArea": "Telekterület",
+      "projectType": "Épülettípus",
+      "region": "Régió",
+      "duration": "Tervezett időtartam",
+      "monthsUnit": "hónap",
+      "servicesScope": "Szolgáltatási kör",
+      "introTitle": "Projektbemutatás és üzleti igények",
+      "objectiveLabel": "Beruházási célok",
+      "baselineLabel": "Kiindulási helyzet",
+      "clientNeedsLabel": "Koncepcionális megrendelői igények",
+      "approachLabel": "Tervezett műszaki megközelítés",
+      "scopeLabel": "Projekt hatóköre",
+      "challengesTitle": "Mérnöki kihívások és megoldások",
+      "challengeLabel": "Kihívás",
+      "solutionLabel": "Mérnöki megoldás",
+      "timelineTitle": "Interaktív projektidővonal",
+      "galleryTitle": "Projektgaléria",
+      "outcomesTitle": "Koncepcionális eredményösszesítő",
+      "relatedTitle": "Kapcsolódó projektek"
+    }
+  },
+  "timeline": {
+    "notice": "Demonstrációs idővonal – az adatok a projektmodellből automatikusan számítódnak.",
+    "chartView": "Grafikus ütemterv",
+    "tableView": "Szöveges alternatíva",
+    "phasesLabel": "Projektfázisok",
+    "milestonesLabel": "Mérföldkövek",
+    "selectedPhase": "Kiválasztott fázis részletei",
+    "track": "Munkafolyamat",
+    "period": "Időszak",
+    "duration": "Időtartam",
+    "deliverables": "Kulcsfontosságú eredmények",
+    "keyboardHint": "Használja a fel/le vagy bal/jobb nyilakat a fázisok közötti navigáláshoz."
+  },
+  "gallery": {
+    "allCategories": "Összes",
+    "categories": {
+      "exterior": "Külső nézet",
+      "construction": "Építési folyamat",
+      "structure": "Szerkezet",
+      "interior": "Belső tér",
+      "completed": "Kész létesítmény",
+      "technical": "Műszaki nézet"
+    },
+    "openLightbox": "Kép nagyítása teljes képernyőre",
+    "closeLightbox": "Galéria bezárása (Escape)",
+    "prevImage": "Előző kép",
+    "nextImage": "Következő kép"
+  },
+  "services": {
+    "eyebrow": "SZOLGÁLTATÁSOK",
+    "title": "MŰSZAKI ÉS KIVITELEZÉSI SZOLGÁLTATÁSOK",
+    "subtitle": "Nyolc integrált szakterület, amelyek az üzleti igénytől a megvalósulási dokumentációig lefedik a beruházási folyamatot.",
+    "problemTitle": "Műszaki és üzleti problémafelvetés",
+    "responsibilitiesTitle": "Fő feladatkörök",
+    "applicationsTitle": "Alkalmazási területek",
+    "processTitle": "Szolgáltatási folyamat",
+    "competenciesTitle": "Kapcsolódó kompetenciák",
+    "projectsTitle": "Kapcsolódó referencia-koncepciók",
+    "faqTitle": "Gyakran ismételt kérdések",
+    "ctaTitle": "Érdekli ez a szakterület?",
+    "ctaButton": "Ajánlatkérési demó indítása ezzel a szolgáltatással"
+  },
+  "engineeringPage": {
+    "eyebrow": "MÉRNÖKI KOMPETENCIÁK",
+    "title": "RENDSZERSZINTŰ MÉRNÖKI GONDOLKODÁS",
+    "subtitle": "Szerkezeti, BIM-, ütemezési és minőségbiztosítási kompetenciák összehangolt alkalmazása.",
+    "diagramEyebrow": "INTERAKTÍV KONCEPCIONÁLIS MŰSZAKI ÁBRA",
+    "diagramTitle": "AXONOMETRIKUS ÉPÜLETRENDSZER-MODELL",
+    "diagramSubtitle": "Válassza ki az épület egy rétegét a kattintással vagy a billentyűzettel az adott szakági rendszer áttekintéséhez.",
+    "diagramDisclaimer": "Kizárólag koncepcionális illusztráció, nem minősül hitelesített műszaki tervnek.",
+    "diagramTextAlternative": "Szöveges réteglista megtekintése",
+    "keyElements": "Fő rendszerelemek",
+    "coordinationFocus": "Koordinációs fókusz",
+    "deliverablesLabel": "Tipikus dokumentumok"
+  },
+  "processPage": {
+    "eyebrow": "KIVITELEZÉSI FOLYAMAT",
+    "title": "NYOLC LÉPÉSES MEGVALÓSÍTÁSI MODELL",
+    "subtitle": "Az igényfelméréstől a műszaki átadásig minden fázis számozott bemenetekkel és ellenőrzött kimenetekkel rendelkezik.",
+    "jumpPrompt": "Kattintson egy fázisra az adott szakaszhoz ugráshoz",
+    "tasks": "Tipikus feladatok",
+    "participants": "Kapcsolódó résztvevők",
+    "deliverables": "Dokumentációs eredmények",
+    "relatedServices": "Kapcsolódó szolgáltatások"
+  },
+  "sustainabilityPage": {
+    "eyebrow": "FENNTARTHATÓSÁGI SZEMLÉLET",
+    "title": "ÉLETCIKLUS-ALAPÚ ÉPÍTÉSI GONDOLKODÁS",
+    "subtitle": "Általános mérnöki és üzemeltethetőségi alapelvek – kitalált minősítések vagy nem ellenőrzött mérőszámok nélkül.",
+    "disclaimer": "Az itt bemutatott elvek a FORGE Engineering koncepcionális megközelítését mutatják be; nem tartalmaznak valós környezeti teljesítményadatot vagy harmadik fél által kiadott tanúsítványt.",
+    "diagramTitle": "ÉLETCIKLUS-INTEGRÁCIÓS MODELL",
+    "diagramStages": {
+      "design": "Racionális tervezés",
+      "execution": "Fegyelmezett kivitelezés",
+      "operation": "Hosszú távú üzemeltetés",
+      "adaptation": "Korszerűsítés és újrahasznosítás"
+    }
+  },
+  "aboutPage": {
+    "eyebrow": "A VÁLLALATRÓL",
+    "title": "STRUKTURÁLT MÉRNÖKI KONCEPCIÓ",
+    "subtitle": "A FORGE Engineering egy fiktív ipari és B2B építőipari vállalati koncepció, amely a mérnöki fegyelemre, átláthatóságra és szervezettségre épül.",
+    "conceptTitle": "A FORGE koncepciója",
+    "conceptBody": "A koncepció kiindulópontja, hogy a nagy értékű ipari és kereskedelmi beruházások sikere nem hangzatos ígéreteken, hanem a korai műszaki tisztánlátáson, a szakágak közötti fegyelmezett együttműködésen és a következetes helyszíni végrehajtáson múlik.",
+    "valuesTitle": "Mérnöki értékrend",
+    "operatingTitle": "Projektközpontú működési modell",
+    "teamPreviewTitle": "Koncepcionális szakmai vezetés",
+    "teamLink": "Teljes csapat megtekintése"
+  },
+  "teamPage": {
+    "eyebrow": "SZAKMAI CSAPAT",
+    "title": "FIKTÍV VEZETŐI ÉS MÉRNÖKI PROFILOK",
+    "subtitle": "Hat demonstrációs szakmai szerepkör, amelyek bemutatják a vállalati felelősségi körök felépítését.",
+    "disclaimer": "Minden itt megjelenő név, portré és szerepkör fiktív demonstrációs elem. Valós személyekhez nem társítunk mérnöki jogosultságot vagy tapasztalatot.",
+    "competencies": "Főbb kompetenciák",
+    "relatedServices": "Kapcsolódó szolgáltatások"
+  },
+  "careersPage": {
+    "eyebrow": "KARRIER // MINTAÁLLÁSOK",
+    "title": "MÉRNÖKI MUNKAKÖRNYEZET-KONCEPCIÓ",
+    "subtitle": "Demonstrációs karrieroldal mintaállás-szűréssel és adatgyűjtés nélküli jelentkezési bemutatóval.",
+    "disclaimer": "Figyelem: az alábbi munkakörök kizárólag portfólió-demonstrációs mintaállások. Valódi toborzás nem zajlik, és önéletrajz-feltöltésre nincs lehetőség.",
+    "searchPlaceholder": "Keresés pozíció neve alapján...",
+    "allDepartments": "Összes szakterület",
+    "responsibilities": "Fő feladatok",
+    "requirements": "Elvárt kompetenciák",
+    "offers": "Koncepcionális munkakörnyezet",
+    "demoApply": "Jelentkezési demó megnyitása",
+    "demoApplyTitle": "Demonstrációs jelentkezési felület",
+    "demoApplyText": "Ez a felület kizárólag a felhasználói folyamatot szemlélteti. Személyes adatok vagy önéletrajz továbbítása nem történik.",
+    "demoApplyRole": "Kiválasztott mintaállás",
+    "demoApplyConfirm": "Demonstrációs jelentkezés szimulálása",
+    "demoApplySuccess": "A mintaállás-jelentkezési demonstráció sikeresen lefutott. Személyes adat nem került rögzítésre vagy továbbításra."
+  },
+  "insightsPage": {
+    "eyebrow": "MÉRNÖKI MAGAZIN",
+    "title": "SZAKMAI ÍRÁSOK ÉS MÓDSZERTAN",
+    "subtitle": "Hat kétnyelvű elemzés a korszerű ipari építés, BIM-koordináció, logisztika és épületfelújítás alapelveiről.",
+    "readingTime": "perc olvasás",
+    "readArticle": "Cikk elolvasása",
+    "relatedArticles": "Kapcsolódó cikkek",
+    "relatedServices": "Kapcsolódó szolgáltatások",
+    "keyTakeaway": "Kulcsfontosságú szempont",
+    "articleDisclaimer": "A cikkek általános mérnöki és szervezési alapelveket mutatnak be; nem minősülnek konkrét projektre vonatkozó statikai vagy kiviteli tervezési utasításnak."
+  },
+  "contactPage": {
+    "eyebrow": "KAPCSOLAT // DEMO",
+    "title": "KONCEPCIÓS KAPCSOLATFELVÉTEL",
+    "subtitle": "Minimalista B2B kommunikációs felület fiktív központtal és demonstrációs üzenetküldő űrlappal.",
+    "disclaimer": "A megadott cím, telefonszám és e-mail-cím fiktív demonstrációs adatok; a FORGE Engineering nem rendelkezik valós telephellyel.",
+    "hqLabel": "Fiktív vállalati központ",
+    "channelsLabel": "Demonstrációs elérhetőségek",
+    "areasLabel": "Koncepcionális szolgáltatási területek",
+    "formTitle": "Demonstrációs üzenetküldés",
+    "formCompany": "Cégnév (fiktív / minta)",
+    "formName": "Kapcsolattartó neve",
+    "formEmail": "E-mail-cím",
+    "formTopic": "Témakör",
+    "formMessage": "Üzenet",
+    "formSubmit": "Demonstrációs üzenet tesztelése",
+    "formSuccess": "A kapcsolatfelvételi demonstráció sikeres. Valódi üzenetküldés vagy adattárolás nem történt."
+  },
+  "quote": {
+    "eyebrow": "B2B AJÁNLATKÉRÉSI FOLYAMAT // DEMO",
+    "title": "PROJEKT-ELŐKÉSZÍTÉSI ÉS AJÁNLATKÉRÉSI RENDSZER",
+    "subtitle": "Nyolc lépéses interaktív folyamat demonstrációs műszaki adatokkal, fájlellenőrzéssel és projekt-előkészítési összesítővel.",
+    "disclaimer": "Az űrlap nem készít valódi kivitelezési árajánlatot, nem tárol személyes adatot és nem tölt fel fájlokat külső szerverre.",
+    "stepLabel": "Lépés",
+    "ofLabel": "/",
+    "nextStep": "Tovább a következő lépésre",
+    "prevStep": "Vissza az előző lépésre",
+    "submitDemo": "Demonstráció lezárása",
+    "editStep": "Szerkesztés",
+    "steps": {
+      "1": "Projekttípus",
+      "2": "Szolgáltatások",
+      "3": "Projektadatok",
+      "4": "Előkészítettség",
+      "5": "Dokumentumok",
+      "6": "Kapcsolattartó",
+      "7": "Összesítés",
+      "8": "Visszaigazolás"
+    },
+    "projectTypes": {
+      "industrial_facility": { "title": "Ipari létesítmény", "desc": "Gyártócsarnokok, üzemek és technológiai terek" },
+      "logistics_hub": { "title": "Logisztikai központ", "desc": "Nagy fesztávolságú raktárak és cross-dock bázisok" },
+      "commercial_property": { "title": "Kereskedelmi ingatlan", "desc": "Bemutatóterek, üzletközpontok, kereskedelmi egységek" },
+      "office_building": { "title": "Irodaház", "desc": "Többszintes irodakomplexumok és R&D központok" },
+      "residential_development": { "title": "Lakóingatlan-fejlesztés", "desc": "Többlakásos városi társasházak szerkezet- és generálépítése" },
+      "renovation": { "title": "Felújítás és korszerűsítés", "desc": "Meglévő ipari vagy városi épületek megújítása" },
+      "engineering_design": { "title": "Mérnöki tervezés", "desc": "BIM-koordináció, statika és előkészítési dokumentáció" },
+      "other": { "title": "Egyéb beruházás", "desc": "Speciális műszaki vagy vegyes funkciójú projekt" }
+    },
+    "servicesList": {
+      "design": "Mérnöki tervezés",
+      "general_contracting": "Generálkivitelezés",
+      "structural_works": "Szerkezetépítés",
+      "project_management": "Projektmenedzsment",
+      "technical_coordination": "Műszaki és BIM-koordináció",
+      "building_modernization": "Épületkorszerűsítés",
+      "cost_planning": "Műszaki előkészítés és költségtervezés"
+    },
+    "fields": {
+      "location": "Helyszín vagy régió",
+      "locationPlaceholder": "pl. Győr / Nyugat-Dunántúl",
+      "floorArea": "Tervezett bruttó alapterület (m²)",
+      "siteArea": "Telekterület (m²) – opcionális",
+      "currentStatus": "Projekt aktuális állapota",
+      "plannedStart": "Tervezett kezdés (ÉÉÉÉ-HH)",
+      "targetCompletion": "Célzott befejezési időszak (ÉÉÉÉ-HH)",
+      "budgetBand": "Demonstrációs költségkeret-kategória (tájékoztató jellegű)"
+    },
+    "currentStatuses": {
+      "site_selected": "Kiválasztott telek",
+      "land_acquisition": "Telekvásárlás folyamatban",
+      "existing_building": "Meglévő épület adott",
+      "concept_phase": "Koncepcióalkotási fázis",
+      "tender_preparation": "Kivitelezői tendereztetés előtt"
+    },
+    "budgetBands": {
+      "tier_1": "Alapszintű fejlesztési kategória (Demo I.)",
+      "tier_2": "Közepes beruházási kategória (Demo II.)",
+      "tier_3": "Nagy léptékű ipari kategória (Demo III.)",
+      "tier_4": "Kiemelt komplexum kategória (Demo IV.)",
+      "undecided": "Még nincs meghatározva"
+    },
+    "readinessStages": {
+      "initial_idea": {
+        "title": "Kezdeti ötlet",
+        "guidance": "Következő lépésként a funkcionális igényprogram és a telekbeépíthetőségi vizsgálat összeállítása javasolt."
+      },
+      "concept_ready": {
+        "title": "Koncepcióterv rendelkezésre áll",
+        "guidance": "A koncepcióra építve elindítható a megvalósíthatósági finomítás és a tartószerkezeti-gépészeti előzetes egyeztetés."
+      },
+      "design_in_progress": {
+        "title": "Tervezés folyamatban",
+        "guidance": "Érdemes összekapcsolni a szakági BIM-modelleket és rögzíteni az előzetes csomaghatárokat."
+      },
+      "execution_plans_ready": {
+        "title": "Kiviteli tervek rendelkezésre állnak",
+        "guidance": "A dokumentáció felülvizsgálatát követően előkészíthetők a műszaki csomagok és az ütemezési alapvonalak."
+      },
+      "contractor_selection": {
+        "title": "Kivitelező kivitelezése / kiválasztása folyamatban",
+        "guidance": "Fókuszban a felvonulási logisztika, a hosszú átfutású beszerzések és a helyszíni mérföldkövek pontosítása."
+      }
+    },
+    "documents": {
+      "dropzoneTitle": "Húzza ide a demonstrációs fájlokat, vagy kattintson a tallózáshoz",
+      "dropzoneHint": "Valódi feltöltés nem történik – csak helyi fájlnév, típus és méret ellenőrzése. Max. 5 fájl, egyenként max. 10 MB (.pdf, .dwg, .dxf, .ifc, .xlsx, .docx, .png, .jpg).",
+      "browseButton": "Fájl kiválasztása eszközről",
+      "sampleTitle": "Beépített fiktív mintadokumentumok",
+      "sampleSubtitle": "Adjon hozzá egy kattintással minta dokumentumokat a demonstráció kipróbálásához:",
+      "attachedTitle": "Csatolt demonstrációs fájlok",
+      "emptyList": "Még nincs csatolt demonstrációs dokumentum (ez a lépés opcionális).",
+      "removeFile": "Eltávolítás"
+    },
+    "contact": {
+      "fillDemo": "Mintaadatok automatikus kitöltése",
+      "clearFields": "Mezők törlése",
+      "companyName": "Fiktív cégnév",
+      "contactName": "Kapcsolattartó neve",
+      "role": "Beosztás",
+      "email": "E-mail-cím",
+      "phone": "Telefonszám",
+      "notes": "Projektmegjegyzés"
+    },
+    "summary": {
+      "title": "Megadott projektparaméterek ellenőrzése",
+      "projectType": "Projekttípus",
+      "services": "Igényelt szolgáltatások",
+      "specs": "Műszaki alapadatok",
+      "timing": "Időzítés és keret",
+      "readiness": "Előkészítettség",
+      "documents": "Demonstrációs dokumentumok",
+      "contact": "Kapcsolattartási adatok",
+      "noneAttached": "Nem lett mintadokumentum csatolva."
+    },
+    "readinessModule": {
+      "eyebrow": "INTERAKTÍV PROJEKT-ELŐKÉSZÍTÉSI ÖSSZESÍTŐ",
+      "title": "SZÁMÍTOTT ELŐKÉSZÍTÉSI PROFIL",
+      "notice": "Szabályalapú, determinisztikus demonstrációs összesítő – nem minősül mérnöki szakvéleménynek.",
+      "selectedServices": "Kiválasztott szolgáltatások",
+      "sizeCategory": "Projektméret-kategória",
+      "readinessLevel": "Jelenlegi előkészítettség",
+      "nextPhases": "Projektfázis-folyamatábra",
+      "recommendedDocs": "Általános előkészítési dokumentumok",
+      "focusLabel": "Koordinációs fókusz"
+    },
+    "confirmation": {
+      "badge": "DEMONSTRÁCIÓ LEZÁRVA",
+      "message": "Az ajánlatkérési demonstráció sikeres. Valódi ajánlatkérés nem történt, az adatok nem kerültek továbbításra.",
+      "submessage": "A megadott demonstrációs adatok a munkamenet lezárásával törlésre kerültek.",
+      "restart": "Új demonstráció indítása",
+      "backHome": "Vissza a főoldalra"
+    }
+  }
+}

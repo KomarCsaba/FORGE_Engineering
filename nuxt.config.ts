@@ -1,0 +1,132 @@
+import tailwindcss from '@tailwindcss/vite'
+
+/**
+ * FORGE Engineering – Nuxt 4 konfiguráció.
+ * Kétnyelvű (/hu, /en) útválasztás, Tailwind CSS v4 designrendszer,
+ * önálló betűtípus-csomagolás és alapértelmezett noindex védelem a demonstrációs koncepcióhoz.
+ */
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: false },
+
+  modules: [
+    '@nuxtjs/i18n',
+    '@nuxt/image',
+    '@pinia/nuxt',
+    '@vueuse/nuxt',
+    '@nuxt/eslint',
+  ],
+
+  css: [
+    '@fontsource/barlow-condensed/500.css',
+    '@fontsource/barlow-condensed/600.css',
+    '@fontsource/barlow-condensed/700.css',
+    '@fontsource/ibm-plex-sans/400.css',
+    '@fontsource/ibm-plex-sans/500.css',
+    '@fontsource/ibm-plex-sans/600.css',
+    '@fontsource/ibm-plex-sans/700.css',
+    '@fontsource/ibm-plex-mono/400.css',
+    '@fontsource/ibm-plex-mono/500.css',
+    '@fontsource/ibm-plex-mono/600.css',
+    '~/assets/css/main.css',
+  ],
+
+  vite: {
+    plugins: [tailwindcss()],
+  },
+
+  runtimeConfig: {
+    public: {
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://forge-engineering.example.com',
+      allowIndexing: process.env.NUXT_PUBLIC_ALLOW_INDEXING === 'true',
+    },
+  },
+
+  i18n: {
+    baseUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://forge-engineering.example.com',
+    strategy: 'prefix',
+    defaultLocale: 'hu',
+    rootRedirect: 'hu',
+    detectBrowserLanguage: false,
+    restructureDir: 'i18n',
+    langDir: 'locales',
+    locales: [
+      {
+        code: 'hu',
+        language: 'hu-HU',
+        name: 'HU',
+        file: 'hu.json',
+      },
+      {
+        code: 'en',
+        language: 'en-US',
+        name: 'EN',
+        file: 'en.json',
+      },
+    ],
+  },
+
+  image: {
+    quality: 84,
+    format: ['webp', 'jpg'],
+    screens: {
+      xs: 375,
+      sm: 640,
+      md: 768,
+      lg: 1024,
+      xl: 1440,
+    },
+  },
+
+  nitro: {
+    prerender: {
+      crawlLinks: true,
+      routes: [
+        '/hu',
+        '/en',
+        '/hu/projects',
+        '/en/projects',
+        '/hu/services',
+        '/en/services',
+        '/hu/engineering',
+        '/en/engineering',
+        '/hu/process',
+        '/en/process',
+        '/hu/sustainability',
+        '/en/sustainability',
+        '/hu/about',
+        '/en/about',
+        '/hu/team',
+        '/en/team',
+        '/hu/careers',
+        '/en/careers',
+        '/hu/insights',
+        '/en/insights',
+        '/hu/request-quote',
+        '/en/request-quote',
+        '/hu/contact',
+        '/en/contact',
+        '/sitemap.xml',
+        '/robots.txt',
+      ],
+    },
+  },
+
+  app: {
+    head: {
+      meta: [
+        { charset: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#17191C' },
+      ],
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+      ],
+    },
+  },
+
+  typescript: {
+    strict: true,
+    typeCheck: false,
+  },
+})

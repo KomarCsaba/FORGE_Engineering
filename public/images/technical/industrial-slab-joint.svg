@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#17191C"/>
+  <g stroke="#22252A" stroke-width="1">
+    <path d="M0 100H1600M0 200H1600M0 300H1600M0 400H1600M0 500H1600M0 600H1600M0 700H1600M0 800H1600M0 900H1600"/>
+    <path d="M160 0V1000M320 0V1000M480 0V1000M640 0V1000M800 0V1000M960 0V1000M1120 0V1000M1280 0V1000M1440 0V1000"/>
+  </g>
+  <rect x="48" y="48" width="1504" height="904" stroke="#383D43" stroke-width="2"/>
+  <text x="72" y="84" fill="#777D84" font-family="monospace" font-size="16">DETAIL SECTION // INDUSTRIAL DOCK LEVELER PIT &amp; JOINTED SLAB ASSEMBLY [CONCEPT]</text>
+  <!-- Külső kamionudvar burkolat -->
+  <rect x="140" y="610" width="460" height="150" fill="#22252A" stroke="#777D84" stroke-width="2"/>
+  <!-- Rámpafal és dokkoló süllyeszték -->
+  <rect x="600" y="390" width="80" height="370" fill="#2A2E34" stroke="#D4D5D0" stroke-width="2.5"/>
+  <rect x="680" y="480" width="240" height="280" fill="#17191C" stroke="#D4D5D0" stroke-width="2"/>
+  <rect x="680" y="390" width="240" height="28" fill="#FF641E"/>
+  <!-- Belső ipari padlólemez rétegrend -->
+  <rect x="920" y="390" width="540" height="110" fill="#22252A" stroke="#D4D5D0" stroke-width="2.5"/>
+  <rect x="920" y="500" width="540" height="80" fill="#1B1E23" stroke="#777D84" stroke-width="1.5"/>
+  <rect x="920" y="580" width="540" height="180" fill="#141619" stroke="#383D43" stroke-width="1.5"/>
+  <!-- Dilatációs profil -->
+  <line x1="1180" y1="390" x2="1180" y2="500" stroke="#FF641E" stroke-width="3"/>
+  <g fill="#A2A8B0" font-family="monospace" font-size="14">
+    <text x="160" y="590">EXTERIOR APRON (-1.20 M)</text>
+    <text x="690" y="370" fill="#FF641E">DOCK LEVELER DECK</text>
+    <text x="950" y="370">REINFORCED INDUSTRIAL SLAB (±0.00 M)</text>
+    <text x="1195" y="455" fill="#FF641E">ARMORED EXPANSION JOINT</text>
+  </g>
+  <rect x="72" y="878" width="1456" height="48" fill="#22252A" stroke="#383D43"/>
+  <text x="96" y="908" fill="#F5F5F2" font-family="monospace" font-size="15">FORGE ENGINEERING // TECHNICAL PLATE T-02 // HEAVY-LOAD SLAB &amp; DOCK INTERFACE</text>
+</svg>

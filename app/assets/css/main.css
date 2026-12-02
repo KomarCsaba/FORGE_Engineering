@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/**
+ * FORGE Engineering – Egyedi CSS designrendszer
+ * Ipari, svájci tipográfiai és brutalista vizuális nyelv.
+ * Szabályos éles sarkok, látható szerkezeti rácsvonalak és nagy kontrasztú sötét/beton váltakozás.
+ */
+
+@theme {
+  --color-forge-obsidian: #17191C;
+  --color-forge-steel: #22252A;
+  --color-forge-concrete-light: #F1F1ED;
+  --color-forge-concrete: #D4D5D0;
+  --color-forge-ink: #181A1D;
+  --color-forge-paper: #F5F5F2;
+  --color-forge-orange: #FF641E;
+  --color-forge-orange-hover: #E55210;
+  --color-forge-muted: #777D84;
+  --color-forge-divider: #383D43;
+
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --bg-dark-primary: #17191C;
+    --bg-dark-secondary: #22252A;
+    --bg-light-primary: #F1F1ED;
+    --bg-light-concrete: #D4D5D0;
+    --text-dark: #181A1D;
+    --text-light: #F5F5F2;
+    --accent-orange: #FF641E;
+    --text-muted: #777D84;
+    --border-dark: #383D43;
+    --border-light: #C6C8C2;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-dark-primary);
+    color: var(--text-light);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono-tech {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Akadálymentes, éles geometrikus fókuszkeret */
+  :focus-visible {
+    outline: 2px solid #FF641E;
+    outline-offset: 2px;
+  }
+}
+
+/* Ipari rácsháló és műszaki jelölő segédosztályok */
+.forge-grid-dark {
+  background-color: #17191C;
+  background-image:
+    linear-gradient(to right, rgba(56, 61, 67, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 61, 67, 0.28) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.forge-grid-light {
+  background-color: #F1F1ED;
+  background-image:
+    linear-gradient(to right, rgba(24, 26, 29, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 26, 29, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.forge-blueprint-grid {
+  background-color: #17191C;
+  background-image:
+    linear-gradient(to right, rgba(212, 213, 208, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 213, 208, 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 100, 30, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 100, 30, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+}
+
+/* Szögletes, határozott ipari gombstílusok */
+@layer components {
+  .forge-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    background-color: #FF641E;
+    color: #17191C;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.875rem 1.5rem;
+    border: 1px solid #FF641E;
+    transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), color 150ms ease, transform 120ms ease;
+  }
+
+  .forge-btn-primary:hover {
+    background-color: #F5F5F2;
+    border-color: #F5F5F2;
+    color: #17191C;
+  }
+
+  .forge-btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  .forge-btn-secondary-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    background-color: transparent;
+    color: #F5F5F2;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.875rem 1.5rem;
+    border: 1px solid #383D43;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .forge-btn-secondary-dark:hover {
+    border-color: #F5F5F2;
+    background-color: rgba(245, 245, 242, 0.06);
+  }
+
+  .forge-btn-secondary-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    background-color: transparent;
+    color: #181A1D;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.875rem 1.5rem;
+    border: 1px solid #181A1D;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .forge-btn-secondary-light:hover {
+    background-color: #181A1D;
+    color: #F5F5F2;
+  }
+}
+
+/* Akadálymentes szövegkontraszt segédosztályok */
+.text-muted-on-dark {
+  color: #A2A8B0;
+}
+
+.text-muted-on-light {
+  color: #52575E;
+}
+
+/* Csökkentett mozgás támogatása (prefers-reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
