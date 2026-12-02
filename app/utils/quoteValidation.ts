@@ -190,9 +190,22 @@ export function validateQuoteDateRange(
   }
 
   if (!errors.plannedStart && !errors.targetCompletion) {
-    const startNorm = plannedStart.trim().slice(0, 7)
-    const endNorm = targetCompletion.trim().slice(0, 7)
-    if (endNorm <= startNorm) {
+    const startTrimmed = plannedStart.trim()
+    const endTrimmed = targetCompletion.trim()
+
+    let isInvalidOrder: boolean
+    if (startTrimmed.length === 10 && endTrimmed.length === 10) {
+      // Mindkét mező teljes (YYYY-MM-DD) dátum: pontos napi összehasonlítás
+      isInvalidOrder = endTrimmed <= startTrimmed
+    } else if (startTrimmed.length === 7 && endTrimmed.length === 10) {
+      // Kezdő hónap (YYYY-MM) azonos a célzott hónappal akkor érvényes, ha a céldátum > az adott hónap 1. napja
+      isInvalidOrder = endTrimmed <= `${startTrimmed}-01`
+    } else {
+      // Hónapszintű befejezés esetén a célzott hónapnak szigorúan a kezdő hónap után kell lennie
+      isInvalidOrder = endTrimmed.slice(0, 7) <= startTrimmed.slice(0, 7)
+    }
+
+    if (isInvalidOrder) {
       errors.targetCompletion = {
         hu: 'A célzott befejezési időpontnak a tervezett kezdés után kell lennie.',
         en: 'Target completion must be strictly after the planned start date.',

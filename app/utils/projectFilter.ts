@@ -145,8 +145,9 @@ export function parseProjectFiltersFromQuery(
   const rawStatus = normalizeQueryScalar(query.status) as ProjectStatus
   const status = available.statuses.includes(rawStatus) ? rawStatus : defaults.status
 
-  const rawYear = Number.parseInt(normalizeQueryScalar(query.year), 10)
-  const year = Number.isFinite(rawYear) && available.years.includes(rawYear) ? rawYear : defaults.year
+  const rawYearQuery = normalizeQueryScalar(query.year)
+  const rawYear = /^\d{4}$/.test(rawYearQuery) ? Number(rawYearQuery) : Number.NaN
+  const year = Number.isInteger(rawYear) && available.years.includes(rawYear) ? rawYear : defaults.year
 
   const rawFeatured = normalizeQueryScalar(query.featured)
   const featuredOnly = rawFeatured === '1' || rawFeatured === 'true'

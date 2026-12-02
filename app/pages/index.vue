@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ArrowRight, ArrowUpRight, Compass, Cpu, HardHat, Layers } from '@lucide/vue'
-import { INDUSTRIES, SERVICES, getFeaturedProjects } from '~/content'
+import { INDUSTRIES } from '~/content/industries'
+import { PROJECTS } from '~/content/projects'
+import { SERVICES } from '~/content/services'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedText } from '~/utils/formatting'
 
@@ -20,10 +22,11 @@ useForgeSeo(() => ({
 }))
 
 const heroContainerRef = ref<HTMLElement | null>(null)
+const belowFoldRef = ref<HTMLElement | null>(null)
 const { useStaggerReveal } = useForgeMotion()
-useStaggerReveal(heroContainerRef)
+useStaggerReveal(belowFoldRef)
 
-const featuredProjects = computed(() => getFeaturedProjects().slice(0, 6))
+const featuredProjects = computed(() => PROJECTS.filter((project) => project.featured).slice(0, 6))
 
 const corePillars = computed(() => [
   {
@@ -112,7 +115,6 @@ const serviceQuickLinks = computed(() => SERVICES.slice(0, 4))
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-12 lg:py-20">
         <!-- Felső műszaki koordináta sáv -->
         <div
-          data-forge-reveal
           class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-5 sm:pb-6 sm:mb-8 border-b border-[#383D43] font-mono-tech text-[11px] uppercase tracking-[0.14em]"
         >
           <span class="text-[#FF641E]">{{ t('home.heroEyebrow') }}</span>
@@ -122,7 +124,7 @@ const serviceQuickLinks = computed(() => SERVICES.slice(0, 4))
         <!-- Aszimmetrikus fő kompozíció: 6 oszlop tipográfia + adatok / 6 oszlop fotó -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 items-stretch">
           <div class="lg:col-span-6 flex flex-col justify-between space-y-5 sm:space-y-8">
-            <div data-forge-reveal>
+            <div>
               <h1 class="font-display font-bold uppercase text-4xl sm:text-6xl lg:text-7xl xl:text-[5.25rem] leading-[0.94] tracking-tight text-[#F5F5F2]">
                 {{ t('home.heroTitle') }}
               </h1>
@@ -143,7 +145,7 @@ const serviceQuickLinks = computed(() => SERVICES.slice(0, 4))
             </div>
 
             <!-- Alsó műszaki tájékoztató blokk (mobilon kompakt, asztalon teljes rács) -->
-            <div data-forge-reveal class="hidden sm:grid grid-cols-2 border border-[#383D43] bg-[#22252A]">
+            <div class="hidden sm:grid grid-cols-2 border border-[#383D43] bg-[#22252A]">
               <div class="p-4 border-r border-[#383D43]">
                 <span class="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#A2A8B0] block">
                   {{ t('home.heroMeta.scopeLabel') }}
@@ -164,7 +166,7 @@ const serviceQuickLinks = computed(() => SERVICES.slice(0, 4))
           </div>
 
           <!-- Jobb oldali műszaki fotókeret mérővonal-motívumokkal -->
-          <div data-forge-reveal class="lg:col-span-6 relative">
+          <div class="lg:col-span-6 relative">
             <div class="relative h-full min-h-[220px] sm:min-h-[380px] lg:min-h-[480px] border border-[#383D43] bg-[#22252A] p-2 sm:p-3">
               <!-- Sarokjelölők -->
               <span class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#FF641E]" aria-hidden="true" />
@@ -176,11 +178,13 @@ const serviceQuickLinks = computed(() => SERVICES.slice(0, 4))
                 <NuxtImg
                   src="/images/hero/forge-hero-steel.jpg"
                   :alt="currentLocale === 'hu' ? 'Modern acélszerkezetes ipari csarnok kivitelezés közben' : 'Modern structural steel industrial hall under organized construction'"
-                  width="1440"
-                  height="800"
-                  sizes="xs:400px sm:640px md:720px lg:680px"
-                  quality="78"
+                  width="1360"
+                  height="756"
+                  sizes="xs:360px sm:540px md:640px lg:680px"
+                  quality="75"
                   format="webp"
+                  loading="eager"
+                  decoding="async"
                   fetchpriority="high"
                   :preload="{ fetchPriority: 'high' }"
                   class="w-full h-full object-cover"
@@ -197,7 +201,7 @@ const serviceQuickLinks = computed(() => SERVICES.slice(0, 4))
     </section>
 
     <!-- 01 // KOMPETENCIÁK ÁTTEKINTÉSE (Sötét másodlagos) -->
-    <section class="bg-[#22252A] border-b border-[#383D43] py-16 lg:py-24">
+    <section ref="belowFoldRef" class="bg-[#22252A] border-b border-[#383D43] py-16 lg:py-24">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <UiForgeSectionHeader
           :eyebrow="t('home.competencies.eyebrow')"

@@ -30,7 +30,8 @@ export interface TimelineMilestoneLayout {
 }
 
 /**
- * Hónapok hozzáadása egy ISO dátumhoz UTC-biztos módon, időzóna-csúszás nélkül.
+ * Hónapok hozzáadása egy ISO dátumhoz UTC-biztos módon, hónapvégi nap-túlcsordulás nélkül
+ * (pl. 2025-01-31 + 1 hónap -> 2025-02-28, nem 2025-03-03).
  */
 export function addMonthsToIsoDate(isoDate: string, monthsToAdd: number): string {
   const parts = isoDate.split('-').map((p) => Number.parseInt(p, 10))
@@ -38,10 +39,17 @@ export function addMonthsToIsoDate(isoDate: string, monthsToAdd: number): string
   const monthIndex = (parts[1] || 1) - 1
   const day = parts[2] || 1
 
-  const date = new Date(Date.UTC(year, monthIndex + monthsToAdd, day))
-  const y = date.getUTCFullYear()
-  const m = String(date.getUTCMonth() + 1).padStart(2, '0')
-  const d = String(date.getUTCDate()).padStart(2, '0')
+  const zeroBasedMonth = monthIndex + monthsToAdd
+  const targetYear = year + Math.floor(zeroBasedMonth / 12)
+  const targetMonthIndex = ((zeroBasedMonth % 12) + 12) % 12
+  const maxDayInTargetMonth = new Date(
+    Date.UTC(targetYear, targetMonthIndex + 1, 0),
+  ).getUTCDate()
+  const clampedDay = Math.min(Math.max(1, day), maxDayInTargetMonth)
+
+  const y = String(targetYear)
+  const m = String(targetMonthIndex + 1).padStart(2, '0')
+  const d = String(clampedDay).padStart(2, '0')
   return `${y}-${m}-${d}`
 }
 

@@ -60,6 +60,12 @@ describe('Project Catalog Filtering, Sorting & URL Query Parsing', () => {
     expect(parsed.sort).toBe('newest')
     expect(parsed.view).toBe('list')
     expect(parsed.featuredOnly).toBe(true)
+
+    // Hibás formátumú évszűrők (részleges szám, előjel, betűtoldás) elutasítása
+    for (const malformedYear of ['2025abc', '2025.5', '+2025', '02025', '202', ' 2025foo']) {
+      const check = parseProjectFiltersFromQuery({ year: malformedYear }, available)
+      expect(check.year).toBe('all')
+    }
   })
 
   it('serializes only non-default filter values for clean shareable URLs', () => {

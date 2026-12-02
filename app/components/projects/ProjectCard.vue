@@ -44,11 +44,13 @@ const isLight = computed(() => props.surface === 'light')
         v-if="!project.coverImage.src.endsWith('.svg')"
         :src="project.coverImage.src"
         :alt="getLocalizedText(project.coverImage.alt, currentLocale)"
-        width="1440"
-        height="900"
-        sizes="xs:100vw sm:50vw lg:640px"
+        width="1120"
+        height="700"
+        sizes="xs:340px sm:440px lg:560px"
+        quality="74"
         format="webp"
         loading="lazy"
+        decoding="async"
         class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
       />
       <img

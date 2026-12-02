@@ -37,4 +37,11 @@ describe('Interactive Project Timeline Calculations', () => {
     expect(calculatePhaseDurationLabel(5)).toEqual({ hu: '5 hónap', en: '5 months' })
     expect(addMonthsToIsoDate('2025-02-01', 3)).toBe('2025-05-01')
   })
+
+  it('clamps month-end days instead of overflowing into the following month', () => {
+    expect(addMonthsToIsoDate('2025-01-31', 1)).toBe('2025-02-28')
+    expect(addMonthsToIsoDate('2024-01-31', 1)).toBe('2024-02-29')
+    expect(addMonthsToIsoDate('2025-03-31', 1)).toBe('2025-04-30')
+    expect(addMonthsToIsoDate('2025-12-31', 2)).toBe('2026-02-28')
+  })
 })

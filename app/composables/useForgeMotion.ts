@@ -13,17 +13,20 @@ export function useForgeMotion() {
   }
 
   /**
-   * Finom, nem blokkoló belépési animációk a hajtás alatti [data-forge-reveal] elemekhez.
+   * Finom, nem blokkoló belépési animációk a [data-forge-reveal] elemekhez.
+   * A GSAP-ot csak akkor tölti be, amikor az adott konténer a nézőmezőbe ér.
    */
   function useStaggerReveal(containerRef: Ref<HTMLElement | null>) {
     let revertFn: (() => void) | null = null
+    let observer: IntersectionObserver | null = null
+    let triggered = false
 
-    onMounted(async () => {
-      if (!containerRef.value || prefersReducedMotion()) return
-
+    async function runAnimation() {
+      if (triggered || !containerRef.value || prefersReducedMotion()) return
       const targets = containerRef.value.querySelectorAll('[data-forge-reveal]')
       if (!targets || targets.length === 0) return
 
+      triggered = true
       const { default: gsap } = await import('gsap')
       if (!containerRef.value) return
 
@@ -38,9 +41,34 @@ export function useForgeMotion() {
       }, containerRef.value)
 
       revertFn = () => ctx.revert()
+    }
+
+    onMounted(() => {
+      if (!containerRef.value || prefersReducedMotion()) return
+      const targets = containerRef.value.querySelectorAll('[data-forge-reveal]')
+      if (!targets || targets.length === 0) return
+
+      if (typeof IntersectionObserver === 'undefined') {
+        void runAnimation()
+        return
+      }
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer?.disconnect()
+            observer = null
+            void runAnimation()
+          }
+        },
+        { rootMargin: '80px 0px' },
+      )
+      observer.observe(containerRef.value)
     })
 
     onUnmounted(() => {
+      observer?.disconnect()
+      observer = null
       revertFn?.()
       revertFn = null
     })

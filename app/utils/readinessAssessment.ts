@@ -75,8 +75,13 @@ const STAGE_ORDER: Record<QuoteReadinessStage, number> = {
 }
 
 export function buildReadinessAssessment(selection: QuoteSelection): ReadinessAssessment {
-  const floorArea = selection.floorArea ?? 8000
-  const sizeCategory = getProjectSizeCategory(floorArea)
+  const hasValidFloorArea =
+    typeof selection.floorArea === 'number' &&
+    Number.isFinite(selection.floorArea) &&
+    selection.floorArea > 0
+  const sizeCategory: ReadinessAssessment['sizeCategory'] = hasValidFloorArea
+    ? getProjectSizeCategory(selection.floorArea as number)
+    : 'unspecified'
   const readinessStage: QuoteReadinessStage = selection.readiness || 'initial_idea'
   const activeIndex = STAGE_ORDER[readinessStage]
 
@@ -144,7 +149,12 @@ export function buildReadinessAssessment(selection: QuoteSelection): ReadinessAs
     en: 'Based on the selected inputs, preparation focuses on concept framing and establishing multidisciplinary technical baselines.',
   }
 
-  if (sizeCategory === 'large' || sizeCategory === 'mega') {
+  if (sizeCategory === 'unspecified') {
+    coordinationFocus = {
+      hu: 'A tervezett bruttó alapterület még nincs meghatározva: a pontosabb léptékbesoroláshoz és szakági erőforrás-tervezéshez adja meg a becsült alapterületet a 3. lépésben.',
+      en: 'Gross floor area is not yet specified: provide an estimated floor area in Step 3 to refine project scale classification and engineering planning.',
+    }
+  } else if (sizeCategory === 'large' || sizeCategory === 'mega') {
     coordinationFocus = {
       hu: 'Nagy léptékű beruházási profil: kiemelt jelentőségű a párhuzamos szakági ütemezés, a helyszíni logisztika és a digitális BIM-koordináció.',
       en: 'Large-scale project profile: parallel trade scheduling, site logistics, and digital BIM coordination require structured early alignment.',

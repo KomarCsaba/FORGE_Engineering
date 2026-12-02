@@ -71,6 +71,7 @@
     "eastern_hungary": "Kelet-Magyarország"
   },
   "sizeCategories": {
+    "unspecified": "Még nincs meghatározva",
     "compact": "Kompakt (< 5 000 m²)",
     "medium": "Közepes (5 000 – 14 999 m²)",
     "large": "Nagy (15 000 – 34 999 m²)",

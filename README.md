@@ -174,8 +174,8 @@ Helyi `node .output/server/index.mjs` produkciós szerveren (`http://127.0.0.1:3
 
 | Nézet | Performance | Accessibility | Best Practices | SEO | FCP | LCP | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Asztali (Desktop) | **95** | **100** | **100** | **69**\* | 0.3 s | 1.5 s | 0.024 |
-| Mobilos (Mobile) | **75** | **100** | **100** | **69**\* | 1.4 s | 7.5 s | 0 |
+| Asztali (Desktop) | **99** | **100** | **100** | **69**\* | 0.4 s | 1.0 s | 0.024 |
+| Mobilos (Mobile) | **85** | **100** | **100** | **69**\* | 1.0 s | 4.4 s | 0 |
 
 \* *Megjegyzés a SEO-értékhez:* A `69`-es SEO-pontszám kizárólag a demonstrációs jelleg miatti szándékos `noindex, nofollow` és `Disallow: /` (`is-crawlable`) tiltás következménye. A mobilos LCP értéke a helyi HTTP/1.1 szerver szimulált 4G fojtása alatt mérve alakult ki.
 

@@ -71,6 +71,7 @@
     "eastern_hungary": "Eastern Hungary"
   },
   "sizeCategories": {
+    "unspecified": "Not yet specified",
     "compact": "Compact (< 5,000 m²)",
     "medium": "Medium (5,000 – 14,999 m²)",
     "large": "Large (15,000 – 34,999 m²)",

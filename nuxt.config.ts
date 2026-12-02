@@ -17,17 +17,27 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
   ],
 
+  features: {
+    inlineStyles: true,
+  },
+
   css: [
-    '@fontsource/barlow-condensed/500.css',
-    '@fontsource/barlow-condensed/600.css',
-    '@fontsource/barlow-condensed/700.css',
-    '@fontsource/ibm-plex-sans/400.css',
-    '@fontsource/ibm-plex-sans/500.css',
-    '@fontsource/ibm-plex-sans/600.css',
-    '@fontsource/ibm-plex-sans/700.css',
-    '@fontsource/ibm-plex-mono/400.css',
-    '@fontsource/ibm-plex-mono/500.css',
-    '@fontsource/ibm-plex-mono/600.css',
+    '@fontsource/barlow-condensed/latin-600.css',
+    '@fontsource/barlow-condensed/latin-ext-600.css',
+    '@fontsource/barlow-condensed/latin-700.css',
+    '@fontsource/barlow-condensed/latin-ext-700.css',
+    '@fontsource/ibm-plex-sans/latin-400.css',
+    '@fontsource/ibm-plex-sans/latin-ext-400.css',
+    '@fontsource/ibm-plex-sans/latin-500.css',
+    '@fontsource/ibm-plex-sans/latin-ext-500.css',
+    '@fontsource/ibm-plex-sans/latin-600.css',
+    '@fontsource/ibm-plex-sans/latin-ext-600.css',
+    '@fontsource/ibm-plex-sans/latin-700.css',
+    '@fontsource/ibm-plex-sans/latin-ext-700.css',
+    '@fontsource/ibm-plex-mono/latin-400.css',
+    '@fontsource/ibm-plex-mono/latin-ext-400.css',
+    '@fontsource/ibm-plex-mono/latin-600.css',
+    '@fontsource/ibm-plex-mono/latin-ext-600.css',
     '~/assets/css/main.css',
   ],
 
@@ -85,6 +95,10 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    compressPublicAssets: {
+      gzip: true,
+      brotli: true,
+    },
     prerender: {
       crawlLinks: true,
       routes: [

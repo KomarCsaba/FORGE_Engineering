@@ -95,6 +95,13 @@ describe('Quote Validation, Dependent Fields & Readiness Engine', () => {
 
     expect(validateQuoteDateRange('2027-01', '2027-99').valid).toBe(false)
     expect(validateQuoteDateRange('2027-99', '2028-01').valid).toBe(false)
+
+    // Teljes dátumok azonos hónapon belüli összehasonlítása
+    expect(validateQuoteDateRange('2026-12-01', '2026-12-20').valid).toBe(true)
+    expect(validateQuoteDateRange('2026-12-20', '2026-12-01').valid).toBe(false)
+    expect(validateQuoteDateRange('2026-12-20', '2026-12-20').valid).toBe(false)
+    expect(validateQuoteDateRange('2026-12', '2026-12-20').valid).toBe(true)
+    expect(validateQuoteDateRange('2026-12-15', '2026-12').valid).toBe(false)
   })
 
   it('validates all prior steps sequentially so invalid edits cannot be skipped', () => {

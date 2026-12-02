@@ -86,7 +86,7 @@ export interface ReadinessPhasePreview {
 }
 
 export interface ReadinessAssessment {
-  sizeCategory: ProjectSizeCategory
+  sizeCategory: ProjectSizeCategory | 'unspecified'
   readinessStage: QuoteReadinessStage
   selectedServiceCount: number
   nextPhases: ReadinessPhasePreview[]
