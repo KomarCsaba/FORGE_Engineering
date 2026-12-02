@@ -15,6 +15,8 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@vueuse/nuxt',
     '@nuxt/eslint',
+    // Vercel környezetben aktiválódik, így helyben és Netlify-on nem okoz 404-es /_vercel/insights/script.js konzolos hibát
+    ...(process.env.VERCEL ? ['@vercel/analytics/nuxt'] : []),
   ],
 
   features: {
