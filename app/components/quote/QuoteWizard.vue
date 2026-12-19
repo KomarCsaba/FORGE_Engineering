@@ -11,6 +11,7 @@ import {
 } from '@lucide/vue'
 import { useQuoteStore } from '~/stores/quote'
 import type { LocaleCode } from '~/types/domain'
+import type { InquiryDraft } from '~/types/inquiries'
 import type {
   QuoteBudgetBand,
   QuoteCurrentStatus,
@@ -19,6 +20,7 @@ import type {
   QuoteServiceOption,
 } from '~/types/quote'
 import { formatAreaSqm, formatFileSize, getLocalizedText } from '~/utils/formatting'
+import { validateQuoteStepsRange } from '~/utils/quoteValidation'
 
 /**
  * 8 lépéses B2B ajánlatkérési varázsló.
@@ -34,6 +36,13 @@ const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' :
 const stepHeadingRef = ref<HTMLElement | null>(null)
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const isDragging = ref(false)
+const config = useRuntimeConfig()
+const live = computed(() => String(config.public.inquiriesEnabled) === 'true')
+const submitting = ref(false)
+const submitError = ref('')
+const acknowledged = ref(false)
+const localFiles = new Map<string, File>()
+let pending: { snapshot: string; draft: InquiryDraft; uploaded: Set<string> } | undefined
 
 onMounted(() => {
   if (route.query.service) {
@@ -104,7 +113,73 @@ function focusStepHeading() {
   })
 }
 
-function handleNext() {
+async function handleNext() {
+  if (submitting.value) return
+  if (live.value && quoteStore.currentStep === 7) {
+    const validation = validateQuoteStepsRange(quoteStore.selection)
+    if (!validation.valid) {
+      quoteStore.validateAndAdvance()
+      focusStepHeading()
+      return
+    }
+    if (!acknowledged.value) {
+      submitError.value = 'inquiryLive.ackRequired'
+      return
+    }
+    if (quoteStore.selection.documents.some(doc => !localFiles.has(doc.id))) {
+      submitError.value = 'inquiryLive.missingFiles'
+      return
+    }
+    submitting.value = true
+    submitError.value = ''
+    try {
+      const body = { locale: currentLocale.value, selection: quoteStore.selection, acknowledged: true }
+      const snapshot = JSON.stringify(body)
+      if (!pending || pending.snapshot !== snapshot) {
+        const draft = await $fetch<InquiryDraft>('/api/forge/inquiries', { method: 'POST', body })
+        pending = { snapshot, draft, uploaded: new Set() }
+      }
+      for (const upload of pending.draft.uploads) {
+        if (pending.uploaded.has(upload.clientId)) continue
+        const file = localFiles.get(upload.clientId)
+        if (!file) throw new Error('Missing local file')
+        const formData = new FormData()
+        formData.append('cacheControl', '0')
+        formData.append('', file)
+        const response = await fetch(upload.url, {
+          method: 'PUT', body: formData, headers: { 'x-upsert': 'false' },
+          signal: AbortSignal.timeout(120000),
+        })
+        // A retry can find the object from a previous interrupted response.
+        if (!response.ok && response.status !== 409) {
+          const failure = await response.json().catch(() => ({})) as { error?: string; code?: string }
+          const duplicate = failure.error === 'Duplicate' || failure.code === 'ResourceAlreadyExists'
+          if (!duplicate) {
+            if ([400, 401, 403, 404].includes(response.status)) pending = undefined
+            throw new Error('Upload failed')
+          }
+        }
+        pending.uploaded.add(upload.clientId)
+      }
+      const result = await $fetch<{ reference: string }>('/api/forge/inquiries/finalize', {
+        method: 'POST', body: { id: pending.draft.id, token: pending.draft.token },
+      })
+      quoteStore.confirmationReference = result.reference
+      pending = undefined
+      localFiles.clear()
+      acknowledged.value = false
+      quoteStore.validateAndAdvance()
+      focusStepHeading()
+    } catch (error) {
+      const code = (error as { statusCode?: number }).statusCode
+      if (code === 410) pending = undefined
+      if (code === 409) pending?.uploaded.clear()
+      submitError.value = code === 429 ? 'inquiryLive.rateError' : 'inquiryLive.submitError'
+    } finally {
+      submitting.value = false
+    }
+    return
+  }
   const advanced = quoteStore.validateAndAdvance()
   if (advanced) {
     focusStepHeading()
@@ -112,13 +187,41 @@ function handleNext() {
 }
 
 function handleBack() {
+  if (submitting.value) return
+  submitError.value = ''
   quoteStore.goBack()
   focusStepHeading()
 }
 
 function handleJumpToStep(step: number) {
+  if (submitting.value) return
+  submitError.value = ''
   quoteStore.goToStep(step)
   focusStepHeading()
+}
+
+function addLocalFile(file: File) {
+  const added = quoteStore.addDocument({
+    name: file.name,
+    sizeBytes: file.size,
+    mimeType: file.type,
+    category: 'local_demo',
+  })
+  if (added && live.value) {
+    const document = quoteStore.selection.documents.at(-1)
+    if (document) localFiles.set(document.id, file)
+  }
+}
+
+function removeLocalFile(id: string) {
+  localFiles.delete(id)
+  quoteStore.removeDocument(id)
+}
+
+function restartQuote() {
+  localFiles.clear()
+  pending = undefined
+  quoteStore.resetQuoteDemo()
 }
 
 function handleFileInputChange(event: Event) {
@@ -126,12 +229,7 @@ function handleFileInputChange(event: Event) {
   const files = input.files
   if (!files) return
   for (const file of Array.from(files)) {
-    quoteStore.addDocument({
-      name: file.name,
-      sizeBytes: file.size,
-      mimeType: file.type,
-      category: 'local_demo',
-    })
+    addLocalFile(file)
   }
   input.value = ''
 }
@@ -141,12 +239,7 @@ function handleDrop(event: DragEvent) {
   const files = event.dataTransfer?.files
   if (!files) return
   for (const file of Array.from(files)) {
-    quoteStore.addDocument({
-      name: file.name,
-      sizeBytes: file.size,
-      mimeType: file.type,
-      category: 'local_demo',
-    })
+    addLocalFile(file)
   }
 }
 
@@ -196,7 +289,7 @@ function getFieldError(field: string): string | null {
           v-for="stepNum in 8"
           :key="stepNum"
           type="button"
-          :disabled="stepNum > quoteStore.highestUnlockedStep || (quoteStore.isCompleted && stepNum < 8)"
+          :disabled="submitting || stepNum > quoteStore.highestUnlockedStep || (quoteStore.isCompleted && stepNum < 8)"
           class="px-2 py-2 border text-left font-mono-tech text-[11px] transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
           :class="
             quoteStore.currentStep === stepNum
@@ -411,7 +504,7 @@ function getFieldError(field: string): string | null {
 
           <div>
             <label for="quote-budget-band" class="block font-mono-tech text-xs uppercase tracking-wider text-[#D4D5D0] mb-1.5">
-              {{ t('quote.fields.budgetBand') }}
+              {{ t(live ? 'inquiryLive.budgetBand' : 'quote.fields.budgetBand') }}
             </label>
             <select
               id="quote-budget-band"
@@ -419,7 +512,7 @@ function getFieldError(field: string): string | null {
               class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm focus:border-[#FF641E]"
             >
               <option v-for="band in budgetBands" :key="band" :value="band">
-                {{ t(`quote.budgetBands.${band}`) }}
+                {{ t(`${live ? 'inquiryLive' : 'quote'}.budgetBands.${band}`) }}
               </option>
             </select>
           </div>
@@ -478,10 +571,10 @@ function getFieldError(field: string): string | null {
           >
             <UploadCloud class="w-8 h-8 text-[#FF641E] mx-auto mb-3" aria-hidden="true" />
             <p class="font-medium text-sm text-[#F5F5F2]">
-              {{ t('quote.documents.dropzoneTitle') }}
+              {{ t(live ? 'inquiryLive.dropzoneTitle' : 'quote.documents.dropzoneTitle') }}
             </p>
             <p class="mt-1.5 text-xs text-[#A2A8B0] max-w-lg mx-auto leading-relaxed">
-              {{ t('quote.documents.dropzoneHint') }}
+              {{ t(live ? 'inquiryLive.dropzoneHint' : 'quote.documents.dropzoneHint') }}
             </p>
             <input
               ref="fileInputRef"
@@ -506,7 +599,7 @@ function getFieldError(field: string): string | null {
           </p>
 
           <!-- Beépített fiktív mintadokumentumok -->
-          <div class="p-4 border border-[#383D43] bg-[#1B1E23] space-y-3">
+          <div v-if="!live" class="p-4 border border-[#383D43] bg-[#1B1E23] space-y-3">
             <div>
               <h3 class="font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#F5F5F2]">
                 {{ t('quote.documents.sampleTitle') }}
@@ -535,10 +628,10 @@ function getFieldError(field: string): string | null {
           <!-- Csatolt fájlok listája -->
           <div>
             <h3 class="font-mono-tech text-xs uppercase tracking-wider text-[#D4D5D0] mb-2">
-              {{ t('quote.documents.attachedTitle') }} ({{ quoteStore.selection.documents.length }})
+              {{ t(live ? 'inquiryLive.attachedTitle' : 'quote.documents.attachedTitle') }} ({{ quoteStore.selection.documents.length }})
             </h3>
             <p v-if="quoteStore.selection.documents.length === 0" class="text-xs text-[#A2A8B0] italic">
-              {{ t('quote.documents.emptyList') }}
+              {{ t(live ? 'inquiryLive.emptyList' : 'quote.documents.emptyList') }}
             </p>
             <ul v-else class="space-y-2">
               <li
@@ -555,7 +648,7 @@ function getFieldError(field: string): string | null {
                 <button
                   type="button"
                   class="inline-flex items-center gap-1 px-2.5 py-1 border border-[#383D43] text-xs font-mono-tech text-[#D4D5D0] hover:border-[#FF641E] hover:text-[#FF641E]"
-                  @click="quoteStore.removeDocument(doc.id)"
+                  @click="removeLocalFile(doc.id)"
                 >
                   <Trash2 class="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{{ t('quote.documents.removeFile') }}</span>
@@ -569,6 +662,7 @@ function getFieldError(field: string): string | null {
         <div v-else-if="quoteStore.currentStep === 6" class="space-y-5">
           <div class="flex flex-wrap gap-2">
             <button
+              v-if="!live"
               type="button"
               class="forge-btn-secondary-dark !py-2 !px-3.5"
               @click="quoteStore.fillDemoContact(currentLocale)"
@@ -587,7 +681,7 @@ function getFieldError(field: string): string | null {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="quote-company" class="block font-mono-tech text-xs uppercase tracking-wider text-[#D4D5D0] mb-1.5">
-                {{ t('quote.contact.companyName') }} *
+                {{ t(live ? 'inquiryLive.companyName' : 'quote.contact.companyName') }} *
               </label>
               <input
                 id="quote-company"
@@ -680,8 +774,8 @@ function getFieldError(field: string): string | null {
         </div>
 
         <!-- 7. LÉPÉS: ÖSSZESÍTÉS -->
-        <div v-else-if="quoteStore.currentStep === 7" class="space-y-4">
-          <p class="text-sm text-[#D4D5D0] mb-4">{{ t('quote.summary.title') }}</p>
+        <div v-else-if="quoteStore.currentStep === 7" class="space-y-4" :inert="submitting">
+          <p class="text-sm text-[#D4D5D0] mb-4">{{ t(live ? 'inquiryLive.review' : 'quote.summary.title') }}</p>
 
           <div class="divide-y divide-[#383D43] border border-[#383D43] bg-[#17191C]">
             <div class="p-4 flex items-start justify-between gap-4">
@@ -720,7 +814,7 @@ function getFieldError(field: string): string | null {
                 </p>
                 <p class="font-mono-tech text-xs text-[#A2A8B0]">
                   {{ quoteStore.selection.plannedStart }} → {{ quoteStore.selection.targetCompletion }} ·
-                  {{ t(`quote.budgetBands.${quoteStore.selection.budgetBand}`) }}
+                  {{ t(`${live ? 'inquiryLive' : 'quote'}.budgetBands.${quoteStore.selection.budgetBand}`) }}
                 </p>
               </div>
               <button type="button" class="font-mono-tech text-xs uppercase text-[#FF641E] hover:underline" @click="handleJumpToStep(3)">
@@ -742,9 +836,9 @@ function getFieldError(field: string): string | null {
 
             <div class="p-4 flex items-start justify-between gap-4">
               <div>
-                <p class="font-mono-tech text-[11px] uppercase text-[#A2A8B0]">{{ t('quote.summary.documents') }}</p>
+                <p class="font-mono-tech text-[11px] uppercase text-[#A2A8B0]">{{ t(live ? 'inquiryLive.attachedTitle' : 'quote.summary.documents') }}</p>
                 <p v-if="quoteStore.selection.documents.length === 0" class="text-sm text-[#A2A8B0] mt-0.5">
-                  {{ t('quote.summary.noneAttached') }}
+                  {{ t(live ? 'inquiryLive.emptyList' : 'quote.summary.noneAttached') }}
                 </p>
                 <ul v-else class="mt-1 space-y-0.5 font-mono-tech text-xs text-[#F5F5F2]">
                   <li v-for="doc in quoteStore.selection.documents" :key="doc.id">{{ doc.name }}</li>
@@ -770,6 +864,10 @@ function getFieldError(field: string): string | null {
               </button>
             </div>
           </div>
+          <label v-if="live" class="flex items-start gap-3 p-4 border border-[#383D43] text-sm text-[#D4D5D0]">
+            <input v-model="acknowledged" type="checkbox" class="mt-1 accent-[#FF641E]">
+            <span>{{ t('inquiryLive.acknowledgement') }}</span>
+          </label>
         </div>
 
         <!-- 8. LÉPÉS: DEMONSTRÁCIÓS VISSZAIGAZOLÁS -->
@@ -777,19 +875,19 @@ function getFieldError(field: string): string | null {
           <div class="p-6 border border-[#FF641E] bg-[#17191C] space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 bg-[#FF641E] text-[#17191C] font-mono-tech text-xs font-semibold uppercase">
               <CheckCircle2 class="w-4 h-4" aria-hidden="true" />
-              <span>{{ t('quote.confirmation.badge') }}</span>
+              <span>{{ t(live ? 'inquiryLive.received' : 'quote.confirmation.badge') }}</span>
             </div>
             <p class="text-lg sm:text-xl font-medium text-[#F5F5F2] leading-relaxed">
-              {{ t('quote.confirmation.message') }}
+              {{ live ? t('inquiryLive.confirmation', { reference: quoteStore.confirmationReference }) : t('quote.confirmation.message') }}
             </p>
             <p class="text-sm text-[#A2A8B0]">
-              {{ t('quote.confirmation.submessage') }}
+              {{ t(live ? 'inquiryLive.confirmationHint' : 'quote.confirmation.submessage') }}
             </p>
           </div>
 
           <div class="flex flex-wrap gap-3">
-            <button type="button" class="forge-btn-primary" @click="quoteStore.resetQuoteDemo()">
-              {{ t('quote.confirmation.restart') }}
+            <button type="button" class="forge-btn-primary" @click="restartQuote">
+              {{ t(live ? 'inquiryLive.restart' : 'quote.confirmation.restart') }}
             </button>
             <NuxtLink :to="localePath('/')" class="forge-btn-secondary-dark">
               {{ t('quote.confirmation.backHome') }}
@@ -798,6 +896,9 @@ function getFieldError(field: string): string | null {
         </div>
 
         <!-- Alsó lépésváltó gombok (1–7. lépés) -->
+        <p v-if="submitError" role="alert" class="mt-5 border border-[#FF641E] p-3 text-sm text-[#FF8A52]">
+          {{ t(submitError) }}
+        </p>
         <div
           v-if="quoteStore.currentStep <= 7"
           class="mt-8 pt-6 border-t border-[#383D43] flex flex-wrap items-center justify-between gap-3"
@@ -805,7 +906,8 @@ function getFieldError(field: string): string | null {
           <button
             v-if="quoteStore.currentStep > 1"
             type="button"
-            class="forge-btn-secondary-dark"
+            class="forge-btn-secondary-dark disabled:opacity-50"
+            :disabled="submitting"
             @click="handleBack"
           >
             <ArrowLeft class="w-4 h-4" aria-hidden="true" />
@@ -813,9 +915,9 @@ function getFieldError(field: string): string | null {
           </button>
           <span v-else />
 
-          <button type="button" class="forge-btn-primary" @click="handleNext">
+          <button type="button" class="forge-btn-primary disabled:opacity-50" :disabled="submitting" @click="handleNext">
             <span>
-              {{ quoteStore.currentStep === 7 ? t('quote.submitDemo') : t('quote.nextStep') }}
+              {{ submitting ? t('inquiryLive.sending') : quoteStore.currentStep === 7 ? t(live ? 'inquiryLive.submit' : 'quote.submitDemo') : t('quote.nextStep') }}
             </span>
             <ArrowRight class="w-4 h-4" aria-hidden="true" />
           </button>

@@ -32,6 +32,7 @@ export const useQuoteStore = defineStore('forge-quote', () => {
   const stepErrors = ref<Record<string, LocalizedText>>({})
   const documentError = ref<LocalizedText | null>(null)
   const isCompleted = ref<boolean>(false)
+  const confirmationReference = ref('')
 
   const readinessAssessment = computed(() => buildReadinessAssessment(selection.value))
 
@@ -201,6 +202,7 @@ export const useQuoteStore = defineStore('forge-quote', () => {
     stepErrors.value = {}
     documentError.value = null
     isCompleted.value = false
+    confirmationReference.value = ''
   }
 
   return {
@@ -210,6 +212,7 @@ export const useQuoteStore = defineStore('forge-quote', () => {
     stepErrors,
     documentError,
     isCompleted,
+    confirmationReference,
     readinessAssessment,
     applyPreselectedServiceFromQuery,
     setProjectType,

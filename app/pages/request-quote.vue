@@ -3,10 +3,12 @@
  * 8 lépéses B2B ajánlatkérési rendszer oldala (/request-quote).
  */
 const { t } = useI18n()
+const config = useRuntimeConfig()
+const live = computed(() => String(config.public.inquiriesEnabled) === 'true')
 
 useForgeSeo(() => ({
   title: t('quote.title'),
-  description: t('quote.subtitle'),
+  description: t(live.value ? 'inquiryLive.subtitle' : 'quote.subtitle'),
 }))
 </script>
 
@@ -15,14 +17,14 @@ useForgeSeo(() => ({
     <section class="forge-grid-dark border-b border-[#383D43] py-12 lg:py-16">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
         <UiForgeSectionHeader
-          :eyebrow="t('quote.eyebrow')"
+          :eyebrow="t(live ? 'inquiryLive.eyebrow' : 'quote.eyebrow')"
           :title="t('quote.title')"
-          :subtitle="t('quote.subtitle')"
+          :subtitle="t(live ? 'inquiryLive.subtitle' : 'quote.subtitle')"
           as="h1"
           theme="dark"
           class="!mb-0"
         />
-        <UiForgeDemoBanner :text="t('quote.disclaimer')" />
+        <UiForgeDemoBanner v-if="!live" :text="t('quote.disclaimer')" />
       </div>
     </section>
 

@@ -1,0 +1,300 @@
+<script setup lang="ts">
+import { ArrowDownToLine, ArrowLeft, ArrowRight, LogOut, RefreshCw, ShieldCheck } from '@lucide/vue'
+import { inquiryStatuses, type InquiryRecord, type InquiryStatus } from '~/types/inquiries'
+import { formatFileSize, formatAreaSqm } from '~/utils/formatting'
+
+definePageMeta({ layout: false })
+const { locale, t } = useI18n()
+const localePath = useLocalePath()
+const switchLocalePath = useSwitchLocalePath()
+const config = useRuntimeConfig()
+const enabled = computed(() => String(config.public.inquiriesEnabled) === 'true')
+const language = computed(() => locale.value === 'hu' ? 'hu' : 'en')
+useForgeSeo(() => ({ title: t('inquiryAdmin.title'), description: t('inquiryAdmin.title'), forceNoIndex: true }))
+
+const staff = ref<{ id: string; email: string } | null>(null)
+const email = ref('')
+const password = ref('')
+const checking = ref(true)
+const busy = ref(false)
+const errorKey = ref('')
+const message = ref('')
+const records = ref<InquiryRecord[]>([])
+const filter = ref<InquiryStatus | ''>('')
+const page = ref(0)
+const hasMore = ref(false)
+const selected = ref<InquiryRecord | null>(null)
+const selectedStatus = ref<InquiryStatus>('new')
+const notes = ref('')
+const statusClass: Record<InquiryStatus, string> = {
+  new: 'border-[#FF641E] text-[#FF8A52]',
+  reviewing: 'border-[#A2A8B0] text-[#D4D5D0]',
+  consultation: 'border-[#B8A0F8] text-[#D6C8FF]',
+  proposal_sent: 'border-[#E6C16B] text-[#E6C16B]',
+  won: 'border-[#74C799] text-[#9CE3B9]',
+  lost: 'border-[#E28B8B] text-[#F0A7A7]',
+}
+
+function handleError(error: unknown) {
+  const code = (error as { statusCode?: number }).statusCode
+  if (code === 401 || code === 403) {
+    staff.value = null
+    records.value = []
+    selected.value = null
+    errorKey.value = 'inquiryAdmin.authError'
+  } else if (code === 429) errorKey.value = 'inquiryAdmin.rateError'
+  else if (code === 409) errorKey.value = 'inquiryAdmin.conflict'
+  else if (code === 503) errorKey.value = 'inquiryAdmin.notConfigured'
+  else errorKey.value = 'inquiryAdmin.requestError'
+}
+
+function chooseRecord(record: InquiryRecord) {
+  selected.value = record
+  selectedStatus.value = record.status
+  notes.value = record.staff_notes
+}
+
+async function loadRecords() {
+  if (busy.value) return
+  busy.value = true
+  errorKey.value = ''
+  try {
+    const data = await $fetch<{ records: InquiryRecord[]; hasMore: boolean }>('/api/forge/admin/inquiries', {
+      query: { page: page.value, ...(filter.value ? { status: filter.value } : {}) },
+    })
+    records.value = data.records
+    hasMore.value = data.hasMore
+    selected.value = null
+  } catch (error) {
+    handleError(error)
+  } finally { busy.value = false }
+}
+
+async function signIn() {
+  if (busy.value) return
+  errorKey.value = ''
+  busy.value = true
+  try {
+    staff.value = await $fetch('/api/forge/admin/session', {
+      method: 'POST', body: { email: email.value, password: password.value },
+    })
+    password.value = ''
+  } catch (error) { handleError(error) } finally { busy.value = false }
+  if (staff.value) await loadRecords()
+}
+
+async function signOut() {
+  try {
+    await $fetch('/api/forge/admin/session', { method: 'DELETE' })
+    staff.value = null
+    records.value = []
+    selected.value = null
+    errorKey.value = ''
+  } catch (error) { handleError(error) }
+}
+
+async function save() {
+  if (!selected.value || busy.value) return
+  busy.value = true
+  errorKey.value = ''
+  message.value = ''
+  try {
+    const updated = await $fetch<InquiryRecord>(`/api/forge/admin/inquiries/${selected.value.id}`, {
+      method: 'PATCH',
+      body: { status: selectedStatus.value, staff_notes: notes.value, updated_at: selected.value.updated_at },
+    })
+    records.value = records.value.map(record => record.id === updated.id ? updated : record)
+    if (filter.value && filter.value !== updated.status) records.value = records.value.filter(record => record.id !== updated.id)
+    chooseRecord(updated)
+    message.value = t('inquiryAdmin.saved')
+  } catch (error) { handleError(error) } finally { busy.value = false }
+}
+
+async function download(id: string) {
+  if (!selected.value || busy.value) return
+  busy.value = true
+  errorKey.value = ''
+  try {
+    const result = await $fetch<{ url: string }>(`/api/forge/admin/inquiries/${selected.value.id}/documents/${id}`)
+    window.location.assign(result.url)
+  } catch (error) { handleError(error) } finally { busy.value = false }
+}
+
+async function cleanup() {
+  if (busy.value || !window.confirm(t('inquiryAdmin.cleanupConfirm'))) return
+  busy.value = true
+  errorKey.value = ''
+  try {
+    const result = await $fetch<{ removed: number }>('/api/forge/admin/cleanup', { method: 'POST' })
+    message.value = t('inquiryAdmin.cleanupResult', { count: result.removed })
+  } catch (error) { handleError(error) } finally { busy.value = false }
+}
+
+function changeFilter() {
+  page.value = 0
+  void loadRecords()
+}
+
+function changePage(delta: number) {
+  page.value += delta
+  void loadRecords()
+}
+
+function dateLabel(value: string) {
+  return new Intl.DateTimeFormat(language.value === 'hu' ? 'hu-HU' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
+}
+
+onMounted(async () => {
+  if (!enabled.value) { checking.value = false; return }
+  try {
+    staff.value = await $fetch('/api/forge/admin/session')
+    await loadRecords()
+  } catch (error) {
+    if ((error as { statusCode?: number }).statusCode !== 401) handleError(error)
+  } finally { checking.value = false }
+})
+</script>
+
+<template>
+  <div class="min-h-screen bg-[#17191C] text-[#F5F5F2]">
+    <header class="border-b border-[#383D43] bg-[#22252A]">
+      <div class="max-w-[1600px] mx-auto px-5 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
+        <NuxtLink :to="localePath('/')" class="flex items-center gap-3">
+          <span class="w-9 h-9 grid place-items-center border border-[#FF641E] text-[#FF641E] font-display text-2xl font-bold">F</span>
+          <span class="font-display font-bold text-xl tracking-wide">FORGE ENGINEERING</span>
+        </NuxtLink>
+        <div class="flex items-center gap-3 text-xs">
+          <NuxtLink :to="switchLocalePath('hu')" class="px-2 py-1 border border-[#383D43]" :class="language === 'hu' ? 'bg-[#F5F5F2] text-[#17191C]' : ''">HU</NuxtLink>
+          <NuxtLink :to="switchLocalePath('en')" class="px-2 py-1 border border-[#383D43]" :class="language === 'en' ? 'bg-[#F5F5F2] text-[#17191C]' : ''">EN</NuxtLink>
+          <button v-if="staff" type="button" class="inline-flex items-center gap-2 text-[#D4D5D0] hover:text-[#FF641E]" @click="signOut">
+            <LogOut class="w-4 h-4" aria-hidden="true" />{{ t('inquiryAdmin.signOut') }}
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="max-w-[1600px] mx-auto px-5 lg:px-10 py-10 lg:py-14">
+      <div v-if="!enabled || checking || !staff" class="max-w-lg mx-auto mt-10 border border-[#383D43] bg-[#22252A] p-6 sm:p-9">
+        <ShieldCheck class="w-8 h-8 text-[#FF641E] mb-5" aria-hidden="true" />
+        <h1 class="font-display text-4xl font-bold uppercase mb-3">{{ t('inquiryAdmin.title') }}</h1>
+        <p v-if="!enabled" class="text-[#A2A8B0] text-sm">{{ t('inquiryAdmin.disabled') }}</p>
+        <p v-else-if="checking" role="status" class="text-sm">{{ t('inquiryAdmin.loading') }}</p>
+        <form v-else class="space-y-5" @submit.prevent="signIn">
+          <p class="text-sm text-[#A2A8B0]">{{ t('inquiryAdmin.loginHint') }}</p>
+          <label class="block text-xs font-mono-tech uppercase">
+            {{ t('inquiryAdmin.email') }}
+            <input v-model="email" type="email" required autocomplete="username" maxlength="254" class="mt-2 w-full bg-[#17191C] border border-[#383D43] p-3 text-sm normal-case">
+          </label>
+          <label class="block text-xs font-mono-tech uppercase">
+            {{ t('inquiryAdmin.password') }}
+            <input v-model="password" type="password" required autocomplete="current-password" maxlength="1024" class="mt-2 w-full bg-[#17191C] border border-[#383D43] p-3 text-sm normal-case">
+          </label>
+          <button type="submit" class="forge-btn-primary w-full disabled:opacity-50" :disabled="busy">{{ t(busy ? 'inquiryAdmin.loading' : 'inquiryAdmin.signIn') }}</button>
+        </form>
+        <p v-if="errorKey" role="alert" class="mt-4 p-3 border border-[#FF641E] text-[#FF8A52] text-sm">{{ t(errorKey) }}</p>
+      </div>
+
+      <div v-else class="space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#383D43] pb-5">
+          <div>
+            <p class="text-xs font-mono-tech text-[#A2A8B0] mb-2">{{ staff.email }}</p>
+            <h1 class="text-4xl sm:text-5xl font-display font-bold uppercase">{{ t('inquiryAdmin.title') }}</h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" :disabled="busy" class="forge-btn-secondary-dark !py-2 !px-3 disabled:opacity-50" @click="cleanup">{{ t('inquiryAdmin.cleanup') }}</button>
+            <button type="button" :disabled="busy" class="forge-btn-secondary-dark !py-2 !px-3 disabled:opacity-50" @click="loadRecords">
+              <RefreshCw class="w-4 h-4" aria-hidden="true" />{{ t('inquiryAdmin.refresh') }}
+            </button>
+          </div>
+        </div>
+        <p v-if="errorKey" role="alert" class="p-3 border border-[#FF641E] text-[#FF8A52]">{{ t(errorKey) }}</p>
+        <p v-if="message" role="status" class="p-3 border border-[#74C799] text-[#9CE3B9]">{{ message }}</p>
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <section aria-label="Inquiries" class="lg:col-span-6 xl:col-span-5 border border-[#383D43] bg-[#22252A]">
+            <div class="p-4 border-b border-[#383D43] flex flex-wrap items-center justify-between gap-3">
+              <h2 class="font-display text-2xl font-bold">{{ t('inquiryAdmin.inquiries') }}</h2>
+              <label class="flex items-center gap-2 text-xs">
+                {{ t('inquiryAdmin.filter') }}
+                <select v-model="filter" :disabled="busy" class="bg-[#17191C] border border-[#383D43] p-2" @change="changeFilter">
+                  <option value="">{{ t('inquiryAdmin.all') }}</option>
+                  <option v-for="status in inquiryStatuses" :key="status" :value="status">{{ t(`inquiryAdmin.statuses.${status}`) }}</option>
+                </select>
+              </label>
+            </div>
+            <p v-if="busy && !records.length" role="status" class="p-5 text-[#A2A8B0] text-sm">{{ t('inquiryAdmin.loading') }}</p>
+            <p v-else-if="!records.length" class="p-5 text-[#A2A8B0] text-sm">{{ t('inquiryAdmin.empty') }}</p>
+            <ul v-else class="divide-y divide-[#383D43]">
+              <li v-for="record in records" :key="record.id">
+                <button type="button" :aria-pressed="selected?.id === record.id" :disabled="busy" class="w-full text-left p-4 flex items-start justify-between gap-3 hover:bg-[#17191C]" :class="selected?.id === record.id ? 'bg-[#17191C] border-l-2 border-[#FF641E]' : 'border-l-2 border-transparent'" @click="chooseRecord(record)">
+                  <div class="min-w-0">
+                    <p class="font-mono-tech text-xs text-[#FF8A52]">{{ record.reference }}</p>
+                    <p class="font-semibold mt-1 break-words">{{ record.payload.contact.companyName }}</p>
+                    <p class="text-xs text-[#A2A8B0] mt-1 break-words">{{ record.payload.location }} · {{ dateLabel(record.submitted_at) }}</p>
+                  </div>
+                  <span class="shrink-0 border px-2 py-1 font-mono-tech text-[10px] uppercase" :class="statusClass[record.status]">{{ t(`inquiryAdmin.statuses.${record.status}`) }}</span>
+                </button>
+              </li>
+            </ul>
+            <div class="flex items-center justify-between p-4 border-t border-[#383D43]">
+              <button type="button" :disabled="page === 0 || busy" class="p-2 border border-[#383D43] disabled:opacity-30" :aria-label="t('inquiryAdmin.previous')" @click="changePage(-1)"><ArrowLeft class="w-4 h-4" /></button>
+              <span class="text-xs font-mono-tech">{{ t('inquiryAdmin.page', { page: page + 1 }) }}</span>
+              <button type="button" :disabled="!hasMore || busy" class="p-2 border border-[#383D43] disabled:opacity-30" :aria-label="t('inquiryAdmin.next')" @click="changePage(1)"><ArrowRight class="w-4 h-4" /></button>
+            </div>
+          </section>
+
+          <section class="lg:col-span-6 xl:col-span-7 border border-[#383D43] bg-[#22252A] p-5 sm:p-7">
+            <p v-if="!selected" class="text-[#A2A8B0] text-sm">{{ t('inquiryAdmin.select') }}</p>
+            <div v-else class="space-y-6">
+              <div>
+                <p class="font-mono-tech text-[#FF8A52] text-xs">{{ selected.reference }}</p>
+                <h2 class="font-display text-3xl font-bold break-words">{{ selected.payload.contact.companyName }}</h2>
+                <p class="text-[#A2A8B0] text-xs">{{ dateLabel(selected.submitted_at) }} · {{ selected.locale.toUpperCase() }}</p>
+              </div>
+              <dl class="grid sm:grid-cols-2 gap-4 border-y border-[#383D43] py-5 text-sm">
+                <div><dt class="text-[#A2A8B0] text-xs">{{ t('quote.contact.contactName') }}</dt><dd class="break-words">{{ selected.payload.contact.contactName }} · {{ selected.payload.contact.role }}</dd></div>
+                <div><dt class="text-[#A2A8B0] text-xs">{{ t('quote.contact.email') }}</dt><dd class="break-all"><a class="text-[#FF8A52] underline" :href="`mailto:${selected.payload.contact.email}`">{{ selected.payload.contact.email }}</a></dd></div>
+                <div><dt class="text-[#A2A8B0] text-xs">{{ t('quote.contact.phone') }}</dt><dd><a :href="`tel:${selected.payload.contact.phone}`">{{ selected.payload.contact.phone }}</a></dd></div>
+                <div><dt class="text-[#A2A8B0] text-xs">{{ t('quote.summary.projectType') }}</dt><dd>{{ t(`quote.projectTypes.${selected.payload.projectType}.title`) }}</dd></div>
+                <div><dt class="text-[#A2A8B0] text-xs">{{ t('quote.fields.location') }}</dt><dd class="break-words">{{ selected.payload.location }}</dd></div>
+                <div><dt class="text-[#A2A8B0] text-xs">{{ t('quote.fields.floorArea') }}</dt><dd>{{ selected.payload.floorArea ? formatAreaSqm(selected.payload.floorArea, language) : '–' }}</dd></div>
+                <div><dt class="text-[#A2A8B0] text-xs">{{ t('quote.fields.siteArea') }}</dt><dd>{{ selected.payload.siteArea ? formatAreaSqm(selected.payload.siteArea, language) : '–' }}</dd></div>
+                <div><dt class="text-[#A2A8B0] text-xs">{{ t('quote.fields.currentStatus') }}</dt><dd>{{ t(`quote.currentStatuses.${selected.payload.currentStatus}`) }}</dd></div>
+                <div><dt class="text-[#A2A8B0] text-xs">{{ t('quote.summary.timing') }}</dt><dd>{{ selected.payload.plannedStart }} → {{ selected.payload.targetCompletion }}</dd></div>
+                <div><dt class="text-[#A2A8B0] text-xs">{{ t('inquiryLive.budgetBand') }}</dt><dd>{{ t(`inquiryLive.budgetBands.${selected.payload.budgetBand}`) }}</dd></div>
+                <div class="sm:col-span-2"><dt class="text-[#A2A8B0] text-xs">{{ t('quote.summary.services') }}</dt><dd>{{ selected.payload.services.map(service => t(`quote.servicesList.${service}`)).join(', ') }}</dd></div>
+                <div class="sm:col-span-2"><dt class="text-[#A2A8B0] text-xs">{{ t('quote.summary.readiness') }}</dt><dd>{{ t(`quote.readinessStages.${selected.payload.readiness}.title`) }}</dd></div>
+                <div class="sm:col-span-2"><dt class="text-[#A2A8B0] text-xs">{{ t('quote.contact.notes') }}</dt><dd class="whitespace-pre-wrap break-words">{{ selected.payload.contact.notes || '–' }}</dd></div>
+              </dl>
+              <div>
+                <h3 class="font-display text-xl font-bold mb-2">{{ t('inquiryLive.attachedTitle') }}</h3>
+                <p v-if="!selected.documents.length" class="text-sm text-[#A2A8B0]">{{ t('inquiryLive.emptyList') }}</p>
+                <template v-else>
+                  <p class="text-xs text-[#E6C16B] mb-3">{{ t('inquiryAdmin.unscanned') }}</p>
+                  <ul class="space-y-2">
+                    <li v-for="doc in selected.documents" :key="doc.id" class="flex items-center justify-between gap-3 border border-[#383D43] p-3">
+                      <span class="min-w-0 text-sm break-all">{{ doc.name }} <span class="block text-xs text-[#A2A8B0]">{{ formatFileSize(doc.sizeBytes, language) }}</span></span>
+                      <button type="button" class="shrink-0 border border-[#383D43] p-2 hover:border-[#FF641E]" :disabled="busy" :aria-label="`${t('inquiryAdmin.download')} ${doc.name}`" @click="download(doc.id)"><ArrowDownToLine class="w-4 h-4" /></button>
+                    </li>
+                  </ul>
+                </template>
+              </div>
+              <form class="space-y-4 border-t border-[#383D43] pt-5" @submit.prevent="save">
+                <label class="block text-xs font-mono-tech uppercase">
+                  {{ t('inquiryAdmin.status') }}
+                  <select v-model="selectedStatus" class="mt-2 w-full bg-[#17191C] border border-[#383D43] p-3 text-sm" :disabled="busy">
+                    <option v-for="status in inquiryStatuses" :key="status" :value="status">{{ t(`inquiryAdmin.statuses.${status}`) }}</option>
+                  </select>
+                </label>
+                <label class="block text-xs font-mono-tech uppercase">
+                  {{ t('inquiryAdmin.notes') }}
+                  <textarea v-model="notes" rows="4" maxlength="5000" class="mt-2 w-full bg-[#17191C] border border-[#383D43] p-3 text-sm normal-case" :disabled="busy" />
+                </label>
+                <button type="submit" class="forge-btn-primary disabled:opacity-50" :disabled="busy">{{ t('inquiryAdmin.save') }}</button>
+              </form>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</template>

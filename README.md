@@ -192,3 +192,7 @@ A projekt külső adatbázis és fizetős szolgáltatás nélkül, ingyenesen te
 - Az ajánlatkérési, kapcsolatfelvételi és karrieroldali űrlapok nem küldenek adatot külső szerverre és nem tárolnak személyes adatokat.
 - A fiktív vállalat nem nyújt valós mérnöki tervezési, statikai vagy kivitelezési szolgáltatást.
 - Az indexelés alapértelmezetten tiltott (`noindex, nofollow` és `Disallow: /`), amely a `NUXT_PUBLIC_ALLOW_INDEXING` környezeti változóval szabályozható.
+
+## 15. Live quotation system (optional)
+
+See [live inquiry setup](docs/quote-inquiries-setup.md) for the Supabase database, private documents and staff dashboard. The default configuration retains demo mode without transmitting data.

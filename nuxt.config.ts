@@ -48,7 +48,12 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    supabaseUrl: '',
+    supabasePublishableKey: '',
+    supabaseSecretKey: '',
+    inquiryRateLimitSecret: '',
     public: {
+      inquiriesEnabled: false,
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://forge-engineering.example.com',
       allowIndexing: process.env.NUXT_PUBLIC_ALLOW_INDEXING === 'true',
     },
@@ -91,6 +96,9 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    '/hu/admin': { prerender: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } },
+    '/en/admin': { prerender: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } },
+    '/api/forge/**': { prerender: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } },
     '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/images/**': { headers: { 'cache-control': 'public, max-age=2592000' } },
