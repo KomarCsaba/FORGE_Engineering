@@ -136,7 +136,7 @@ onUnmounted(() => {
           role="group"
           :aria-label="t('nav.switchLanguage')"
         >
-          <Globe class="w-3.5 h-3.5 text-[#A2A8B0] ml-2 hidden sm:block" aria-hidden="true" />
+          <Globe class="w-3.5 h-3.5 text-[#A2A8B0] mx-2 shrink-0 hidden sm:block" aria-hidden="true" />
           <NuxtLink
             :to="buildLocaleSwitchTarget('hu')"
             :aria-current="locale === 'hu' ? 'true' : undefined"
