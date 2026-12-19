@@ -1,4 +1,27 @@
 {
+  "submissions": {
+    "contactTitle": "Contact us",
+    "contactSubtitle": "Send your message to our team for review.",
+    "careersTitle": "Careers",
+    "careersSubtitle": "Explore our open positions and submit your application.",
+    "apply": "Apply for this position",
+    "position": "Position",
+    "coverMessage": "Cover message",
+    "careerHint": "Tell us about your experience and attach an optional PDF CV. Please omit sensitive or unnecessary personal information.",
+    "cv": "CV (optional PDF, max. 10 MB)",
+    "invalidCv": "Select a PDF file no larger than 10 MB.",
+    "acknowledgement": "I understand that the details I submit and any attached CV will be received by authorized staff for review.",
+    "invalidField": "Please enter a valid value within the field's length limit.",
+    "send": "Submit",
+    "sending": "Submitting…",
+    "received": "Your submission has been received. Reference: {reference}.",
+    "error": "We could not complete the submission. Your form has been retained. Please try again later.",
+    "inboxes": "Staff inboxes",
+    "contactInbox": "Contact messages",
+    "careerInbox": "Applications",
+    "select": "Select a submission to review its details.",
+    "statuses": { "new": "New", "reviewing": "Reviewing", "replied": "Replied", "closed": "Closed" }
+  },
   "brand": {
     "name": "FORGE Engineering",
     "slogan": "Built with precision. Engineered for tomorrow.",

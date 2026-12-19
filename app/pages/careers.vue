@@ -3,6 +3,7 @@ import { ArrowUpRight, CheckCircle2, Search, X } from '@lucide/vue'
 import { CAREER_POSITIONS } from '~/content'
 import type { CareerPosition, LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
+import { careerFormSchema, cvSchema } from '~/utils/submissionSchema'
 
 /**
  * Karrieroldal (/careers) – kizárólag mintaállásokkal, kereséssel és szűréssel,
@@ -10,6 +11,12 @@ import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
  */
 const { locale, t } = useI18n()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const config = useRuntimeConfig()
+const live = computed(() => String(config.public.inquiriesEnabled) === 'true' && String(config.public.careersEnabled) === 'true')
+const application = reactive({ name: '', email: '', phone: '', message: '' })
+const cv = shallowRef<File>()
+const acknowledged = ref(false)
+const { busy, error, reference, send, reset } = useForgeSubmission()
 
 useForgeSeo(() => ({
   title: t('careersPage.title'),
@@ -22,6 +29,7 @@ const selectedDepartment = ref<string>('all')
 const activeDemoRole = ref<CareerPosition | null>(null)
 const demoConfirmed = ref(false)
 const modalCloseBtnRef = ref<HTMLButtonElement | null>(null)
+const previousFocus = shallowRef<HTMLElement | null>(null)
 
 const departments = computed(() => {
   const map = new Map<string, string>()
@@ -47,16 +55,55 @@ const filteredPositions = computed(() => {
 })
 
 function openApplyDemo(role: CareerPosition) {
+  previousFocus.value = document.activeElement as HTMLElement | null
   activeDemoRole.value = role
   demoConfirmed.value = false
+  Object.assign(application, { name: '', email: '', phone: '', message: '' })
+  cv.value = undefined
+  acknowledged.value = false
+  reset()
   nextTick(() => {
     modalCloseBtnRef.value?.focus()
   })
 }
 
 function closeApplyDemo() {
+  if (busy.value) return
   activeDemoRole.value = null
   demoConfirmed.value = false
+  cv.value = undefined
+  Object.assign(application, { name: '', email: '', phone: '', message: '' })
+  reset()
+  nextTick(() => previousFocus.value?.focus())
+}
+
+function selectCv(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  error.value = ''
+  cv.value = undefined
+  if (!file) return
+  if (!cvSchema.safeParse({ name: file.name, sizeBytes: file.size }).success) {
+    error.value = 'submissions.invalidCv'
+    input.value = ''
+    return
+  }
+  cv.value = file
+}
+
+async function submitApplication() {
+  if (!activeDemoRole.value || busy.value) return
+  const parsed = careerFormSchema.safeParse({ ...application, position: activeDemoRole.value.id })
+  if (!parsed.success) { error.value = 'submissions.invalidField'; return }
+  if (!acknowledged.value) { error.value = 'inquiryLive.ackRequired'; return }
+  const completed = await send({ kind: 'career', locale: currentLocale.value, acknowledged: true, payload: parsed.data,
+    ...(cv.value ? { cv: { name: cv.value.name, sizeBytes: cv.value.size } } : {}) }, cv.value)
+  if (completed) {
+    demoConfirmed.value = true
+    Object.assign(application, { name: '', email: '', phone: '', message: '' })
+    cv.value = undefined
+    acknowledged.value = false
+  }
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -79,14 +126,14 @@ onUnmounted(() => {
     <section class="forge-grid-dark border-b border-[#383D43] py-14 lg:py-20">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
         <UiForgeSectionHeader
-          :eyebrow="t('careersPage.eyebrow')"
-          :title="t('careersPage.title')"
-          :subtitle="t('careersPage.subtitle')"
+          :eyebrow="t(live ? 'submissions.careersTitle' : 'careersPage.eyebrow')"
+          :title="t(live ? 'submissions.careersTitle' : 'careersPage.title')"
+          :subtitle="t(live ? 'submissions.careersSubtitle' : 'careersPage.subtitle')"
           as="h1"
           theme="dark"
           class="!mb-0"
         />
-        <UiForgeDemoBanner :text="t('careersPage.disclaimer')" />
+        <UiForgeDemoBanner v-if="!live" :text="t('careersPage.disclaimer')" />
       </div>
     </section>
 
@@ -199,7 +246,7 @@ onUnmounted(() => {
               class="forge-btn-primary w-full justify-between"
               @click="openApplyDemo(role)"
             >
-              <span>{{ t('careersPage.demoApply') }}</span>
+              <span>{{ t(live ? 'submissions.apply' : 'careersPage.demoApply') }}</span>
               <ArrowUpRight class="w-4 h-4" aria-hidden="true" />
             </button>
           </article>
@@ -213,19 +260,20 @@ onUnmounted(() => {
         v-if="activeDemoRole"
         role="dialog"
         aria-modal="true"
-        :aria-label="t('careersPage.demoApplyTitle')"
+        :aria-label="t(live ? 'submissions.apply' : 'careersPage.demoApplyTitle')"
         class="fixed inset-0 z-50 bg-[#17191C]/90 flex items-center justify-center p-4"
       >
-        <div class="max-w-lg w-full border border-[#383D43] bg-[#22252A] p-6 space-y-5">
+        <div class="max-w-lg w-full max-h-[90vh] overflow-y-auto border border-[#383D43] bg-[#22252A] p-6 space-y-5">
           <div class="flex items-center justify-between gap-4 border-b border-[#383D43] pb-3">
             <span class="font-mono-tech text-xs uppercase text-[#FF641E]">
-              {{ activeDemoRole.code }} // DEMO
+              {{ activeDemoRole.code }} {{ live ? '' : '// DEMO' }}
             </span>
             <button
               ref="modalCloseBtnRef"
               type="button"
               class="w-9 h-9 flex items-center justify-center border border-[#383D43] bg-[#17191C] text-[#F5F5F2] hover:border-[#FF641E]"
               :aria-label="t('common.close')"
+              :disabled="busy"
               @click="closeApplyDemo"
             >
               <X class="w-4 h-4" aria-hidden="true" />
@@ -234,33 +282,46 @@ onUnmounted(() => {
 
           <div>
             <h2 class="font-display text-2xl font-bold uppercase text-[#F5F5F2]">
-              {{ t('careersPage.demoApplyTitle') }}
+              {{ t(live ? 'submissions.apply' : 'careersPage.demoApplyTitle') }}
             </h2>
             <p class="mt-2 text-sm text-[#D4D5D0] leading-relaxed">
-              {{ t('careersPage.demoApplyText') }}
+              {{ t(live ? 'submissions.careerHint' : 'careersPage.demoApplyText') }}
             </p>
           </div>
 
           <div class="p-3.5 border border-[#383D43] bg-[#17191C]">
             <span class="font-mono-tech text-[10px] uppercase text-[#A2A8B0] block">
-              {{ t('careersPage.demoApplyRole') }}
+              {{ t(live ? 'submissions.position' : 'careersPage.demoApplyRole') }}
             </span>
             <span class="font-semibold text-sm text-[#F5F5F2]">
               {{ getLocalizedText(activeDemoRole.title, currentLocale) }}
             </span>
           </div>
 
-          <div v-if="demoConfirmed" class="p-4 border border-[#FF641E] bg-[#17191C] flex items-start gap-3">
+          <div v-if="demoConfirmed" role="status" class="p-4 border border-[#FF641E] bg-[#17191C] flex items-start gap-3">
             <CheckCircle2 class="w-5 h-5 text-[#FF641E] shrink-0 mt-0.5" aria-hidden="true" />
-            <p class="text-sm text-[#F5F5F2]">{{ t('careersPage.demoApplySuccess') }}</p>
+            <p class="text-sm text-[#F5F5F2]">{{ live ? t('submissions.received', { reference }) : t('careersPage.demoApplySuccess') }}</p>
           </div>
 
+          <form v-if="live && !demoConfirmed" class="space-y-4" @submit.prevent="submitApplication">
+            <fieldset :disabled="busy" class="space-y-4">
+              <label class="block text-sm text-[#F5F5F2]">{{ t('contactPage.formName') }} *<input v-model="application.name" required autocomplete="name" minlength="2" maxlength="200" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5"></label>
+              <label class="block text-sm text-[#F5F5F2]">{{ t('contactPage.formEmail') }} *<input v-model="application.email" type="email" required autocomplete="email" maxlength="254" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5"></label>
+              <label class="block text-sm text-[#F5F5F2]">{{ t('quote.contact.phone') }}<input v-model="application.phone" type="tel" autocomplete="tel" maxlength="24" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5"></label>
+              <label class="block text-sm text-[#F5F5F2]">{{ t('submissions.coverMessage') }} *<textarea v-model="application.message" required minlength="8" maxlength="5000" rows="3" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5" /></label>
+              <label class="block text-sm text-[#F5F5F2]">{{ t('submissions.cv') }}<input type="file" accept=".pdf,application/pdf" class="mt-1 block w-full text-sm" @change="selectCv"></label>
+              <label class="flex items-start gap-2 text-sm text-[#D4D5D0]"><input v-model="acknowledged" required type="checkbox" class="mt-1">{{ t('submissions.acknowledgement') }}</label>
+              <p v-if="error" role="alert" class="text-sm text-[#FF8A52]">{{ t(error) }}</p>
+              <button type="submit" :disabled="busy" class="forge-btn-primary w-full disabled:opacity-50">{{ t(busy ? 'submissions.sending' : 'submissions.send') }}</button>
+            </fieldset>
+          </form>
+
           <div class="flex flex-wrap justify-end gap-3 pt-2">
-            <button type="button" class="forge-btn-secondary-dark" @click="closeApplyDemo">
+            <button type="button" :disabled="busy" class="forge-btn-secondary-dark" @click="closeApplyDemo">
               {{ t('common.close') }}
             </button>
             <button
-              v-if="!demoConfirmed"
+              v-if="!live && !demoConfirmed"
               type="button"
               class="forge-btn-primary"
               @click="demoConfirmed = true"

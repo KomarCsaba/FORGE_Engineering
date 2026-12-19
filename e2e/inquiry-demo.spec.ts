@@ -30,3 +30,8 @@ test('default demo protects the staff dashboard and never enables live submissio
   expect(quote.status()).toBe(503)
 })
 
+test('contact and careers demo remain non-transmitting and staff inbox is protected', async ({ request }) => {
+  const valid = { kind: 'contact', locale: 'en', acknowledged: true, payload: { company: 'Fictional Test', name: 'Test User', email: 'test@example.com', message: 'Synthetic message for automated tests.' } }
+  expect((await request.post('/api/forge/submissions', { data: valid })).status()).toBe(503)
+  expect((await request.get('/api/forge/admin/submissions?kind=contact')).status()).toBe(401)
+})

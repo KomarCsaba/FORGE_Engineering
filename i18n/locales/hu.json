@@ -1,4 +1,27 @@
 {
+  "submissions": {
+    "contactTitle": "Kapcsolatfelvétel",
+    "contactSubtitle": "Küldje el üzenetét csapatunknak áttekintésre.",
+    "careersTitle": "Karrier",
+    "careersSubtitle": "Tekintse meg nyitott pozícióinkat, és küldje el jelentkezését.",
+    "apply": "Jelentkezés a pozícióra",
+    "position": "Pozíció",
+    "coverMessage": "Bemutatkozó üzenet",
+    "careerHint": "Mutatkozzon be, és opcionálisan csatolja PDF-formátumú önéletrajzát. Ne adjon meg érzékeny vagy szükségtelen személyes adatot.",
+    "cv": "Önéletrajz (opcionális PDF, max. 10 MB)",
+    "invalidCv": "Legfeljebb 10 MB méretű PDF-fájlt válasszon.",
+    "acknowledgement": "Tudomásul veszem, hogy az elküldött adatokat és az esetleges önéletrajzot az arra jogosult munkatársak áttekintik.",
+    "invalidField": "Kérjük, adjon meg érvényes, a mező hosszkorlátjának megfelelő értéket.",
+    "send": "Beküldés",
+    "sending": "Beküldés folyamatban…",
+    "received": "Beküldését megkaptuk. Hivatkozási szám: {reference}.",
+    "error": "A beküldés sikertelen. Az űrlap adatait megőriztük. Kérjük, próbálja újra később.",
+    "inboxes": "Ügykezelési felületek",
+    "contactInbox": "Kapcsolati üzenetek",
+    "careerInbox": "Jelentkezések",
+    "select": "Válasszon egy beküldést a részletek megtekintéséhez.",
+    "statuses": { "new": "Új", "reviewing": "Áttekintés alatt", "replied": "Megválaszolva", "closed": "Lezárva" }
+  },
   "brand": {
     "name": "FORGE Engineering",
     "slogan": "Precízen építve. A jövőre tervezve.",

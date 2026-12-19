@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight, CheckCircle2, Mail, MapPin, Phone } from '@lucide/vue'
-import { z } from 'zod'
+import { contactFormSchema } from '~/utils/submissionSchema'
 import { SITE_CONFIG } from '~/config/site'
 import { INDUSTRIES } from '~/content'
 import type { LocaleCode } from '~/types/domain'
@@ -12,6 +12,10 @@ import { getLocalizedText } from '~/utils/formatting'
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const config = useRuntimeConfig()
+const live = computed(() => String(config.public.inquiriesEnabled) === 'true' && String(config.public.contactEnabled) === 'true')
+const acknowledged = ref(false)
+const { busy, error, reference, send } = useForgeSubmission()
 
 useForgeSeo(() => ({
   title: t('contactPage.title'),
@@ -22,42 +26,39 @@ const form = reactive({
   company: '',
   name: '',
   email: '',
-  topic: 'general',
   message: '',
 })
 
 const formErrors = ref<Record<string, string>>({})
 const submitted = ref(false)
 
-const schema = z.object({
-  company: z.string().trim().min(2),
-  name: z.string().trim().min(2),
-  email: z.string().trim().email(),
-  message: z.string().trim().min(8),
-})
-
-function handleSubmit() {
-  const result = schema.safeParse(form)
+async function handleSubmit() {
+  if (busy.value) return
+  submitted.value = false
+  error.value = ''
+  const result = contactFormSchema.safeParse(form)
   if (!result.success) {
     const nextErrors: Record<string, string> = {}
     for (const issue of result.error.issues) {
       const key = String(issue.path[0] ?? '')
-      nextErrors[key] =
-        currentLocale.value === 'hu'
-          ? 'Kérjük, töltse ki érvényesen ezt a demonstrációs mezőt.'
-          : 'Please enter a valid demonstration value for this field.'
+      nextErrors[key] = t('submissions.invalidField')
     }
     formErrors.value = nextErrors
     return
   }
 
   formErrors.value = {}
+  if (live.value) {
+    if (!acknowledged.value) { error.value = 'inquiryLive.ackRequired'; return }
+    if (!await send({ kind: 'contact', locale: currentLocale.value, acknowledged: true, payload: result.data })) return
+  }
   submitted.value = true
   // Demonstrációs űrlap: az adatokat töröljük lezáráskor, nem küldjük sehova
   form.company = ''
   form.name = ''
   form.email = ''
   form.message = ''
+  acknowledged.value = false
 }
 </script>
 
@@ -66,9 +67,9 @@ function handleSubmit() {
     <section class="forge-grid-dark border-b border-[#383D43] py-14 lg:py-20">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
         <UiForgeSectionHeader
-          :eyebrow="t('contactPage.eyebrow')"
-          :title="t('contactPage.title')"
-          :subtitle="t('contactPage.subtitle')"
+          :eyebrow="t(live ? 'submissions.contactTitle' : 'contactPage.eyebrow')"
+          :title="t(live ? 'submissions.contactTitle' : 'contactPage.title')"
+          :subtitle="t(live ? 'submissions.contactSubtitle' : 'contactPage.subtitle')"
           as="h1"
           theme="dark"
           class="!mb-0"
@@ -137,27 +138,29 @@ function handleSubmit() {
         <!-- Jobb oszlop: Demonstrációs üzenetküldő űrlap -->
         <div class="lg:col-span-7 p-6 sm:p-8 border border-[#181A1D] bg-[#F5F5F2]">
           <h2 class="font-display text-3xl font-bold uppercase text-[#181A1D] mb-6">
-            {{ t('contactPage.formTitle') }}
+            {{ t(live ? 'submissions.contactTitle' : 'contactPage.formTitle') }}
           </h2>
 
-          <div v-if="submitted" class="mb-6 p-5 border border-[#FF641E] bg-[#17191C] text-[#F5F5F2] flex items-start gap-3">
+          <div v-if="submitted" role="status" class="mb-6 p-5 border border-[#FF641E] bg-[#17191C] text-[#F5F5F2] flex items-start gap-3">
             <CheckCircle2 class="w-5 h-5 text-[#FF641E] shrink-0 mt-0.5" aria-hidden="true" />
-            <p class="text-sm leading-relaxed">{{ t('contactPage.formSuccess') }}</p>
+            <p class="text-sm leading-relaxed">{{ live ? t('submissions.received', { reference }) : t('contactPage.formSuccess') }}</p>
           </div>
 
           <form class="space-y-4" novalidate @submit.prevent="handleSubmit">
+            <fieldset :disabled="busy" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="contact-company" class="block font-mono-tech text-xs uppercase text-[#181A1D] mb-1.5">
-                  {{ t('contactPage.formCompany') }} *
+                  {{ t(live ? 'inquiryLive.companyName' : 'contactPage.formCompany') }} *
                 </label>
                 <input
                   id="contact-company"
                   v-model="form.company"
                   type="text"
+                  maxlength="200" autocomplete="organization" required :aria-invalid="!!formErrors.company" :aria-describedby="formErrors.company ? 'contact-company-error' : undefined"
                   class="w-full px-3.5 py-2.5 bg-white border border-[#181A1D]/30 text-sm text-[#181A1D] focus:border-[#FF641E]"
                 >
-                <p v-if="formErrors.company" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
+                <p v-if="formErrors.company" id="contact-company-error" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
                   {{ formErrors.company }}
                 </p>
               </div>
@@ -170,9 +173,10 @@ function handleSubmit() {
                   id="contact-name"
                   v-model="form.name"
                   type="text"
+                  maxlength="200" autocomplete="name" required :aria-invalid="!!formErrors.name" :aria-describedby="formErrors.name ? 'contact-name-error' : undefined"
                   class="w-full px-3.5 py-2.5 bg-white border border-[#181A1D]/30 text-sm text-[#181A1D] focus:border-[#FF641E]"
                 >
-                <p v-if="formErrors.name" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
+                <p v-if="formErrors.name" id="contact-name-error" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
                   {{ formErrors.name }}
                 </p>
               </div>
@@ -186,9 +190,10 @@ function handleSubmit() {
                 id="contact-email"
                 v-model="form.email"
                 type="email"
+                maxlength="254" autocomplete="email" required :aria-invalid="!!formErrors.email" :aria-describedby="formErrors.email ? 'contact-email-error' : undefined"
                 class="w-full px-3.5 py-2.5 bg-white border border-[#181A1D]/30 text-sm text-[#181A1D] focus:border-[#FF641E]"
               >
-              <p v-if="formErrors.email" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
+              <p v-if="formErrors.email" id="contact-email-error" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
                 {{ formErrors.email }}
               </p>
             </div>
@@ -201,16 +206,20 @@ function handleSubmit() {
                 id="contact-message"
                 v-model="form.message"
                 rows="5"
+                maxlength="5000" required :aria-invalid="!!formErrors.message" :aria-describedby="formErrors.message ? 'contact-message-error' : undefined"
                 class="w-full px-3.5 py-2.5 bg-white border border-[#181A1D]/30 text-sm text-[#181A1D] focus:border-[#FF641E]"
               />
-              <p v-if="formErrors.message" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
+              <p v-if="formErrors.message" id="contact-message-error" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
                 {{ formErrors.message }}
               </p>
             </div>
 
-            <button type="submit" class="forge-btn-primary">
-              {{ t('contactPage.formSubmit') }}
+            <label v-if="live" class="flex gap-2 items-start text-sm"><input v-model="acknowledged" type="checkbox" required class="mt-1">{{ t('submissions.acknowledgement') }}</label>
+            <p v-if="error" role="alert" class="text-sm text-[#9E3304]">{{ t(error) }}</p>
+            <button type="submit" :disabled="busy" class="forge-btn-primary disabled:opacity-50">
+              {{ t(busy ? 'submissions.sending' : live ? 'submissions.send' : 'contactPage.formSubmit') }}
             </button>
+            </fieldset>
           </form>
         </div>
       </div>

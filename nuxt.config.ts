@@ -53,7 +53,9 @@ export default defineNuxtConfig({
     supabaseSecretKey: '',
     inquiryRateLimitSecret: '',
     public: {
-      inquiriesEnabled: false,
+      inquiriesEnabled: process.env.NUXT_PUBLIC_INQUIRIES_ENABLED === 'true',
+      contactEnabled: process.env.NUXT_PUBLIC_CONTACT_ENABLED === 'true',
+      careersEnabled: process.env.NUXT_PUBLIC_CAREERS_ENABLED === 'true',
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://forge-engineering.example.com',
       allowIndexing: process.env.NUXT_PUBLIC_ALLOW_INDEXING === 'true',
     },

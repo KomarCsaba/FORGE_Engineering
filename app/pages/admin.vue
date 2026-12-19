@@ -13,6 +13,7 @@ const language = computed(() => locale.value === 'hu' ? 'hu' : 'en')
 useForgeSeo(() => ({ title: t('inquiryAdmin.title'), description: t('inquiryAdmin.title'), forceNoIndex: true }))
 
 const staff = ref<{ id: string; email: string } | null>(null)
+const inbox = ref<'quotes' | 'contact' | 'career'>('quotes')
 const email = ref('')
 const password = ref('')
 const checking = ref(true)
@@ -46,6 +47,14 @@ function handleError(error: unknown) {
   else if (code === 409) errorKey.value = 'inquiryAdmin.conflict'
   else if (code === 503) errorKey.value = 'inquiryAdmin.notConfigured'
   else errorKey.value = 'inquiryAdmin.requestError'
+}
+
+function clearStaff() {
+  staff.value = null
+  records.value = []
+  selected.value = null
+  inbox.value = 'quotes'
+  errorKey.value = 'inquiryAdmin.authError'
 }
 
 function chooseRecord(record: InquiryRecord) {
@@ -202,14 +211,18 @@ onMounted(async () => {
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <button type="button" :disabled="busy" class="forge-btn-secondary-dark !py-2 !px-3 disabled:opacity-50" @click="cleanup">{{ t('inquiryAdmin.cleanup') }}</button>
-            <button type="button" :disabled="busy" class="forge-btn-secondary-dark !py-2 !px-3 disabled:opacity-50" @click="loadRecords">
+            <button v-if="inbox === 'quotes'" type="button" :disabled="busy" class="forge-btn-secondary-dark !py-2 !px-3 disabled:opacity-50" @click="loadRecords">
               <RefreshCw class="w-4 h-4" aria-hidden="true" />{{ t('inquiryAdmin.refresh') }}
             </button>
           </div>
         </div>
         <p v-if="errorKey" role="alert" class="p-3 border border-[#FF641E] text-[#FF8A52]">{{ t(errorKey) }}</p>
         <p v-if="message" role="status" class="p-3 border border-[#74C799] text-[#9CE3B9]">{{ message }}</p>
-        <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <nav :aria-label="t('submissions.inboxes')" class="flex flex-wrap gap-2">
+          <button v-for="item in (['quotes', 'contact', 'career'] as const)" :key="item" type="button" :aria-pressed="inbox === item" :disabled="busy" class="px-4 py-2 border font-mono-tech text-xs uppercase" :class="inbox === item ? 'bg-[#FF641E] border-[#FF641E] text-[#17191C]' : 'border-[#383D43] text-[#F5F5F2]'" @click="inbox = item">{{ t(item === 'quotes' ? 'inquiryAdmin.inquiries' : item === 'contact' ? 'submissions.contactInbox' : 'submissions.careerInbox') }}</button>
+        </nav>
+        <AdminSubmissionInbox v-if="inbox !== 'quotes'" :key="inbox" :kind="inbox" @unauthorized="clearStaff" />
+        <div v-else class="grid lg:grid-cols-12 gap-6 items-start">
           <section aria-label="Inquiries" class="lg:col-span-6 xl:col-span-5 border border-[#383D43] bg-[#22252A]">
             <div class="p-4 border-b border-[#383D43] flex flex-wrap items-center justify-between gap-3">
               <h2 class="font-display text-2xl font-bold">{{ t('inquiryAdmin.inquiries') }}</h2>
