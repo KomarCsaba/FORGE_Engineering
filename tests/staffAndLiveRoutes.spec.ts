@@ -16,6 +16,7 @@ vi.mock('../server/utils/forgeSupabase', () => ({
   takeForgeKeyLimit: vi.fn(),
   forgeStorageBytes: bytes,
   inquiryBucket: 'forge-inquiry-documents',
+  mediaBucket: 'forge-media',
   storagePath: (path: string) => path,
   storageSignedUrl: (_: H3Event, path: string) => new URL('https://synthetic.example' + path),
 }))
@@ -56,7 +57,7 @@ beforeAll(async () => {
   vi.stubGlobal('getRouterParam', param)
   vi.stubGlobal('getRouterParams', () => ({ id: draftId, documentId: factorId }))
   vi.stubGlobal('getQuery', () => ({}))
-  vi.stubGlobal('useRuntimeConfig', () => ({ public: { inquiriesEnabled: true, careersEnabled: true, contactEnabled: true } }))
+  vi.stubGlobal('useRuntimeConfig', () => ({ public: { inquiriesEnabled: true, careersEnabled: true, contactEnabled: true, cmsEnabled: true } }))
   quoteFinalize = (await import('../server/api/forge/inquiries/finalize.post')).default as Handler
   submissionFinalize = (await import('../server/api/forge/submissions/finalize.post')).default as Handler
   contactCreate = (await import('../server/api/forge/submissions/index.post')).default as Handler
@@ -87,6 +88,20 @@ beforeAll(async () => {
     ['personal data lookup', (await import('../server/api/forge/admin/privacy/lookup.post')).default as Handler],
     ['personal data export', (await import('../server/api/forge/admin/privacy/export.post')).default as Handler],
     ['personal data erasure', (await import('../server/api/forge/admin/privacy/erase.post')).default as Handler],
+    ['content list', (await import('../server/api/forge/admin/content/index.get')).default as Handler],
+    ['content preview', (await import('../server/api/forge/admin/content/preview/[collection].get')).default as Handler],
+    ['content item', (await import('../server/api/forge/admin/content/[collection]/[id].get')).default as Handler],
+    ['content save', (await import('../server/api/forge/admin/content/[collection]/[id].put')).default as Handler],
+    ['content delete', (await import('../server/api/forge/admin/content/[collection]/[id].delete')).default as Handler],
+    ['content publish', (await import('../server/api/forge/admin/content/[collection]/[id]/publish.post')).default as Handler],
+    ['content unpublish', (await import('../server/api/forge/admin/content/[collection]/[id]/unpublish.post')).default as Handler],
+    ['content history', (await import('../server/api/forge/admin/content/[collection]/[id]/revisions.get')).default as Handler],
+    ['content restore', (await import('../server/api/forge/admin/content/restore.post')).default as Handler],
+    ['content import', (await import('../server/api/forge/admin/content/import.post')).default as Handler],
+    ['media list', (await import('../server/api/forge/admin/media/index.get')).default as Handler],
+    ['media upload', (await import('../server/api/forge/admin/media/index.post')).default as Handler],
+    ['media finalize', (await import('../server/api/forge/admin/media/[id]/finalize.post')).default as Handler],
+    ['media delete', (await import('../server/api/forge/admin/media/[id].delete')).default as Handler],
   ]
   protectedRouteFiles = [
     'inquiries/index.get.ts', 'submissions/[id].patch.ts', 'submissions/[id]/documents/[documentId].get.ts', 'staff/index.get.ts',
@@ -95,6 +110,7 @@ beforeAll(async () => {
     'session/revoke-all.post.ts', 'session.get.ts', 'assignees.get.ts', 'activity/[area]/[id].get.ts', 'activity/[area]/[id].post.ts',
     'summary.get.ts', 'export.get.ts', 'staff/[id]/notifications.post.ts',
     'privacy/lookup.post.ts', 'privacy/export.post.ts', 'privacy/erase.post.ts',
+    'content/index.get.ts', 'content/preview/[collection].get.ts', 'content/[collection]/[id].get.ts', 'content/[collection]/[id].put.ts', 'content/[collection]/[id].delete.ts', 'content/[collection]/[id]/publish.post.ts', 'content/[collection]/[id]/unpublish.post.ts', 'content/[collection]/[id]/revisions.get.ts', 'content/restore.post.ts', 'content/import.post.ts', 'media/index.get.ts', 'media/index.post.ts', 'media/[id]/finalize.post.ts', 'media/[id].delete.ts',
   ]
 })
 beforeEach(() => {
@@ -104,8 +120,8 @@ beforeEach(() => {
 })
 
 describe('Protected server routes and staff authorization (simulated Auth/REST provider)', () => {
-  it('enforces explicit permissions for all six roles', () => {
-    const expected = { admin: '111111111', sales: '111110000', engineering: '111000000', hr: '000000111', editor: '000000000', viewer: '100100000' }
+  it('enforces explicit permissions for every role', () => {
+    const expected = { admin: '111111111', sales: '111110000', engineering: '111000000', hr: '000000111', editor: '000000000', publisher: '000000000', viewer: '100100000' }
     for (const role of staffRoles) {
       const actual = (['quotes','contact','career'] as const).flatMap(area => (['read','update','download'] as const).map(action => Number(canAccessStaffArea(role, area, action)))).join('')
       expect(actual).toBe(expected[role])
@@ -154,6 +170,27 @@ describe('Protected server routes and staff authorization (simulated Auth/REST p
     expect(staff.mfaVerified).toBe(true)
     expect(request.mock.calls[0]?.[1]).toBe('/auth/v1/user')
     expect(request.mock.calls[2]?.[2].body.p_register).toBe(true)
+  })
+  it('limits content changes by role before any content is read or changed', async () => {
+    const handler = (name: string) => protectedHandlers.find(([n]) => n === name)![1]
+    const denied: [string, StaffRole[]][] = [
+      ['content list', ['viewer', 'sales', 'engineering', 'hr']],
+      ['content save', ['viewer', 'sales', 'engineering', 'hr']],
+      ['media upload', ['viewer', 'sales', 'engineering', 'hr']],
+      ['content publish', ['editor', 'viewer', 'sales']],
+      ['content unpublish', ['editor', 'viewer']],
+      ['content delete', ['editor', 'viewer']],
+      ['media delete', ['editor', 'viewer']],
+      ['content import', ['publisher', 'editor', 'sales']],
+    ]
+    for (const [name, roles] of denied) {
+      for (const role of roles) {
+        auth(role)
+        await expect(handler(name)(event), `${name} as ${role}`).rejects.toMatchObject({ statusCode: 403 })
+        expect(request.mock.calls.every(([, path]) => !String(path).includes('forge_content') && !String(path).includes('forge_media')), name).toBe(true)
+        request.mockClear()
+      }
+    }
   })
   it('limits personal-data requests to administrators, before any data is read', async () => {
     const privacy = protectedHandlers.filter(([name]) => name.startsWith('personal data'))

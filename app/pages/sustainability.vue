@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SUSTAINABILITY_PRINCIPLES } from '~/content'
+import { SUSTAINABILITY_PRINCIPLES } from '~/content/engineering/competencies'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 

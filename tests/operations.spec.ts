@@ -28,7 +28,7 @@ describe('Migration history', () => {
   it('matches the versions recorded in the hosted Supabase project', () => {
     // Update together with the file name whenever a migration is applied (docs/operations.md).
     expect(files.map(file => file.slice(0, 14)).sort()).toEqual([
-      '20261219150705', '20261219151953', '20261219155453', '20261219163832', '20261219165427', '20261219171821',
+      '20261219150705', '20261219151953', '20261219155453', '20261219163832', '20261219165427', '20261219171821', '20261219174248',
     ])
   })
 })

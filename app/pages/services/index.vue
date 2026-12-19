@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowRight, ArrowUpRight } from '@lucide/vue'
-import { SERVICES, getProjectsByServiceId } from '~/content'
+import { projectsByService } from '~/utils/contentQueries'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 
@@ -10,6 +10,8 @@ import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const { services: SERVICES, projects } = await useForgeContent('services', 'projects')
+const getProjectsByServiceId = (id: string) => projectsByService(projects.value, id)
 
 useForgeSeo(() => ({
   title: t('services.title'),

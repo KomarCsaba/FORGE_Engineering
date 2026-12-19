@@ -2,12 +2,12 @@
 import { ArrowDownToLine, ArrowLeft, ArrowRight, RefreshCw } from '@lucide/vue'
 import { statusesForKind, submissionTerminalStatuses, type SubmissionKind, type SubmissionRecord } from '~/types/submissions'
 import { emptyInboxFilters, inboxFilterQuery, isOverdue, type LeadWorkflowUpdate } from '~/types/leads'
-import { CAREER_POSITIONS } from '~/content/careers'
 import { getLocalizedText } from '~/utils/formatting'
 
 const props = defineProps<{ kind: SubmissionKind; canUpdate: boolean; canDownload: boolean; canExport: boolean }>()
 const emit = defineEmits<{ unauthorized: []; changed: [] }>()
 const { locale, t } = useI18n()
+const careerPositions = useContentCollection('careers')
 const records = ref<SubmissionRecord[]>([])
 const selected = ref<SubmissionRecord | null>(null)
 const filters = ref(emptyInboxFilters())
@@ -60,7 +60,7 @@ async function runExport() {
   try { error.value = await exportCsv(filters.value) } finally { exporting.value = false }
 }
 function position(id?: string) {
-  const role = CAREER_POSITIONS.find(item => item.id === id)
+  const role = careerPositions.value.find(item => item.id === id)
   return role ? getLocalizedText(role.title, locale.value === 'hu' ? 'hu' : 'en') : id || '-'
 }
 function overdue(record: SubmissionRecord) { return isOverdue(record, submissionTerminalStatuses[props.kind]) }

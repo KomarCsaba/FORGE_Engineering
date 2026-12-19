@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight, CheckCircle2, Mail, MapPin, Phone } from '@lucide/vue'
 import { contactFormSchema } from '~/utils/submissionSchema'
-import { SITE_CONFIG } from '~/config/site'
-import { INDUSTRIES } from '~/content'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedText } from '~/utils/formatting'
 
@@ -12,6 +10,8 @@ import { getLocalizedText } from '~/utils/formatting'
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const { industries: INDUSTRIES } = await useForgeContent('industries')
+const contact = useSiteContact()
 const config = useRuntimeConfig()
 const live = computed(() => String(config.public.inquiriesEnabled) === 'true' && String(config.public.contactEnabled) === 'true')
 const acknowledged = ref(false)
@@ -88,24 +88,24 @@ async function handleSubmit() {
               {{ t('contactPage.hqLabel') }}
             </h2>
             <p class="font-display text-2xl font-bold uppercase text-[#181A1D]">
-              {{ SITE_CONFIG.demoContact.city[currentLocale] }}
+              {{ contact.city[currentLocale] }}
             </p>
             <div class="space-y-2.5 text-sm text-[#43474D]">
               <p class="flex items-start gap-2.5">
                 <MapPin class="w-4 h-4 text-[#9E3304] shrink-0 mt-1" aria-hidden="true" />
-                <span>{{ SITE_CONFIG.demoContact.address[currentLocale] }}</span>
+                <span>{{ contact.address[currentLocale] }}</span>
               </p>
               <p class="flex items-center gap-2.5 font-mono-tech text-xs">
                 <Mail class="w-4 h-4 text-[#9E3304] shrink-0" aria-hidden="true" />
-                <span>{{ SITE_CONFIG.demoContact.email }}</span>
+                <span>{{ contact.email }}</span>
               </p>
               <p class="flex items-center gap-2.5 font-mono-tech text-xs">
                 <Phone class="w-4 h-4 text-[#9E3304] shrink-0" aria-hidden="true" />
-                <span>{{ SITE_CONFIG.demoContact.phone }}</span>
+                <span>{{ contact.phone }}</span>
               </p>
             </div>
             <p class="pt-3 border-t border-[#181A1D]/15 font-mono-tech text-xs text-[#52575E]">
-              {{ SITE_CONFIG.demoContact.coordinates }} · {{ SITE_CONFIG.demoContact.hours[currentLocale] }}
+              {{ contact.coordinates }} · {{ contact.hours[currentLocale] }}
             </p>
           </div>
 

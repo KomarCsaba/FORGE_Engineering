@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight } from '@lucide/vue'
-import { TEAM_MEMBERS, getServiceById } from '~/content'
+import { pickByIds } from '~/utils/contentQueries'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 
@@ -10,6 +10,8 @@ import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const { services, team: TEAM_MEMBERS } = await useForgeContent('services', 'team')
+const linkedServices = (ids: string[]) => pickByIds(services.value, ids)
 
 useForgeSeo(() => ({
   title: t('teamPage.title'),
@@ -90,12 +92,12 @@ useForgeSeo(() => ({
             </p>
             <div class="flex flex-wrap gap-1.5">
               <NuxtLink
-                v-for="sId in member.relatedServiceIds"
-                :key="sId"
-                :to="localePath(`/services/${getServiceById(sId)?.slug || ''}`)"
+                v-for="srv in linkedServices(member.relatedServiceIds)"
+                :key="srv.id"
+                :to="localePath(`/services/${srv.slug}`)"
                 class="inline-flex items-center gap-1 px-2.5 py-1 border border-[#181A1D]/30 bg-[#F5F5F2] font-mono-tech text-[11px] text-[#181A1D] hover:bg-[#181A1D] hover:text-[#F5F5F2] transition-colors"
               >
-                <span>{{ getLocalizedText(getServiceById(sId)!.shortTitle, currentLocale) }}</span>
+                <span>{{ getLocalizedText(srv.shortTitle, currentLocale) }}</span>
                 <ArrowUpRight class="w-3 h-3" aria-hidden="true" />
               </NuxtLink>
             </div>

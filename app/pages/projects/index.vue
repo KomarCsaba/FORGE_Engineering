@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { LayoutGrid, List, RotateCcw, Search, SlidersHorizontal, X } from '@lucide/vue'
-import { PROJECTS, SERVICES } from '~/content'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedText } from '~/utils/formatting'
 import {
@@ -23,13 +22,14 @@ const { locale, t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const { projects: PROJECTS, services: SERVICES } = await useForgeContent('projects', 'services')
 
 useForgeSeo(() => ({
   title: t('projects.title'),
   description: t('projects.subtitle'),
 }))
 
-const availableOptions = computed(() => getAvailableFilterOptions(PROJECTS))
+const availableOptions = computed(() => getAvailableFilterOptions(PROJECTS.value))
 const filters = ref<ProjectFilterState>(
   parseProjectFiltersFromQuery(route.query as Record<string, unknown>, availableOptions.value),
 )
@@ -72,7 +72,7 @@ watch(
 )
 
 const filteredAndSortedProjects = computed(() => {
-  const filtered = filterProjects(PROJECTS, filters.value, currentLocale.value)
+  const filtered = filterProjects(PROJECTS.value, filters.value, currentLocale.value)
   return sortProjects(filtered, filters.value.sort, currentLocale.value)
 })
 
@@ -87,7 +87,7 @@ function resetAllFilters() {
 }
 
 function getServiceLabel(serviceId: string): string {
-  const srv = SERVICES.find((s) => s.id === serviceId)
+  const srv = SERVICES.value.find((s) => s.id === serviceId)
   return srv ? getLocalizedText(srv.shortTitle, currentLocale.value) : serviceId
 }
 

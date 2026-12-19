@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, ArrowUpRight, CheckCircle2, MapPin } from '@lucide/vue'
-import { getProjectBySlug, getRelatedProjects, getServiceById } from '~/content'
+import { bySlug, pickByIds, relatedProjects as findRelatedProjects } from '~/utils/contentQueries'
 import type { LocaleCode, Service } from '~/types/domain'
 import {
   formatAreaSqm,
@@ -18,25 +18,23 @@ const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
 
-const project = computed(() => getProjectBySlug(String(route.params.slug || '')))
+const { projects, services } = await useForgeContent('projects', 'services')
+const project = computed(() => bySlug(projects.value, String(route.params.slug || '')))
 
-if (!project.value) {
+// A staff preview may show a project that is not published yet; its drafts load in the browser.
+if (!project.value && route.query.preview !== '1') {
   throw createError({ statusCode: 404, statusMessage: 'Project not found' })
 }
 
 useForgeSeo(() => ({
-  title: `${project.value!.code} — ${getLocalizedText(project.value!.title, currentLocale.value)}`,
-  description: getLocalizedText(project.value!.subtitle, currentLocale.value),
-  image: project.value!.coverImage.src,
+  title: project.value ? `${project.value.code} — ${getLocalizedText(project.value.title, currentLocale.value)}` : t('projects.eyebrow'),
+  description: project.value ? getLocalizedText(project.value.subtitle, currentLocale.value) : '',
+  image: project.value?.coverImage.src,
 }))
 
-const projectServices = computed<Service[]>(() =>
-  project.value!.serviceIds
-    .map((id) => getServiceById(id))
-    .filter((item): item is Service => Boolean(item)),
-)
+const projectServices = computed<Service[]>(() => project.value ? pickByIds(services.value, project.value.serviceIds) : [])
 
-const relatedProjects = computed(() => getRelatedProjects(project.value!, 3))
+const relatedProjects = computed(() => project.value ? findRelatedProjects(projects.value, project.value, 3) : [])
 </script>
 
 <template>

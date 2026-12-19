@@ -27,12 +27,12 @@ export function addScriptNonce(parts: string[], nonce: string) {
   return parts.map(part => part.replace(/<script(?![^>]*\snonce=)(?=[\s>])/g, `<script nonce="${nonce}"`))
 }
 
-/** Staff dashboard: inline scripts run only with this response's nonce. */
+/** Staff dashboard: inline scripts run only with this response's nonce. Media library uploads go to Supabase. */
 export function adminContentSecurityPolicy(nonce: string) {
   return [
     ...shared,
     `script-src 'self' 'nonce-${nonce}'`,
-    "connect-src 'self'",
+    "connect-src 'self' https://*.supabase.co",
     "base-uri 'none'",
   ].join('; ')
 }

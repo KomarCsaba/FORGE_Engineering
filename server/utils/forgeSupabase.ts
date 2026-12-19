@@ -4,10 +4,13 @@ import type { H3Event } from 'h3'
 import { logEvent } from './forgeLog'
 
 export const inquiryBucket = 'forge-inquiry-documents'
+/** Public bucket for site images; uploads still need a server-signed URL. */
+export const mediaBucket = 'forge-media'
 
 export function forgeBackend(event: H3Event) {
   const config = useRuntimeConfig(event)
-  if (String(config.public.inquiriesEnabled) !== 'true' || !config.supabaseUrl || !config.supabaseSecretKey
+  const wanted = String(config.public.inquiriesEnabled) === 'true' || String(config.public.cmsEnabled) === 'true'
+  if (!wanted || !config.supabaseUrl || !config.supabaseSecretKey
     || !config.supabasePublishableKey || String(config.inquiryRateLimitSecret).length < 32) {
     throw createError({ statusCode: 503, statusMessage: 'Inquiry service is not configured' })
   }
@@ -39,6 +42,8 @@ type BackendOptions = {
   authToken?: string
   publicKey?: boolean
   allowAuthError?: boolean
+  /** Database error codes (e.g. 40001) that become a specific HTTP error instead of a 502. */
+  errors?: Record<string, { statusCode: number; statusMessage: string }>
 }
 
 /** The backend resource without query string or record IDs, safe to log (e.g. `rest/forge_inquiries`). */
@@ -70,6 +75,11 @@ export async function forgeRequest<T>(event: H3Event, path: string, options: Bac
   if (!response.ok) {
     if (options.allowAuthError && [400, 401, 403, 422].includes(response.status)) {
       throw createError({ statusCode: 401, statusMessage: 'Invalid credentials or session' })
+    }
+    if (options.errors) {
+      const code = await response.clone().json().then((body: { code?: string }) => body?.code).catch(() => undefined)
+      const mapped = code ? options.errors[code] : undefined
+      if (mapped) throw createError(mapped)
     }
     // Do not leak database messages, keys, or personal data into API responses or logs.
     logEvent(event, 'error', 'backend_request_failed', { target: backendTarget(path), status: response.status })
@@ -110,13 +120,13 @@ export async function takeForgeKeyLimit(event: H3Event, scope: string, value: st
 }
 
 /** Reads at most `count` leading bytes of a stored object with the server key (content checks). */
-export async function forgeStorageBytes(event: H3Event, path: string, count: number): Promise<Uint8Array> {
+export async function forgeStorageBytes(event: H3Event, path: string, count: number, bucket = inquiryBucket): Promise<Uint8Array> {
   const backend = forgeBackend(event)
   const headers: Record<string, string> = { apikey: backend.secret, Range: `bytes=0-${count - 1}` }
   if (backend.secret.startsWith('eyJ')) headers.Authorization = `Bearer ${backend.secret}`
   let response: Response
   try {
-    response = await fetch(`${backend.url}/storage/v1/object/authenticated/${inquiryBucket}/${storagePath(path)}`, {
+    response = await fetch(`${backend.url}/storage/v1/object/authenticated/${bucket}/${storagePath(path)}`, {
       headers, signal: AbortSignal.timeout(15000), redirect: 'error',
     })
   } catch {

@@ -3,27 +3,29 @@ import { ArrowDownToLine, ArrowLeft, ArrowRight, LogOut, RefreshCw, ShieldCheck 
 import { inquiryStatuses, inquiryTerminalStatuses, type InquiryRecord, type InquiryStatus } from '~/types/inquiries'
 import { emptyInboxFilters, inboxFilterQuery, isOverdue, type LeadWorkflowUpdate } from '~/types/leads'
 import { formatFileSize, formatAreaSqm } from '~/utils/formatting'
-import { canAccessStaffArea, type StaffSession, type StaffArea } from '~/types/staff'
+import { canAccessStaffArea, canEditContent, canPublishContent, type StaffSession, type StaffArea } from '~/types/staff'
 
 definePageMeta({ layout: false })
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const config = useRuntimeConfig()
-const enabled = computed(() => String(config.public.inquiriesEnabled) === 'true')
+const cmsOn = computed(() => String(config.public.cmsEnabled) === 'true')
+const enabled = computed(() => String(config.public.inquiriesEnabled) === 'true' || cmsOn.value)
 const language = computed(() => locale.value === 'hu' ? 'hu' : 'en')
 useForgeSeo(() => ({ title: t('inquiryAdmin.title'), description: t('inquiryAdmin.title'), forceNoIndex: true }))
 
 const staff = ref<StaffSession | null>(null)
-type StaffTab = StaffArea | 'security' | 'management' | 'privacy'
+type StaffTab = StaffArea | 'content' | 'security' | 'management' | 'privacy'
 const inbox = ref<StaffTab>('quotes')
 const availableTabs = computed<StaffTab[]>(() => {
   if (!staff.value?.mfaVerified) return []
   const areas = (['quotes', 'contact', 'career'] as const).filter(area => canAccessStaffArea(staff.value!.role, area, 'read'))
-  return [...areas, ...(staff.value.role === 'admin' ? ['management' as const, 'privacy' as const] : []), 'security']
+  const content = cmsOn.value && canEditContent(staff.value.role) ? ['content' as const] : []
+  return [...areas, ...content, ...(staff.value.role === 'admin' ? ['management' as const, 'privacy' as const] : []), 'security']
 })
 function allowed(area: StaffArea, action: 'read' | 'update' | 'download' | 'export') { return !!staff.value?.mfaVerified && canAccessStaffArea(staff.value.role, area, action) }
-function tabLabel(item: StaffTab) { return item === 'quotes' ? 'inquiryAdmin.inquiries' : item === 'contact' ? 'submissions.contactInbox' : item === 'career' ? 'submissions.careerInbox' : item === 'management' ? 'staffSecurity.management' : item === 'privacy' ? 'dataRequests.tab' : 'staffSecurity.security' }
+function tabLabel(item: StaffTab) { return item === 'content' ? 'cms.tab' : item === 'quotes' ? 'inquiryAdmin.inquiries' : item === 'contact' ? 'submissions.contactInbox' : item === 'career' ? 'submissions.careerInbox' : item === 'management' ? 'staffSecurity.management' : item === 'privacy' ? 'dataRequests.tab' : 'staffSecurity.security' }
 const recovery = ref(false)
 const signOutDialog = ref<HTMLDialogElement | null>(null)
 function confirmSignOut() { signOutDialog.value?.showModal() }
@@ -276,6 +278,7 @@ onMounted(async () => {
         <AdminStaffMfa v-if="inbox === 'security'" :staff="staff" @updated="updateStaff" @signed-out="clearStaff" />
         <AdminStaffManagement v-else-if="inbox === 'management' && staff.role === 'admin'" :user-id="staff.id" />
         <AdminPrivacyRequests v-else-if="inbox === 'privacy' && staff.role === 'admin'" @unauthorized="clearStaff" />
+        <AdminContentManager v-else-if="inbox === 'content' && canEditContent(staff.role)" :can-publish="canPublishContent(staff.role)" :is-admin="staff.role === 'admin'" @unauthorized="clearStaff" />
         <AdminSubmissionInbox v-else-if="inbox === 'contact' || inbox === 'career'" :key="inbox" :kind="inbox" :can-update="allowed(inbox, 'update')" :can-download="allowed(inbox, 'download')" :can-export="allowed(inbox, 'export')" @unauthorized="clearStaff" @changed="summaryPanel?.load()" />
         <div v-else-if="inbox === 'quotes' && allowed('quotes', 'read')" class="grid lg:grid-cols-12 gap-6 items-start">
           <section aria-label="Inquiries" class="lg:col-span-6 xl:col-span-5 border border-[#383D43] bg-[#22252A]">

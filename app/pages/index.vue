@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { ArrowRight, ArrowUpRight, Compass, Cpu, HardHat, Layers } from '@lucide/vue'
-import { INDUSTRIES } from '~/content/industries'
-import { PROJECTS } from '~/content/projects'
-import { SERVICES } from '~/content/services'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedText } from '~/utils/formatting'
 
@@ -15,6 +12,7 @@ import { getLocalizedText } from '~/utils/formatting'
 const { locale, t, tm, rt } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const { industries: INDUSTRIES, projects: PROJECTS, services: SERVICES } = await useForgeContent('industries', 'projects', 'services')
 
 useForgeSeo(() => ({
   title: `${t('brand.name')} — ${t('brand.slogan')}`,
@@ -26,7 +24,7 @@ const belowFoldRef = ref<HTMLElement | null>(null)
 const { useStaggerReveal } = useForgeMotion()
 useStaggerReveal(belowFoldRef)
 
-const featuredProjects = computed(() => PROJECTS.filter((project) => project.featured).slice(0, 6))
+const featuredProjects = computed(() => PROJECTS.value.filter((project) => project.featured).slice(0, 6))
 
 const corePillars = computed(() => [
   {
@@ -105,7 +103,7 @@ const lifecycleSteps = computed<LifecycleStepItem[]>(() => {
 const activeLifecycleIndex = ref(0)
 const activeLifecycleStep = computed(() => lifecycleSteps.value[activeLifecycleIndex.value] ?? lifecycleSteps.value[0])
 
-const serviceQuickLinks = computed(() => SERVICES.slice(0, 4))
+const serviceQuickLinks = computed(() => SERVICES.value.slice(0, 4))
 </script>
 
 <template>

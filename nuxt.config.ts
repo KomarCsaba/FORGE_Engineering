@@ -18,6 +18,20 @@ const securityHeaders = {
 }
 
 /**
+ * With content management on, content pages are rendered on request and cached by the CDN for a
+ * minute, so publishing shows within about a minute without a rebuild. With it off (the default),
+ * every page is prerendered from the content built into the code, as before.
+ */
+const cmsEnabled = process.env.NUXT_PUBLIC_CMS_ENABLED === 'true'
+const contentPageCache = { 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600' }
+const prerenderRoutes = [
+  '/hu', '/en', '/hu/projects', '/en/projects', '/hu/services', '/en/services', '/hu/engineering', '/en/engineering',
+  '/hu/process', '/en/process', '/hu/sustainability', '/en/sustainability', '/hu/about', '/en/about', '/hu/team', '/en/team',
+  '/hu/careers', '/en/careers', '/hu/insights', '/en/insights', '/hu/request-quote', '/en/request-quote', '/hu/contact', '/en/contact',
+  '/sitemap.xml', '/robots.txt',
+]
+
+/**
  * FORGE Engineering – Nuxt 4 konfiguráció.
  * Kétnyelvű (/hu, /en) útválasztás, Tailwind CSS v4 designrendszer,
  * önálló betűtípus-csomagolás és alapértelmezett noindex védelem a demonstrációs koncepcióhoz.
@@ -88,6 +102,8 @@ export default defineNuxtConfig({
       allowIndexing: process.env.NUXT_PUBLIC_ALLOW_INDEXING === 'true',
       // Pauses new form submissions (in-flight ones still finish) and shows a contact notice.
       maintenanceMode: process.env.NUXT_PUBLIC_MAINTENANCE_MODE === 'true',
+      // Reads site content from Supabase and enables the dashboard's Content tab (docs/operations.md).
+      cmsEnabled,
     },
   },
 
@@ -128,9 +144,13 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    ...(cmsEnabled ? { '/hu/**': { headers: contentPageCache }, '/en/**': { headers: contentPageCache } } : {}),
     '/hu/admin': { prerender: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } },
     '/en/admin': { prerender: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } },
     '/api/forge/**': { prerender: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } },
+    // Published content only; the handler sets a short CDN cache.
+    '/api/forge/content/**': { prerender: false, headers: { 'x-robots-tag': 'noindex' } },
+    '/media/**': { prerender: false },
     '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/images/**': { headers: { 'cache-control': 'public, max-age=2592000' } },
@@ -153,35 +173,8 @@ export default defineNuxtConfig({
     prerender: {
       // A Vercel képoptimalizálási végpontját a platform futásidőben szolgálja ki.
       ignore: ['/_vercel/image'],
-      crawlLinks: true,
-      routes: [
-        '/hu',
-        '/en',
-        '/hu/projects',
-        '/en/projects',
-        '/hu/services',
-        '/en/services',
-        '/hu/engineering',
-        '/en/engineering',
-        '/hu/process',
-        '/en/process',
-        '/hu/sustainability',
-        '/en/sustainability',
-        '/hu/about',
-        '/en/about',
-        '/hu/team',
-        '/en/team',
-        '/hu/careers',
-        '/en/careers',
-        '/hu/insights',
-        '/en/insights',
-        '/hu/request-quote',
-        '/en/request-quote',
-        '/hu/contact',
-        '/en/contact',
-        '/sitemap.xml',
-        '/robots.txt',
-      ],
+      crawlLinks: !cmsEnabled,
+      routes: cmsEnabled ? ['/robots.txt'] : prerenderRoutes,
     },
   },
 

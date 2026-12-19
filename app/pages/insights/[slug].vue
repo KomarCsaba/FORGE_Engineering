@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, ArrowUpRight, Clock } from '@lucide/vue'
-import { getArticleBySlug, getRelatedArticles, getServiceById } from '~/content'
+import { bySlug, pickByIds, relatedArticles as findRelatedArticles } from '~/utils/contentQueries'
 import type { LocaleCode, Service } from '~/types/domain'
 import { formatDateLocalized, getLocalizedList, getLocalizedText } from '~/utils/formatting'
 
@@ -12,24 +12,21 @@ const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
 
-const article = computed(() => getArticleBySlug(String(route.params.slug || '')))
+const { articles, services } = await useForgeContent('articles', 'services')
+const article = computed(() => bySlug(articles.value, String(route.params.slug || '')))
 
-if (!article.value) {
+if (!article.value && route.query.preview !== '1') {
   throw createError({ statusCode: 404, statusMessage: 'Article not found' })
 }
 
 useForgeSeo(() => ({
-  title: getLocalizedText(article.value!.title, currentLocale.value),
-  description: getLocalizedText(article.value!.excerpt, currentLocale.value),
-  image: article.value!.coverImage.src,
+  title: article.value ? getLocalizedText(article.value.title, currentLocale.value) : t('insightsPage.eyebrow'),
+  description: article.value ? getLocalizedText(article.value.excerpt, currentLocale.value) : '',
+  image: article.value?.coverImage.src,
 }))
 
-const relatedArticles = computed(() => getRelatedArticles(article.value!))
-const relatedServices = computed<Service[]>(() =>
-  article.value!.relatedServiceIds
-    .map((id) => getServiceById(id))
-    .filter((s): s is Service => Boolean(s)),
-)
+const relatedArticles = computed(() => article.value ? findRelatedArticles(articles.value, article.value) : [])
+const relatedServices = computed<Service[]>(() => article.value ? pickByIds(services.value, article.value.relatedServiceIds) : [])
 </script>
 
 <template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowDown, ArrowUpRight } from '@lucide/vue'
-import { CONSTRUCTION_PROCESS_PHASES, getServiceById } from '~/content'
+import { CONSTRUCTION_PROCESS_PHASES } from '~/content/engineering/competencies'
+import { pickByIds } from '~/utils/contentQueries'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 
@@ -10,6 +11,8 @@ import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const { services } = await useForgeContent('services')
+const linkedServices = (ids: string[]) => pickByIds(services.value, ids)
 
 useForgeSeo(() => ({
   title: t('processPage.title'),
@@ -153,9 +156,9 @@ function scrollToPhase(phaseId: string) {
                 </p>
                 <div class="flex flex-wrap gap-1.5">
                   <NuxtLink
-                    v-for="sId in phase.relatedServiceIds"
-                    :key="sId"
-                    :to="localePath(`/services/${getServiceById(sId)?.slug || ''}`)"
+                    v-for="srv in linkedServices(phase.relatedServiceIds)"
+                    :key="srv.id"
+                    :to="localePath(`/services/${srv.slug}`)"
                     class="inline-flex items-center gap-1 px-2 py-1 border font-mono-tech text-[10px] uppercase transition-colors"
                     :class="
                       idx % 2 === 0
@@ -163,7 +166,7 @@ function scrollToPhase(phaseId: string) {
                         : 'border-[#383D43] hover:border-[#FF641E] hover:text-[#FF641E]'
                     "
                   >
-                    <span>{{ getLocalizedText(getServiceById(sId)!.shortTitle, currentLocale) }}</span>
+                    <span>{{ getLocalizedText(srv.shortTitle, currentLocale) }}</span>
                     <ArrowUpRight class="w-3 h-3" aria-hidden="true" />
                   </NuxtLink>
                 </div>

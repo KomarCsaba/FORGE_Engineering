@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ArrowUpRight, Clock } from '@lucide/vue'
-import { ARTICLES } from '~/content'
 import type { LocaleCode } from '~/types/domain'
 import { formatDateLocalized, getLocalizedText } from '~/utils/formatting'
 
@@ -10,6 +9,7 @@ import { formatDateLocalized, getLocalizedText } from '~/utils/formatting'
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const { articles: ARTICLES } = await useForgeContent('articles')
 
 useForgeSeo(() => ({
   title: t('insightsPage.title'),

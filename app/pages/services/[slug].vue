@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft, ArrowUpRight, CheckSquare2 } from '@lucide/vue'
-import {
-  ENGINEERING_COMPETENCIES,
-  getProjectsByServiceId,
-  getRelatedServices,
-  getServiceBySlug,
-} from '~/content'
+import { ENGINEERING_COMPETENCIES } from '~/content/engineering/competencies'
+import { bySlug, projectsByService, relatedServices as findRelatedServices } from '~/utils/contentQueries'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 
@@ -18,22 +14,23 @@ const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
 
-const service = computed(() => getServiceBySlug(String(route.params.slug || '')))
+const { services, projects } = await useForgeContent('services', 'projects')
+const service = computed(() => bySlug(services.value, String(route.params.slug || '')))
 
-if (!service.value) {
+if (!service.value && route.query.preview !== '1') {
   throw createError({ statusCode: 404, statusMessage: 'Service not found' })
 }
 
 useForgeSeo(() => ({
-  title: getLocalizedText(service.value!.title, currentLocale.value),
-  description: getLocalizedText(service.value!.summary, currentLocale.value),
-  image: service.value!.image.src,
+  title: service.value ? getLocalizedText(service.value.title, currentLocale.value) : t('services.eyebrow'),
+  description: service.value ? getLocalizedText(service.value.summary, currentLocale.value) : '',
+  image: service.value?.image.src,
 }))
 
-const relatedProjects = computed(() => getProjectsByServiceId(service.value!.id))
-const relatedServices = computed(() => getRelatedServices(service.value!))
+const relatedProjects = computed(() => service.value ? projectsByService(projects.value, service.value.id) : [])
+const relatedServices = computed(() => service.value ? findRelatedServices(services.value, service.value) : [])
 const relatedCompetencies = computed(() =>
-  ENGINEERING_COMPETENCIES.filter((comp) => service.value!.relatedCompetencyIds.includes(comp.id)),
+  ENGINEERING_COMPETENCIES.filter((comp) => service.value?.relatedCompetencyIds.includes(comp.id)),
 )
 </script>
 

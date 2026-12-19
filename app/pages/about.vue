@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ArrowRight, ArrowUpRight } from '@lucide/vue'
-import { SERVICES, TEAM_MEMBERS } from '~/content'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedText } from '~/utils/formatting'
 
@@ -11,6 +10,7 @@ import { getLocalizedText } from '~/utils/formatting'
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const { services: SERVICES, team: TEAM_MEMBERS } = await useForgeContent('services', 'team')
 
 useForgeSeo(() => ({
   title: t('aboutPage.title'),

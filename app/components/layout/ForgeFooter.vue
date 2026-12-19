@@ -9,6 +9,7 @@ const { locale, t } = useI18n()
 const localePath = useLocalePath()
 
 const currentLocale = computed(() => (locale.value === 'en' ? 'en' : 'hu'))
+const contact = useSiteContact()
 </script>
 
 <template>
@@ -27,9 +28,9 @@ const currentLocale = computed(() => (locale.value === 'en' ? 'en' : 'hu'))
             {{ t('brand.slogan') }}
           </p>
           <div class="pt-2 space-y-1 font-mono-tech text-xs text-[#A2A8B0]">
-            <p>{{ SITE_CONFIG.demoContact.coordinates }}</p>
-            <p>{{ SITE_CONFIG.demoContact.address[currentLocale] }}</p>
-            <p>{{ SITE_CONFIG.demoContact.email }} · {{ SITE_CONFIG.demoContact.phone }}</p>
+            <p>{{ contact.coordinates }}</p>
+            <p>{{ contact.address[currentLocale] }}</p>
+            <p>{{ contact.email }} · {{ contact.phone }}</p>
           </div>
         </div>
 

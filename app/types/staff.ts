@@ -1,4 +1,4 @@
-export const staffRoles = ['admin', 'sales', 'engineering', 'hr', 'editor', 'viewer'] as const
+export const staffRoles = ['admin', 'sales', 'engineering', 'hr', 'editor', 'publisher', 'viewer'] as const
 export type StaffRole = typeof staffRoles[number]
 export type StaffArea = 'quotes' | 'contact' | 'career'
 export type StaffAction = 'read' | 'update' | 'download' | 'export'
@@ -9,7 +9,16 @@ const access: Record<StaffRole, Partial<Record<StaffArea, StaffAction[]>>> = {
   engineering: { quotes: ['read', 'update', 'download'] },
   hr: { career: ['read', 'update', 'download', 'export'] },
   editor: {},
+  publisher: {},
   viewer: { quotes: ['read'], contact: ['read'] },
+}
+
+/** Site content: editors change drafts; publishers and administrators also publish, unpublish and delete. */
+export function canEditContent(role: StaffRole) {
+  return role === 'admin' || role === 'publisher' || role === 'editor'
+}
+export function canPublishContent(role: StaffRole) {
+  return role === 'admin' || role === 'publisher'
 }
 
 export function canAccessStaffArea(role: StaffRole, area: StaffArea, action: StaffAction) {

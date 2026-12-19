@@ -19,7 +19,7 @@ describe('Content Security Policies', () => {
     const policy = adminContentSecurityPolicy('abc123')
     expect(directive(policy, 'script-src')).toBe("script-src 'self' 'nonce-abc123'")
     expect(policy).not.toContain('unsafe-eval')
-    expect(directive(policy, 'connect-src')).toBe("connect-src 'self'")
+    expect(directive(policy, 'connect-src')).toBe("connect-src 'self' https://*.supabase.co")
   })
   it('allows no third-party scripts, framing, plugins or form targets anywhere', () => {
     for (const policy of [publicContentSecurityPolicy, adminContentSecurityPolicy('n')]) {

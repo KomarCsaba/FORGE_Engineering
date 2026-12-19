@@ -65,13 +65,7 @@ Runbook: `docs/operations.md` (local setup, migrations, release, rollback, maint
 
 ## Phase 7 — Content management (P1/P2)
 
-- [ ] Build a restricted CMS for services, industries, projects/case studies, team, careers, insights and business/contact settings.
-- [ ] Support CRUD, bilingual HU/EN editing, drafts, preview, publication/unpublication, slugs and redirects.
-- [ ] Validate content relationships, required translations, media attributes, alt text and project timeline/technical fields.
-- [ ] Implement media library with safe staff uploads, image optimization, ownership/credit information and accessible alternatives.
-- [ ] Add editor/publisher role controls, revision history, audit logging and restore previous version.
-- [ ] Ensure published changes update cached pages, project links, SEO metadata, sitemap and feeds safely.
-- [ ] Migrate existing typed demo content into the CMS without losing current visual design or bilingual routes.
+- [ ] Switch the CMS on (docs/operations.md, section 7): on staging first, set `NUXT_PUBLIC_CMS_ENABLED=true` with the Supabase keys, sign in as an administrator, run the one-time import, and check editing, preview, publishing, a slug change, restore and an image upload end to end. Then do the same in production and assign editor/publisher roles.
 
 ## Phase 8 — Public UX, accessibility and performance (P1)
 

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ArrowUpRight, CheckCircle2, Search, X } from '@lucide/vue'
-import { CAREER_POSITIONS } from '~/content'
 import type { CareerPosition, LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 import { careerFormSchema, cvSchema } from '~/utils/submissionSchema'
@@ -12,6 +11,7 @@ import { careerFormSchema, cvSchema } from '~/utils/submissionSchema'
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const { careers: CAREER_POSITIONS } = await useForgeContent('careers')
 const config = useRuntimeConfig()
 const live = computed(() => String(config.public.inquiriesEnabled) === 'true' && String(config.public.careersEnabled) === 'true')
 const application = reactive({ name: '', email: '', phone: '', message: '' })
@@ -34,7 +34,7 @@ const previousFocus = shallowRef<HTMLElement | null>(null)
 
 const departments = computed(() => {
   const map = new Map<string, string>()
-  for (const pos of CAREER_POSITIONS) {
+  for (const pos of CAREER_POSITIONS.value) {
     map.set(pos.departmentId, getLocalizedText(pos.department, currentLocale.value))
   }
   return Array.from(map.entries()).map(([id, label]) => ({ id, label }))
@@ -42,7 +42,7 @@ const departments = computed(() => {
 
 const filteredPositions = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
-  return CAREER_POSITIONS.filter((pos) => {
+  return CAREER_POSITIONS.value.filter((pos) => {
     if (selectedDepartment.value !== 'all' && pos.departmentId !== selectedDepartment.value) {
       return false
     }

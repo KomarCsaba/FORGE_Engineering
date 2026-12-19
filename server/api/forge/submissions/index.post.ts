@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID, createHash } from 'node:crypto'
 import { submissionSchema } from '../../../../app/utils/submissionSchema'
-import { CAREER_POSITIONS } from '../../../../app/content/careers'
+import { publishedCollection } from '../../../utils/forgeContent'
 import type { InquiryDocument, InquiryDraft } from '../../../../app/types/inquiries'
 import { forgeRequest, inquiryBucket, requireSameOrigin, storagePath, storageSignedUrl, takeForgeRateLimit } from '../../../utils/forgeSupabase'
 import { takeDraftLimits } from '../../../utils/forgeAbuse'
@@ -13,7 +13,7 @@ export default defineEventHandler(async (event): Promise<InquiryDraft> => {
   if (!result.success) throw createError({ statusCode: 400, statusMessage: 'Invalid submission' })
   const data = result.data
   requireSubmissionEnabled(event, data.kind)
-  if (data.kind === 'career' && !CAREER_POSITIONS.some(role => role.id === data.payload.position)) {
+  if (data.kind === 'career' && !(await publishedCollection(event, 'careers')).some(role => role.id === data.payload.position)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid position' })
   }
   await takeForgeRateLimit(event, data.kind, 6)

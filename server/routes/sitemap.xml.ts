@@ -1,11 +1,11 @@
-import { ARTICLES, PROJECTS, SERVICES } from '~/content'
+import { publishedCollection } from '../utils/forgeContent'
 
 /**
  * Dinamikusan generált XML sitemap, amely automatikusan tartalmazza
  * a kétnyelvű statikus útvonalakat, projekteket, szolgáltatásokat és cikkeket.
  * (A karrieroldalt szándékosan kihagyjuk, hogy a mintaállások ne indexelődjenek.)
  */
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
   const baseUrl = String(config.public.siteUrl || 'https://forge-engineering.example.com').replace(/\/$/, '')
 
@@ -23,6 +23,9 @@ export default defineEventHandler((event) => {
     '/contact',
   ]
 
+  const [SERVICES, PROJECTS, ARTICLES] = await Promise.all([
+    publishedCollection(event, 'services'), publishedCollection(event, 'projects'), publishedCollection(event, 'articles'),
+  ])
   const locales = ['hu', 'en']
   const urls: string[] = []
 
@@ -56,5 +59,7 @@ ${xmlItems}
 </urlset>`
 
   setHeader(event, 'content-type', 'application/xml; charset=utf-8')
+  // With the CMS on, the sitemap follows published content (rebuilt at most every few minutes by the CDN).
+  setHeader(event, 'cache-control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600')
   return xml
 })
