@@ -84,6 +84,9 @@ beforeAll(async () => {
     ['summary', (await import('../server/api/forge/admin/summary.get')).default as Handler],
     ['export', (await import('../server/api/forge/admin/export.get')).default as Handler],
     ['staff notifications', (await import('../server/api/forge/admin/staff/[id]/notifications.post')).default as Handler],
+    ['personal data lookup', (await import('../server/api/forge/admin/privacy/lookup.post')).default as Handler],
+    ['personal data export', (await import('../server/api/forge/admin/privacy/export.post')).default as Handler],
+    ['personal data erasure', (await import('../server/api/forge/admin/privacy/erase.post')).default as Handler],
   ]
   protectedRouteFiles = [
     'inquiries/index.get.ts', 'submissions/[id].patch.ts', 'submissions/[id]/documents/[documentId].get.ts', 'staff/index.get.ts',
@@ -91,6 +94,7 @@ beforeAll(async () => {
     'staff/invite.post.ts', 'audit.get.ts', 'cleanup.post.ts', 'mfa/enroll.post.ts', 'mfa/verify.post.ts', 'mfa/[id].delete.ts',
     'session/revoke-all.post.ts', 'session.get.ts', 'assignees.get.ts', 'activity/[area]/[id].get.ts', 'activity/[area]/[id].post.ts',
     'summary.get.ts', 'export.get.ts', 'staff/[id]/notifications.post.ts',
+    'privacy/lookup.post.ts', 'privacy/export.post.ts', 'privacy/erase.post.ts',
   ]
 })
 beforeEach(() => {
@@ -150,6 +154,16 @@ describe('Protected server routes and staff authorization (simulated Auth/REST p
     expect(staff.mfaVerified).toBe(true)
     expect(request.mock.calls[0]?.[1]).toBe('/auth/v1/user')
     expect(request.mock.calls[2]?.[2].body.p_register).toBe(true)
+  })
+  it('limits personal-data requests to administrators, before any data is read', async () => {
+    const privacy = protectedHandlers.filter(([name]) => name.startsWith('personal data'))
+    expect(privacy).toHaveLength(3)
+    body.mockResolvedValue({ email: 'person@example.test', ids: [draftId], confirm: 'ERASE' })
+    for (const role of staffRoles.filter(role => role !== 'admin')) {
+      auth(role)
+      for (const [name, handler] of privacy) await expect(handler(event), `${role} ${name}`).rejects.toMatchObject({ statusCode: 403 })
+    }
+    expect(request.mock.calls.some(([, path]) => String(path).includes('person'))).toBe(false)
   })
   it('rejects wrong-role API requests', async () => {
     auth('hr')

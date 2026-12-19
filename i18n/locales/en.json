@@ -110,7 +110,10 @@
       "document_download": "Document download link issued",
       "draft_cleanup": "Expired drafts cleaned up",
       "records_exported": "Records exported",
-      "staff_notifications_changed": "Notification setting changed"
+      "staff_notifications_changed": "Notification setting changed",
+      "personal_data_lookup": "Personal data looked up",
+      "personal_data_exported": "Personal data exported",
+      "personal_data_erased": "Personal data erased"
     },
     "testingDisclaimer": "Demonstration backend: submit synthetic test data only. Do not upload personal, confidential or proprietary documents."
   },
@@ -862,5 +865,24 @@
     "notifications": "Email notifications",
     "notificationsHint": "Receives an email (reference number only) for each new submission in the inboxes this role can read.",
     "notificationsSaved": "Notification setting saved."
+  },
+  "dataRequests": {
+    "tab": "Data requests",
+    "title": "Personal data requests",
+    "intro": "Find everything held about one person by the email address they submitted with: quotes, contact messages and applications, including drafts. Export a copy for an access request, or erase it for a deletion request. Every lookup, export and erasure is recorded in the audit log.",
+    "email": "Email address",
+    "find": "Find records",
+    "none": "No records are held for this email address.",
+    "draft": "unfinished draft",
+    "documents": "{count} document(s)",
+    "export": "Export a copy (JSON)",
+    "exported": "The export was downloaded.",
+    "eraseWarning": "Erasing permanently deletes these records, their documents, internal notes, contact history and queued emails. It cannot be undone. Check first that no legal obligation requires keeping them.",
+    "typeErase": "Type ERASE to confirm",
+    "erase": "Erase {count} record(s)",
+    "eraseConfirm": "Permanently erase {count} record(s) held for {email}?",
+    "erased": "Erased: {references}.",
+    "pendingFiles": "{count} stored file(s) could not be removed now; the daily cleanup will delete them.",
+    "invalidEmail": "Enter a valid email address."
   }
 }

@@ -43,12 +43,11 @@ These are live checks; they need a staging environment (Phase 6) and an MFA sign
 
 - [ ] Agree the data inventory, data owners, purpose, retention periods and authorized recipients for quote, contact and applicant data.
 - [ ] Publish company-approved bilingual privacy and recruitment notices, and clear document/confidentiality instructions at relevant forms.
-- [ ] Define and build staff-controlled access, correction, export and deletion requests, including related documents and logs.
-- [ ] Automate approved retention/deletion rules and safe exceptions for records requiring preservation.
-- [ ] Review cookie/analytics behavior and implement appropriate choices for optional tracking before enabling it.
+- [ ] Decide how correction requests are handled. *(Lookup, export and erasure are built: Data requests tab, administrators only.)*
+- [ ] Automate approved retention/deletion rules and safe exceptions for records requiring preservation. *(Needs the retention periods above first.)*
 - [ ] Review hosting/data location, vendor arrangements, confidentiality, logging and access with the company's responsible person/legal reviewer.
-- [ ] Review Nuxt/API security: HTTPS, CSP and other headers, CSRF/origin handling, injection/XSS, request validation, IDOR, session security and caching.
-- [ ] Audit dependency vulnerabilities, secrets in repository/build logs, and permission scope; document credential rotation and incident procedures.
+- [ ] Turn on leaked-password protection in Supabase Auth (Authentication → Password security).
+- [ ] Name the incident owner and data-protection contact for the procedures in `docs/security-review.md`.
 - [ ] Perform independent security testing and resolve high-risk findings before collecting actual data.
 
 ## Phase 6 — Reliability, environments and recovery (P0/P1)

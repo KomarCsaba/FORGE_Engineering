@@ -1,4 +1,21 @@
 import tailwindcss from '@tailwindcss/vite'
+import { publicContentSecurityPolicy } from './server/utils/forgeCsp'
+
+/**
+ * Security headers for every page. Public pages are prerendered, so their policy cannot carry a
+ * per-request nonce; Nuxt's two small inline bootstrap scripts need 'unsafe-inline'. Public pages
+ * render no visitor-supplied data. The staff dashboard, which does, replaces this policy with a
+ * strict per-request nonce policy (server/plugins/forge-admin-csp.ts); API routes send their own.
+ */
+const securityHeaders = {
+  'content-security-policy': publicContentSecurityPolicy,
+  'strict-transport-security': 'max-age=63072000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  'cross-origin-opener-policy': 'same-origin',
+}
 
 /**
  * FORGE Engineering – Nuxt 4 konfiguráció.
@@ -115,6 +132,13 @@ export default defineNuxtConfig({
     '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/images/**': { headers: { 'cache-control': 'public, max-age=2592000' } },
+  },
+
+  // Production-only, so Vite's dev server and hot reload keep working locally.
+  $production: {
+    routeRules: {
+      '/**': { headers: securityHeaders },
+    },
   },
 
   nitro: {

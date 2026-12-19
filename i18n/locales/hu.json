@@ -110,7 +110,10 @@
       "document_download": "Letöltési hivatkozás kiadva",
       "draft_cleanup": "Lejárt piszkozatok törölve",
       "records_exported": "Rekordok exportálva",
-      "staff_notifications_changed": "Értesítési beállítás módosítva"
+      "staff_notifications_changed": "Értesítési beállítás módosítva",
+      "personal_data_lookup": "Személyes adatok keresése",
+      "personal_data_exported": "Személyes adatok exportálva",
+      "personal_data_erased": "Személyes adatok törölve"
     },
     "testingDisclaimer": "Bemutató rendszer: kizárólag mesterséges tesztadatokat küldjön be. Ne töltsön fel személyes, bizalmas vagy üzleti titkot tartalmazó dokumentumokat."
   },
@@ -862,5 +865,24 @@
     "notifications": "E-mail-értesítések",
     "notificationsHint": "Minden új beküldésről e-mailt kap (csak hivatkozási számmal) azokban a postafiókokban, amelyeket a szerepköre olvashat.",
     "notificationsSaved": "Értesítési beállítás mentve."
+  },
+  "dataRequests": {
+    "tab": "Adatkérések",
+    "title": "Személyes adatokra vonatkozó kérések",
+    "intro": "Egy személyről tárolt összes adat megkeresése a megadott e-mail-címe alapján: ajánlatkérések, kapcsolatfelvételi üzenetek és jelentkezések, a piszkozatokkal együtt. Hozzáférési kérelemhez exportálhat egy másolatot, törlési kérelemhez törölheti az adatokat. Minden keresés, export és törlés bekerül a naplóba.",
+    "email": "E-mail-cím",
+    "find": "Keresés",
+    "none": "Ehhez az e-mail-címhez nem tárolunk adatot.",
+    "draft": "befejezetlen piszkozat",
+    "documents": "{count} dokumentum",
+    "export": "Másolat exportálása (JSON)",
+    "exported": "Az export letöltődött.",
+    "eraseWarning": "A törlés véglegesen eltávolítja ezeket a rekordokat, a dokumentumokat, a belső megjegyzéseket, a kapcsolattartási előzményeket és a sorban álló e-maileket. Nem vonható vissza. Előbb ellenőrizze, hogy jogszabály nem írja-e elő a megőrzésüket.",
+    "typeErase": "A megerősítéshez írja be: ERASE",
+    "erase": "{count} rekord törlése",
+    "eraseConfirm": "Véglegesen törli a(z) {email} címhez tartozó {count} rekordot?",
+    "erased": "Törölve: {references}.",
+    "pendingFiles": "{count} tárolt fájlt most nem sikerült eltávolítani; a napi karbantartás törli őket.",
+    "invalidEmail": "Adjon meg érvényes e-mail-címet."
   }
 }
