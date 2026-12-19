@@ -196,3 +196,9 @@ A projekt külső adatbázis és fizetős szolgáltatás nélkül, ingyenesen te
 ## 15. Live quotation system (optional)
 
 See [live inquiry setup](docs/quote-inquiries-setup.md) for the Supabase database, private documents and staff dashboard. The default configuration retains demo mode without transmitting data.
+
+## 16. Ügyfélátadás és élesítés
+
+- [Ügyfél előtti fejlesztési checklist](docs/production-readiness-checklist.md) — a valódi ügyfél nélkül elvégezhető teendők.
+- [Élesítési és ügyfélátadási kézikönyv, 1.1 (irányadó, szerkeszthető forrás)](docs/FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.md) — az ügyfélfüggő és az átadás utáni munkák. A [PDF](docs/FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.pdf) a korábbi változat, amíg az új render feltöltése be nem fejeződik.
+- PDF újragenerálása: `python scripts/render-launch-manual.py` (Python 3 + ReportLab).

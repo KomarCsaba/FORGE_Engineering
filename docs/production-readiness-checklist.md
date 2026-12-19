@@ -1,119 +1,72 @@
-# FORGE Engineering — production-readiness checklist
+# FORGE Engineering — pre-client readiness checklist
 
-**Updated:** 19 December 2026 — finished items are removed; only remaining work is listed.  
-**Scope:** From functional portfolio reference to a maintainable, secure, real-company B2B website. Actual content entry is a separate handover dependency. No paid upgrade, new vendor, or production activation is implied by listing a task.
+**Updated:** 19 December 2026  
+**Scope:** Remaining development, synthetic staging verification and reusable documentation that can be completed without a real customer, company data, a customer-owned domain or paid provider. Completed items are not listed. This is **not** a production launch approval.
 
-**Priority:** P0 = before collecting real customer or applicant data; P1 = before public/company launch; P2 = recommended operational maturity; P3 = optional business expansion.
+**After a client is signed:** Follow the [revised Hungarian launch and handover manual (v1.1)](FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.md). The [PDF](FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.pdf) on GitHub is still the earlier revision; use the v1.1 source until the regenerated PDF has been uploaded. Customer-dependent procurement, configuration, final acceptance, live activation, ongoing customer operations and optional business extensions are documented there, not in this checklist. No real personal or confidential data in developer staging.
+
+**Priority:** P0 = reusable security or functional gate; P1 = pre-client quality/verification; P2 = reusable maintenance preparation. Phase numbers remain aligned with the previous roadmap.
 
 ## Phase 1 — Close current verification gaps (P0)
 
-These are live checks; they need the staging project once its setup is finished (Phase 6) and an MFA sign-in.
-
-- [ ] Verify HU/EN live quotation submission with no attachments, a genuine synthetic PDF and multiple permitted technical files.
-- [ ] Verify actual direct signed uploads, attachment size/type errors (including a renamed file being rejected), duplicate files, interrupted uploads, expiration, retries and final submission.
+- [ ] Verify HU/EN quotation submission in isolated staging: no attachments, a genuine synthetic PDF and multiple permitted technical-file fixtures.
+- [ ] Verify direct signed uploads, attachment size/type errors (including renamed files), duplicate files, interrupted uploads, expiration, retries and final submission.
 - [ ] Verify staff-only signed downloads, invalid and expired download links, and denial of anonymous/direct file access.
-- [ ] Test live contact and career flows end to end in an isolated test environment; verify CV upload, submission reference, dashboard item and status update.
-- [ ] Verify correct error/success feedback, no duplicate record after retry, and concurrent edit conflict behavior.
+- [ ] Test contact and career flows end to end using only synthetic records/CVs: reference, dashboard item, download if applicable and status update.
+- [ ] Verify success/error feedback, retry without duplicate records and concurrent edit conflict behavior.
 
 ## Phase 2 — Staff identity, permissions and administration (P0)
 
-- [ ] Send staff invitations once email works (Phase 3); the rest of staff management is built.
-- [ ] Verify password reset and invitation acceptance emails, including the redirect allow-list, once email works.
-- [ ] Verify live that session revocation works, and that each staff member signs in again and enrolls their own TOTP authenticator.
-- [ ] Repeat the unauthorized, deactivated and wrong-role tests live in staging (they pass against a simulated backend).
+- [ ] Verify session revocation and individual TOTP enrollment with synthetic staff test accounts; test approved role, MFA, unauthorized, deactivated and wrong-role cases in staging.
+- [ ] Exercise invitation/password-reset paths, exact redirect allow-list and expiry in an isolated Auth email test setup (controlled test mail only, no customer sender/domain required).
 
 ## Phase 3 — Notifications and lead operations (P1; security-sensitive parts P0)
 
-- [ ] Choose a transactional email provider (SMTP) and verified sender domain; configure SPF, DKIM and DMARC. *(Owner's vendor decision; this unblocks the items below and Phase 2 emails.)*
-- [ ] Turn on email: set the SMTP variables, `NUXT_EMAIL_ENABLED=true` and `CRON_SECRET`; send test confirmations to a few mail providers.
-- [ ] Choose which staff receive new-submission notifications (Staff management).
-- [ ] Schedule the email retry worker (`/api/forge/internal/outbox`, every 5–10 minutes).
-- [ ] Add bounce tracking through the chosen provider's webhook.
-- [ ] Get the company's approval for the contact and recruitment pipeline stages.
+- [ ] Exercise bilingual notifications and staff routing with synthetic recipients and a local/isolated test SMTP sink or fake sender; verify outbox processing, idempotency, retry/permanent error handling and no sensitive attachments or unnecessary PII.
+- [ ] Test authenticated invocation of the outbox worker, including denied requests and failed delivery/recovery, without activating a real customer schedule or domain.
 
 ## Phase 4 — Secure document handling and abuse protection (P0)
 
-- [ ] Confirm with the company the allowed types (PDF, DWG, DXF, IFC, XLSX, DOCX, PNG, JPG) and the 10 MB / 5-file limits; decide how large CAD/BIM packages are transferred.
-- [ ] Choose a malware scanner (hosted service or self-hosted) and scan new uploads, releasing only clean files to staff. Until then the dashboard marks documents as unscanned.
-- [ ] Set `CRON_SECRET` (at least 32 characters) in Vercel so the daily cleanup schedule in `vercel.json` runs; check its first run.
-- [ ] Decide whether bot protection (CAPTCHA or Vercel BotID) is needed once real traffic is seen.
-- [ ] Live checks in staging: storage access isolation, signed-link scope and expiry, a burst of submissions, and an interrupted upload.
+- [ ] Implement and test reusable fail-closed upload quarantine/scanning integration: pending, clean, infected, error and timeout states; no downloadable link for non-clean documents. Use a fake scanner or harmless fixtures in tests; production scanner selection/integration acceptance is a client launch gate.
+- [ ] Verify maintenance endpoint authentication and draft/orphan cleanup against synthetic records; confirm submitted records and documents are preserved, and missing/incorrect secrets are denied.
+- [ ] Live staging checks: storage access isolation, signed-link scope and expiry, burst submissions and interrupted uploads.
 
-## Phase 5 — Data handling, privacy and security review (P0)
+## Phase 5 — Data handling, privacy and security (P0)
 
-- [ ] Agree the data inventory, data owners, purpose, retention periods and authorized recipients for quote, contact and applicant data.
-- [ ] Publish company-approved bilingual privacy and recruitment notices, and clear document/confidentiality instructions at relevant forms.
-- [ ] Decide how correction requests are handled. *(Lookup, export and erasure are built: Data requests tab, administrators only.)*
-- [ ] Automate approved retention/deletion rules and safe exceptions for records requiring preservation. *(Needs the retention periods above first.)*
-- [ ] Review hosting/data location, vendor arrangements, confidentiality, logging and access with the company's responsible person/legal reviewer.
-- [ ] Turn on leaked-password protection in Supabase Auth (Authentication → Password security).
-- [ ] Name the incident owner and data-protection contact for the procedures in `docs/security-review.md`.
-- [ ] Perform independent security testing and resolve high-risk findings before collecting actual data.
+- [ ] Implement configurable, default-disabled retention enforcement, a dry-run, preservation/hold exceptions and safe related-file cleanup; test approved-rule simulations with synthetic data. Real periods, legal basis, exceptions and activation are client decisions.
+- [ ] Test admin lookup, export and erasure with synthetic records; verify role authorization, redacted logs, associated-file cleanup and failure recovery.
+- [ ] Complete reusable security review and negative tests of Auth/RLS/API/storage, rate limits, secrets, upload and data handling; fix high-risk findings. Independent review of the actual client deployment remains part of launch.
 
 ## Phase 6 — Reliability, environments and recovery (P0/P1)
 
-Runbook: `docs/operations.md` (local setup, migrations, release, rollback, maintenance mode, monitoring, logs).
+- [ ] Finish the existing staging setup: separate Preview credentials, disabled public signups, test admin/MFA, access protection, no indexing, no production data. Verify health reports the configured database is healthy.
+- [ ] Rehearse application rollback in an isolated test deployment; verify compatibility and that no live data/environment is affected.
+- [ ] Rehearse synthetic database, Auth/role relationships and both storage buckets backup/restore into an isolated recovery target; document results and limitations, including file bytes and integrity.
+- [ ] Verify the uptime workflow and failure/alert path using a controlled test target, and check structured log redaction and request IDs.
+- [ ] Load-test representative simultaneous synthetic submissions/uploads in staging; measure latency/capacity and remediate bottlenecks.
 
-- [ ] Finish staging setup (project `forge-engineering-staging` exists with all migrations): turn off public sign-ups, create a staff test admin, and put its keys in Vercel's Preview environment.
-- [ ] Rehearse a Vercel Instant Rollback once, following the runbook.
-- [ ] Configure production hosting/database plan and usage limits appropriate to commercial traffic, availability and document volume; no purchase without owner approval.
-- [ ] Decide on backups: the free plan has no downloadable database backups and Supabase never backs up stored files. Either a paid plan, or a scheduled export of the database and documents to company-controlled private storage.
-- [ ] Test restoring database and files in staging; document recovery objectives and ownership.
-- [ ] Turn on the uptime check: set the GitHub repository variable `SITE_URL` and choose who receives failure emails.
-- [ ] Decide on error alerting beyond the uptime check (an error-reporting service or Vercel log alerts); structured logs and request IDs are in place.
-- [ ] Load-test representative simultaneous submissions/uploads in staging; measure latency and capacity and remediate bottlenecks.
+## Phase 7 — Content management (P1)
 
-## Phase 7 — Content management (P1/P2)
-
-- [ ] Switch the CMS on (docs/operations.md, section 7): on staging first, set `NUXT_PUBLIC_CMS_ENABLED=true` with the Supabase keys, sign in as an administrator, run the one-time import, and check editing, preview, publishing, a slug change, restore and an image upload end to end. Then do the same in production and assign editor/publisher roles.
+- [ ] Enable CMS in staging only, run one-time synthetic import, and verify bilingual editing, preview, publication/unpublication, slug change, revision restore, image upload, role boundaries and public/private content isolation.
 
 ## Phase 8 — Public UX, accessibility and performance (P1)
 
-Implemented in code & automated tests: bilingual `app/error.vue` recovery page (`404`/`503`/`5xx`), non-sensitive `sessionStorage` quote draft recovery (`app/utils/quoteDraftStorage.ts`), ARIA validation summaries with first-invalid-field focus, focus trapping in mobile and career modals, live-form offline/network retry recovery, non-binding & expected-response notices, and automated broken-link + WCAG 2.2 AA `axe-core` checks across public routes. Remaining external/manual checks:
+- [ ] Complete manual keyboard and screen-reader testing (NVDA/VoiceOver or available equivalents); fix findings.
+- [ ] Test Firefox, Safari and Edge, physical mobile browsers and representative low-bandwidth conditions.
+- [ ] Measure baseline page performance and Core Web Vitals proxies on deployed test pages; tune image delivery, caching/mobile LCP and bundle budgets. Actual customer traffic metrics are checked after launch.
 
-- [ ] Review homepage/service pages, key calls to action, contact paths, and form response-time SLAs against the company's actual customer journey.
-- [ ] Complete manual accessibility testing with keyboard and screen readers (VoiceOver, NVDA); fix any remaining manual findings.
-- [ ] Test Firefox, Safari, and Edge alongside physical mobile browsers and real low-bandwidth conditions.
-- [ ] Measure Core Web Vitals on deployed production pages after Phase 10 activation; fine-tune mobile LCP, image delivery, caching, and bundle budgets if needed.
+## Phase 9 — Search visibility and business analytics (P1)
 
-## Phase 9 — Search visibility and business analytics (P1/P2)
+- [ ] Smoke-test deployed demo/preview noindex, robots, bilingual canonical/hreflang and sitemap behavior, private-route restrictions and PII-free analytics events using synthetic data. Domain registration, real-company schema validation, Search Console and real conversion analytics are client tasks.
 
-Implemented in code & automated tests: normalized canonical/hreflang generation (`app/utils/seo.ts`, `useForgeSeo.ts`), preview/demo/staging `noindex` & `robots.txt` guards (`buildRobotsTxt`, `X-Robots-Tag` on `/admin`, `/privacy`, `/forge-staff-auth`, `/api/forge/**`), bilingual `sitemap.xml` with `xhtml:link` alternates and XML escaping, `realCompanyMode`-gated Schema.org JSON-LD builders (`app/utils/structuredData.ts`), and strict PII-free `@vercel/analytics` conversion tracking (`app/utils/analytics.ts`, `useForgeAnalytics.ts`). Remaining launch/external items:
+## Phase 10 — Reusable release and handover preparation (P0/P1)
 
-- [ ] Set the live domain (`NUXT_PUBLIC_SITE_URL`), verify HTTPS redirects on the custom domain, and enable `NUXT_PUBLIC_REAL_COMPANY_MODE=true` + `NUXT_PUBLIC_ALLOW_INDEXING=true` only at Phase 10 launch approval.
-- [ ] Validate rendered JSON-LD (`Organization`, `Service`, `Article`, and legitimate `JobPosting`) with Google Rich Results Test / Schema Validator once real company content is active.
-- [ ] Configure Google Search Console and relevant webmaster tools; submit `sitemap.xml`, check canonicals, and verify private/admin/preview routes remain unindexed.
-- [ ] Review live Vercel Web Analytics conversion funnels (`quote_started`, `quote_step_completed`, `quote_submitted`, `contact_submitted`, `career_application_submitted`, content interest) and set up production alerting if tracking failures occur.
+- [ ] Complete reusable deployment, staff onboarding, editor, support, backup/restore, data requests, incident and maintenance instructions; reconcile the runbooks with implemented functionality and current migration/feature-switch instructions.
+- [ ] Update README, setup instructions and architectural notes to reflect current implementation.
+- [ ] Run typecheck, lint, unit, integration, end-to-end, accessibility, security, performance and restore checks against the release candidate with synthetic data; record evidence and test the generic release gates.
 
-## Phase 10 — Company handover and launch gate (P0/P1; content inputs excluded from development estimates)
+## Phase 11 — Reusable maintenance preparation (P2)
 
-- [ ] Replace fictional contact, organization, services, projects, staff, vacancies, photos and claims with verified, approved real information.
-- [ ] Obtain rights/approval for real imagery, plans, client references, staff details and any claims; remove unverified credentials/certification claims.
-- [ ] Confirm legal/brand/privacy copy and confidentiality expectations with the responsible company stakeholders.
-- [ ] Set up real domain, verified email sender, operational inbox owners and response times.
-- [ ] Document deployment, staff onboarding, editors' workflows, backup/restore, data requests, incident response and ongoing maintenance.
-- [ ] Update README, setup instructions and architectural notes to reflect current live functionality, migrations and feature switches.
-- [ ] Define release acceptance criteria and have staff complete operational UAT: quote, file, contact, HR and content flows.
-- [ ] Run typecheck, lint, unit, integration, end-to-end, accessibility, security, performance and restore checks; record release evidence.
-- [ ] Remove or clearly isolate synthetic test records according to the agreed cleanup process; ensure actual data never enters staging.
-- [ ] Approve the launch checklist, activate eligible feature flags and indexing, smoke-test the production site, and hand over access.
+- [ ] Document/test dependency and security update procedure, automated regression testing and staged backup/restore drill process; client maintenance schedule, ownership and recurring production operations are not pre-client tasks.
 
-## Phase 11 — Ongoing maintenance (P2)
-
-- [ ] Define maintenance owner, support contact, review intervals and incident escalation process.
-- [ ] Schedule dependency/security upgrades, automated regression tests and regular backup restore drills.
-- [ ] Review permissions, inactive accounts, rate limits, logs, storage/database usage, cost and incident alerts.
-- [ ] Review content freshness, accessibility, broken links, analytics and real enquiry conversion regularly.
-- [ ] Reassess storage/security, retention and hosting arrangements as the company grows.
-
-## Phase 12 — Optional business extensions (P3; only if the company needs them)
-
-- [ ] CRM/ERP integration and automated lead handoff to existing sales tools (if not included in Phase 3).
-- [ ] Client portal with authenticated project/document access and explicit per-client permissions.
-- [ ] Secure tender/document exchange for large BIM/CAD packages with resumable transfer.
-- [ ] Project progress updates and milestone reporting for authorized clients.
-- [ ] Advanced proposal/quotation generation, versioning and approval workflow; no automated binding engineering estimate.
-- [ ] Recruitment ATS integration, interview coordination and applicant communications.
-- [ ] Additional languages, office locations and market-specific services.
-
-**Definition of done:** An authorized business representative can independently manage content, leads and staff; public submissions and private files work securely; incidents, backups and recovery are tested; the real company approves content and data-handling arrangements; and production launch passes documented acceptance checks.
+**Definition of done:** A documented, deployable template passes its reusable functional, security, recovery and quality gates in an isolated synthetic environment. Real customer data collection and public launch still require the separate customer-specific approvals, configuration and acceptance in the launch/hand-over guide.
