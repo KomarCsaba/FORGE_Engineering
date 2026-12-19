@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ARTICLES, CAREER_POSITIONS, SERVICES } from '~/content'
-import { sanitizeAnalyticsPayload } from '~/utils/analytics'
+import { isForbiddenAnalyticsKey, sanitizeAnalyticsPayload } from '~/utils/analytics'
 import {
   buildRobotsTxt,
   escapeXml,
@@ -137,5 +137,19 @@ describe('Phase 9 Privacy-Aware Analytics Sanitization', () => {
       preselectedService: 'x'.repeat(100),
     })
     expect(suspicious).toEqual({})
+  })
+
+  it('keeps yes/no attachment flags such as hasCv, but never the attachment itself', () => {
+    expect(sanitizeAnalyticsPayload('career_application_submitted', { locale: 'en', mode: 'live', positionCode: 'ENG-01', hasCv: true }))
+      .toEqual({ locale: 'en', mode: 'live', positionCode: 'ENG-01', hasCv: true })
+    expect(sanitizeAnalyticsPayload('career_application_submitted', { locale: 'en', hasCv: 'cv-anna-kovacs.pdf' })).toEqual({ locale: 'en' })
+  })
+
+  it('refuses keys naming personal data by whole word only', () => {
+    for (const key of ['email', 'contactEmail', 'cv', 'cvFile', 'ip', 'clientIp', 'fullName', 'site_address', 'hasCv'])
+      expect(isForbiddenAnalyticsKey(key, 'value'), key).toBe(true)
+    for (const key of ['positionCode', 'description', 'projectType', 'serviceCount', 'locale', 'industry'])
+      expect(isForbiddenAnalyticsKey(key, 'value'), key).toBe(false)
+    expect(isForbiddenAnalyticsKey('hasCv', true)).toBe(false)
   })
 })

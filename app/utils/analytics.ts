@@ -16,7 +16,19 @@ export type ForgeAnalyticsEventName =
 
 export type AnalyticsScalar = string | number | boolean
 
-const FORBIDDEN_PII_KEY = /email|phone|tel|name|company|contact|message|notes|file|cv|token|secret|password|ip|address|location/i
+const FORBIDDEN_PII_WORDS = new Set(['email', 'phone', 'tel', 'name', 'company', 'contact', 'message', 'notes', 'file', 'cv', 'token', 'secret', 'password', 'ip', 'address', 'location'])
+
+/**
+ * A key is refused when one of its camelCase words names personal data ("contactEmail",
+ * "ip"), but not for a word that merely contains one ("description", "positionCode").
+ * Yes/no flags such as "hasCv" only say whether something was attached, so they are kept
+ * as long as their value really is a boolean.
+ */
+export function isForbiddenAnalyticsKey(key: string, value?: unknown): boolean {
+  const words = key.split(/(?=[A-Z])|[_-]/).map(word => word.toLowerCase()).filter(Boolean)
+  if (words[0] === 'has' && typeof value === 'boolean') return false
+  return words.some(word => FORBIDDEN_PII_WORDS.has(word))
+}
 
 export const ALLOWED_EVENT_KEYS: Record<ForgeAnalyticsEventName, readonly string[]> = {
   quote_started: ['locale', 'preselectedService'],
@@ -40,8 +52,8 @@ export function sanitizeAnalyticsPayload(
   const sanitized: Record<string, AnalyticsScalar> = {}
 
   for (const key of allowedKeys) {
-    if (FORBIDDEN_PII_KEY.test(key)) continue
     const value = rawProps[key]
+    if (isForbiddenAnalyticsKey(key, value)) continue
     if (value === undefined || value === null) continue
 
     if (typeof value === 'boolean') {
