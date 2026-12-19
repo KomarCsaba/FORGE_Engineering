@@ -1,3 +1,4 @@
+import { logEvent } from './forgeLog'
 import type { H3Event } from 'h3'
 import { forgeRequest } from './forgeSupabase'
 import { renderEmail, type EmailRecordType, type EmailTemplate, type RenderedEmail } from './forgeEmailTemplates'
@@ -45,7 +46,7 @@ export async function enqueueRecordEmails(event: H3Event, recordType: EmailRecor
     return await forgeRequest<number>(event, '/rest/v1/rpc/forge_enqueue_record_emails', { method: 'POST', body: { p_record_type: recordType, p_record_id: id } })
   } catch {
     // The submission itself succeeded; a retried finalize call enqueues again idempotently.
-    console.error('[forge] email enqueue failed', { recordType })
+    logEvent(event, 'error', 'email_enqueue_failed', { recordType })
     return 0
   }
 }
@@ -55,7 +56,7 @@ export function deliverSoon(event: H3Event) {
   if (!emailDeliveryEnabled(event)) return
   const waitUntil = (event as unknown as { waitUntil?: (promise: Promise<unknown>) => void }).waitUntil
   if (typeof waitUntil !== 'function') return
-  waitUntil.call(event, processOutbox(event, { limit: 5 }).catch(() => console.error('[forge] immediate email delivery failed')))
+  waitUntil.call(event, processOutbox(event, { limit: 5 }).catch(() => logEvent(event, 'error', 'email_delivery_failed')))
 }
 
 export async function processOutbox(event: H3Event, options: { limit?: number; send?: EmailSender } = {}) {
@@ -88,6 +89,6 @@ export async function processOutbox(event: H3Event, options: { limit?: number; s
     else if (status === 'dead') result.dead++
     else if (status === 'pending') result.retrying++
   }
-  if (result.dead) console.error('[forge] email delivery abandoned', { count: result.dead })
+  if (result.dead) logEvent(event, 'error', 'email_delivery_abandoned', { count: result.dead })
   return result
 }

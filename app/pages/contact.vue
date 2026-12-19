@@ -75,6 +75,7 @@ async function handleSubmit() {
           class="!mb-0"
         />
         <UiForgeDemoBanner :text="t('contactPage.disclaimer')" />
+        <UiForgeMaintenanceNotice />
       </div>
     </section>
 

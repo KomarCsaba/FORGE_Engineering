@@ -1,6 +1,7 @@
 import { createError, type H3Event } from 'h3'
 import type { InquiryDocument } from '../../app/types/inquiries'
 import { forgeRequest, forgeStorageBytes, inquiryBucket } from './forgeSupabase'
+import { logEvent } from './forgeLog'
 
 /** Bytes read from the start of each upload to check its real content. */
 export const sniffBytes = 4096
@@ -75,6 +76,7 @@ export async function verifyUploadedDocuments(event: H3Event, recordId: string, 
     }
   }
   if (rejected.length) {
+    logEvent(event, 'warn', 'upload_rejected', { files: rejected.length, types: rejected.map(documentExtension).join(',') })
     await forgeRequest(event, `/storage/v1/object/${inquiryBucket}`, { method: 'DELETE', body: { prefixes: rejected.map(doc => doc.path) } })
     throw createError({ statusCode: 422, statusMessage: 'Document content does not match its file type' })
   }

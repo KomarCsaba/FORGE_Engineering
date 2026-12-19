@@ -1,5 +1,6 @@
 import { createError, defineEventHandler, getRequestHeader, getRequestURL, setResponseHeaders } from 'h3'
 import type { H3Event } from 'h3'
+import { requestId } from '../utils/forgeLog'
 
 /** Largest JSON body any FORGE API accepts (the quote form is the biggest, ~20 KB). */
 export const maxApiBodyBytes = 64 * 1024
@@ -11,6 +12,7 @@ export const maxApiBodyBytes = 64 * 1024
  */
 export function enforceApiLimits(event: H3Event) {
   if (!getRequestURL(event).pathname.startsWith('/api/forge/')) return
+  requestId(event)
   setResponseHeaders(event, {
     'X-Content-Type-Options': 'nosniff',
     'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",

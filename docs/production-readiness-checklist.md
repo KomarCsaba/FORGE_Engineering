@@ -7,7 +7,7 @@
 
 ## Phase 1 — Close current verification gaps (P0)
 
-These are live checks; they need a staging environment (Phase 6) and an MFA sign-in.
+These are live checks; they need the staging project once its setup is finished (Phase 6) and an MFA sign-in.
 
 - [ ] Verify HU/EN live quotation submission with no attachments, a genuine synthetic PDF and multiple permitted technical files.
 - [ ] Verify actual direct signed uploads, attachment size/type errors (including a renamed file being rejected), duplicate files, interrupted uploads, expiration, retries and final submission.
@@ -52,16 +52,16 @@ These are live checks; they need a staging environment (Phase 6) and an MFA sign
 
 ## Phase 6 — Reliability, environments and recovery (P0/P1)
 
-- [ ] Establish distinct development/staging and production environments, with isolated Supabase projects and synthetic staging data.
-- [ ] Standardize local setup, environment variables, and reproducible Supabase migrations; reconcile hosted/local migration version history (hosted versions differ from the repo file names).
-- [ ] Use safe migration rollout/backward compatibility with a documented rollback procedure; rehearse recovery from a failed deploy.
+Runbook: `docs/operations.md` (local setup, migrations, release, rollback, maintenance mode, monitoring, logs).
+
+- [ ] Finish staging setup (project `forge-engineering-staging` exists with all migrations): turn off public sign-ups, create a staff test admin, and put its keys in Vercel's Preview environment.
+- [ ] Rehearse a Vercel Instant Rollback once, following the runbook.
 - [ ] Configure production hosting/database plan and usage limits appropriate to commercial traffic, availability and document volume; no purchase without owner approval.
-- [ ] Configure scheduled database backups and separate Storage-object backups, encrypted and access-controlled as appropriate.
-- [ ] Test restoring database and files in isolation; document recovery objectives, ownership and recovery instructions.
-- [ ] Configure uptime checks for public pages, APIs, database workflow and dashboard; establish alert recipients.
-- [ ] Add server error reporting, structured redacted logs, request correlation and alerting for failed/slow submissions, email failures and storage limits.
-- [ ] Add maintenance mode, failure messaging and fallback contact route that does not lose submissions.
-- [ ] Load-test representative simultaneous submissions/uploads; measure latency and capacity and remediate bottlenecks.
+- [ ] Decide on backups: the free plan has no downloadable database backups and Supabase never backs up stored files. Either a paid plan, or a scheduled export of the database and documents to company-controlled private storage.
+- [ ] Test restoring database and files in staging; document recovery objectives and ownership.
+- [ ] Turn on the uptime check: set the GitHub repository variable `SITE_URL` and choose who receives failure emails.
+- [ ] Decide on error alerting beyond the uptime check (an error-reporting service or Vercel log alerts); structured logs and request IDs are in place.
+- [ ] Load-test representative simultaneous submissions/uploads in staging; measure latency and capacity and remediate bottlenecks.
 
 ## Phase 7 — Content management (P1/P2)
 

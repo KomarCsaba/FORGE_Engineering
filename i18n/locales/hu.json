@@ -751,7 +751,8 @@
     "restart": "Új ajánlatkérés indítása",
     "submitError": "Az ajánlatkérés elküldése nem sikerült. Az űrlap adatai megmaradtak. Próbálkozzon újra, vagy lépjen közvetlenül kapcsolatba a vállalattal.",
     "rateError": "Túl sok elküldési kísérlet. Kérjük, próbálkozzon később.",
-    "invalidFile": "Az egyik dokumentum tartalma nem felel meg a fájltípusának (például átnevezett fájl), ezért eltávolítottuk. Távolítsa el vagy cserélje le, majd küldje el újra."
+    "invalidFile": "Az egyik dokumentum tartalma nem felel meg a fájltípusának (például átnevezett fájl), ezért eltávolítottuk. Távolítsa el vagy cserélje le, majd küldje el újra.",
+    "unavailable": "Az online beküldés átmenetileg nem érhető el (karbantartás). A megadott adatai ezen az oldalon megmaradnak: kérjük, próbálja újra később, vagy használja a Kapcsolat oldalon található elérhetőségeket."
   },
   "inquiryAdmin": {
     "title": "Ajánlatkérések kezelése",
@@ -884,5 +885,8 @@
     "erased": "Törölve: {references}.",
     "pendingFiles": "{count} tárolt fájlt most nem sikerült eltávolítani; a napi karbantartás törli őket.",
     "invalidEmail": "Adjon meg érvényes e-mail-címet."
+  },
+  "maintenance": {
+    "notice": "Az online űrlapok karbantartás miatt szünetelnek. A már elküldött adatait ez nem érinti. Kérjük, próbálja újra később, vagy keressen minket közvetlenül: {email}, {phone}."
   }
 }

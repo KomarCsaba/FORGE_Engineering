@@ -4,10 +4,11 @@ import { CAREER_POSITIONS } from '../../../../app/content/careers'
 import type { InquiryDocument, InquiryDraft } from '../../../../app/types/inquiries'
 import { forgeRequest, inquiryBucket, requireSameOrigin, storagePath, storageSignedUrl, takeForgeRateLimit } from '../../../utils/forgeSupabase'
 import { takeDraftLimits } from '../../../utils/forgeAbuse'
-import { requireSubmissionEnabled } from '../../../utils/forgeSubmissions'
+import { requireAcceptingSubmissions, requireSubmissionEnabled } from '../../../utils/forgeSubmissions'
 
 export default defineEventHandler(async (event): Promise<InquiryDraft> => {
   requireSameOrigin(event)
+  requireAcceptingSubmissions(event)
   const result = submissionSchema.safeParse(await readBody(event))
   if (!result.success) throw createError({ statusCode: 400, statusMessage: 'Invalid submission' })
   const data = result.data

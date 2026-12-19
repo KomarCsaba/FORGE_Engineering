@@ -751,7 +751,8 @@
     "restart": "Start a new inquiry",
     "submitError": "The inquiry could not be completed. Your form has been retained. Please try again or contact the company directly.",
     "rateError": "Too many submissions. Please try again later.",
-    "invalidFile": "One of the documents does not match its file type (for example a renamed file) and was removed. Remove or replace it, then submit again."
+    "invalidFile": "One of the documents does not match its file type (for example a renamed file) and was removed. Remove or replace it, then submit again.",
+    "unavailable": "Online submission is temporarily unavailable (maintenance). Your answers are kept on this page: please try again later, or use the contact details on the Contact page."
   },
   "inquiryAdmin": {
     "title": "Inquiry management",
@@ -884,5 +885,8 @@
     "erased": "Erased: {references}.",
     "pendingFiles": "{count} stored file(s) could not be removed now; the daily cleanup will delete them.",
     "invalidEmail": "Enter a valid email address."
+  },
+  "maintenance": {
+    "notice": "Online forms are paused for maintenance. Nothing you have already submitted is affected. Please try again later, or contact us directly at {email} or {phone}."
   }
 }

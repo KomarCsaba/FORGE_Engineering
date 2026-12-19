@@ -27,6 +27,7 @@ useForgeSeo(() => ({
         />
         <UiForgeDemoBanner v-if="!live" :text="t('quote.disclaimer')" />
         <UiForgeDemoBanner v-else-if="!realCompany" :text="t('staffSecurity.testingDisclaimer')" />
+        <UiForgeMaintenanceNotice />
       </div>
     </section>
 

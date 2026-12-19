@@ -3,9 +3,11 @@ import { inquirySubmissionSchema } from '../../../../app/utils/inquirySchema'
 import type { InquiryDocument, InquiryDraft } from '../../../../app/types/inquiries'
 import { forgeRequest, inquiryBucket, requireSameOrigin, storagePath, storageSignedUrl, takeForgeRateLimit } from '../../../utils/forgeSupabase'
 import { takeDraftLimits } from '../../../utils/forgeAbuse'
+import { requireAcceptingSubmissions } from '../../../utils/forgeSubmissions'
 
 export default defineEventHandler(async (event): Promise<InquiryDraft> => {
   requireSameOrigin(event)
+  requireAcceptingSubmissions(event)
   const result = inquirySubmissionSchema.safeParse(await readBody(event))
   if (!result.success) throw createError({ statusCode: 400, statusMessage: 'Invalid quotation information' })
   await takeForgeRateLimit(event, 'quote', 8)

@@ -41,7 +41,7 @@ export function useForgeSubmission() {
       const code = (cause as { statusCode?: number }).statusCode
       if (code === 410 || code === 422) pending = undefined
       if (code === 409 && pending) pending.uploaded = false
-      error.value = code === 429 ? 'inquiryLive.rateError' : code === 422 ? 'submissions.invalidFile' : 'submissions.error'
+      error.value = code === 429 ? 'inquiryLive.rateError' : code === 422 ? 'submissions.invalidFile' : code === 503 ? 'inquiryLive.unavailable' : 'submissions.error'
       return false
     } finally { busy.value = false }
   }

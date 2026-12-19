@@ -135,6 +135,7 @@ onUnmounted(() => {
           class="!mb-0"
         />
         <UiForgeDemoBanner v-if="!live" :text="t('careersPage.disclaimer')" />
+        <UiForgeMaintenanceNotice />
       </div>
     </section>
 

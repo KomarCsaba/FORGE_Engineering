@@ -86,6 +86,8 @@ export default defineNuxtConfig({
       careersEnabled: process.env.NUXT_PUBLIC_CAREERS_ENABLED === 'true',
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://forge-engineering.example.com',
       allowIndexing: process.env.NUXT_PUBLIC_ALLOW_INDEXING === 'true',
+      // Pauses new form submissions (in-flight ones still finish) and shows a contact notice.
+      maintenanceMode: process.env.NUXT_PUBLIC_MAINTENANCE_MODE === 'true',
     },
   },
 

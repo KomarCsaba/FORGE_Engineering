@@ -175,7 +175,7 @@ async function handleNext() {
       // 410: draft expired; 422: a file was rejected and removed, so a new draft is needed.
       if (code === 410 || code === 422) pending = undefined
       if (code === 409) pending?.uploaded.clear()
-      submitError.value = code === 429 ? 'inquiryLive.rateError' : code === 422 ? 'inquiryLive.invalidFile' : 'inquiryLive.submitError'
+      submitError.value = code === 429 ? 'inquiryLive.rateError' : code === 422 ? 'inquiryLive.invalidFile' : code === 503 ? 'inquiryLive.unavailable' : 'inquiryLive.submitError'
     } finally {
       submitting.value = false
     }

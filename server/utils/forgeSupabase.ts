@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { createError, getRequestHeader, getRequestIP, getRequestURL, setHeader } from 'h3'
 import type { H3Event } from 'h3'
+import { logEvent } from './forgeLog'
 
 export const inquiryBucket = 'forge-inquiry-documents'
 
@@ -40,6 +41,12 @@ type BackendOptions = {
   allowAuthError?: boolean
 }
 
+/** The backend resource without query string or record IDs, safe to log (e.g. `rest/forge_inquiries`). */
+export function backendTarget(path: string) {
+  const [service, , ...rest] = path.split('?')[0]!.split('/').filter(Boolean)
+  return [service, ...rest.filter(part => !/^[0-9a-f-]{20,}$/i.test(part)).slice(0, 2)].join('/')
+}
+
 export async function forgeRequest<T>(event: H3Event, path: string, options: BackendOptions = {}): Promise<T> {
   const backend = forgeBackend(event)
   const key = options.publicKey ? backend.publishable : backend.secret
@@ -56,14 +63,16 @@ export async function forgeRequest<T>(event: H3Event, path: string, options: Bac
       signal: AbortSignal.timeout(15000),
       redirect: 'error',
     })
-  } catch {
+  } catch (error) {
+    logEvent(event, 'error', 'backend_unreachable', { target: backendTarget(path), reason: (error as Error).name })
     throw createError({ statusCode: 502, statusMessage: 'Backend connection failed' })
   }
   if (!response.ok) {
     if (options.allowAuthError && [400, 401, 403, 422].includes(response.status)) {
       throw createError({ statusCode: 401, statusMessage: 'Invalid credentials or session' })
     }
-    // Do not leak database messages, keys, or personal data into API responses.
+    // Do not leak database messages, keys, or personal data into API responses or logs.
+    logEvent(event, 'error', 'backend_request_failed', { target: backendTarget(path), status: response.status })
     throw createError({ statusCode: 502, statusMessage: 'Backend request failed' })
   }
   if (response.status === 204 || response.headers.get('content-length') === '0') return undefined as T

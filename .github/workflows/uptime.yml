@@ -1,0 +1,30 @@
+name: Uptime check
+
+# Every 15 minutes, checks the public pages and the health endpoint of the deployed site.
+# Set the repository variable SITE_URL (Settings → Secrets and variables → Actions → Variables),
+# e.g. https://example.com. A failed run emails the repository's notification recipients.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: ${{ vars.SITE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: Check pages and health endpoint
+        run: |
+          set -u
+          failed=0
+          for path in /hu /en /hu/request-quote /api/forge/health; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 "${SITE_URL%/}$path")
+            echo "$path -> $code"
+            if [ "$code" != "200" ]; then failed=1; fi
+          done
+          exit $failed
