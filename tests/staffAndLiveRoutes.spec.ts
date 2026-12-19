@@ -7,12 +7,14 @@ import { readdirSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const { request, cookie, body, param } = vi.hoisted(() => ({ request: vi.fn(), cookie: vi.fn(), body: vi.fn(), param: vi.fn() }))
+const { request, cookie, body, param, bytes } = vi.hoisted(() => ({ request: vi.fn(), cookie: vi.fn(), body: vi.fn(), param: vi.fn(), bytes: vi.fn() }))
 vi.mock('h3', async importOriginal => ({ ...await importOriginal<typeof import('h3')>(), getCookie: cookie }))
 vi.mock('../server/utils/forgeSupabase', () => ({
   forgeRequest: request,
   requireSameOrigin: vi.fn(),
   takeForgeRateLimit: vi.fn(),
+  takeForgeKeyLimit: vi.fn(),
+  forgeStorageBytes: bytes,
   inquiryBucket: 'forge-inquiry-documents',
   storagePath: (path: string) => path,
   storageSignedUrl: (_: H3Event, path: string) => new URL('https://synthetic.example' + path),
@@ -91,7 +93,11 @@ beforeAll(async () => {
     'summary.get.ts', 'export.get.ts', 'staff/[id]/notifications.post.ts',
   ]
 })
-beforeEach(() => { vi.resetAllMocks(); param.mockReturnValue(draftId) })
+beforeEach(() => {
+  vi.resetAllMocks()
+  param.mockReturnValue(draftId)
+  bytes.mockResolvedValue(new TextEncoder().encode('%PDF-1.7 synthetic'))
+})
 
 describe('Protected server routes and staff authorization (simulated Auth/REST provider)', () => {
   it('enforces explicit permissions for all six roles', () => {
@@ -169,16 +175,17 @@ describe('Protected server routes and staff authorization (simulated Auth/REST p
 describe('Actual draft/finalize and submission handlers (isolated simulated REST/storage)', () => {
   function fakeDraft(kind: 'career' | 'contact' = 'career', expired = false) {
     const row = { id: draftId, reference: 'FE-TEST', kind, state: 'draft', token_hash: hash, expires_at: new Date(Date.now()+(expired ? -1000 : 3600000)).toISOString(), documents: [{ id: factorId, name: 'test.pdf', path: draftId+'/test.pdf', sizeBytes: 625 }] }
-    let files: { name: string; metadata: { size: number } }[] = []
+    let files: { name: string; metadata: { size: number; mimetype: string } }[] = []
     let writes = 0
     request.mockImplementation(async (_ev, path, options) => {
-      if (options?.method === 'PATCH') { writes++; row.state = 'submitted'; return undefined }
+      if (options?.method === 'PATCH') { writes++; row.state = 'submitted'; return [row] }
       if (path.startsWith('/storage/v1/object/list/')) return files
+      if (path === '/storage/v1/object/forge-inquiry-documents' && options?.method === 'DELETE') { files = []; return undefined }
       if (path.startsWith('/rest/v1/forge_')) return [row]
       throw Error('Unexpected request: ' + path)
     })
     body.mockResolvedValue({ id: draftId, token })
-    return { row, put: (size: number) => { files = [{ name: 'test.pdf', metadata: { size } }] }, writes: () => writes }
+    return { row, put: (size: number) => { files = [{ name: 'test.pdf', metadata: { size, mimetype: 'application/octet-stream' } }] }, writes: () => writes }
   }
   it.each(['quote', 'career'] as const)('rejects missing/wrong-sized uploads and finalizes %s exactly once on retry', async (kind) => {
     const fake = fakeDraft()
@@ -190,6 +197,24 @@ describe('Actual draft/finalize and submission handlers (isolated simulated REST
     await expect(finalize(event)).resolves.toEqual({ reference: 'FE-TEST' })
     await expect(finalize(event)).resolves.toEqual({ reference: 'FE-TEST' })
     expect(fake.writes()).toBe(1)
+  })
+  it.each(['quote', 'career'] as const)('rejects and deletes a %s upload whose content is not the declared type', async (kind) => {
+    const fake = fakeDraft()
+    fake.put(625)
+    bytes.mockResolvedValueOnce(new TextEncoder().encode('<!doctype html><script>alert(1)</script>'))
+    const finalize = kind === 'quote' ? quoteFinalize : submissionFinalize
+    await expect(finalize(event)).rejects.toMatchObject({ statusCode: 422 })
+    expect(request.mock.calls.some(([, path, opt]) => path === '/storage/v1/object/forge-inquiry-documents' && opt?.method === 'DELETE'
+      && opt.body.prefixes.includes(draftId + '/test.pdf'))).toBe(true)
+    expect(fake.writes()).toBe(0)
+  })
+  it('never submits a draft that expires between the expiry check and the write', async () => {
+    const fake = fakeDraft()
+    fake.put(625)
+    const handler = request.getMockImplementation()!
+    request.mockImplementation(async (ev, path, opt) => opt?.method === 'PATCH' ? [] : handler(ev, path, opt))
+    await expect(quoteFinalize(event)).rejects.toMatchObject({ statusCode: 410 })
+    expect(request.mock.calls.find(([, , opt]) => opt?.method === 'PATCH')?.[1]).toContain('expires_at=gt.now')
   })
   it('denies token guessing and expiration', async () => {
     fakeDraft('career', true)
@@ -207,7 +232,7 @@ describe('Actual draft/finalize and submission handlers (isolated simulated REST
     expect(inserted.token_hash).toBe(createHash('sha256').update(result.token).digest('hex'))
     expect(inserted.token).toBeUndefined()
     const row = { ...inserted, state: 'draft' }
-    request.mockImplementation(async (_ev, _path, opt) => opt?.method === 'PATCH' ? undefined : [row])
+    request.mockImplementation(async () => [row])
     body.mockResolvedValue({ id: result.id, token: result.token })
     await expect(submissionFinalize(event)).resolves.toEqual({ reference: row.reference })
   })

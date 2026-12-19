@@ -7,7 +7,7 @@ The public website remains a demonstration when `NUXT_PUBLIC_INQUIRIES_ENABLED=f
 1. Create a dedicated project, preferably in an EU region for a Hungarian deployment.
 2. Run `supabase/migrations/202612190001_quote_inquiries.sql` once in the SQL editor or using the Supabase CLI. It creates the inquiry table, staff allow-list, rate limits and private bucket. Never use a public bucket for project documents.
    Apply `supabase/migrations/20261219151953_forge_contact_career_submissions.sql` as well. This creates a separate server-only contact and recruitment inbox; it shares the private document bucket.
-   Then apply `20261219155453_forge_staff_security.sql` (roles, sessions, audit log) and `20261219200000_forge_lead_operations.sql` (priority, owner, follow-up dates, contact history, separate recruitment pipeline, notification opt-in, email outbox and dashboard summaries), in filename order. The lead-operations migration maps existing applications onto the new recruitment stages (`reviewing`/`replied` → `screening`, `closed` → `not_selected`); deploy the matching application version at the same time.
+   Then apply `20261219155453_forge_staff_security.sql` (roles, sessions, audit log) and `20261219200000_forge_lead_operations.sql` (priority, owner, follow-up dates, contact history, separate recruitment pipeline, notification opt-in, email outbox and dashboard summaries), in filename order. The lead-operations migration maps existing applications onto the new recruitment stages (`reviewing`/`replied` → `screening`, `closed` → `not_selected`); deploy the matching application version at the same time. Finally apply `20261219210000_forge_document_safety.sql` (lookup of stored files no record references, used by the daily cleanup); it is additive and safe to apply before or after the deploy.
 3. In Authentication, disable public sign-ups and create or invite individual staff accounts with strong passwords. Set a sensible access-token expiry (no more than one hour).
 4. For each authorized employee, run this statement in the SQL editor with their actual Auth user ID:
 
@@ -50,9 +50,16 @@ Submissions queue emails in the `forge_email_outbox` table when they are finaliz
 | NUXT_SMTP_USER / NUXT_SMTP_PASSWORD | SMTP credentials, **server-only** |
 | NUXT_EMAIL_FROM | Sender on the company domain, e.g. `FORGE Engineering <no-reply@company.hu>` |
 | NUXT_EMAIL_REPLY_TO | Optional monitored reply address |
-| CRON_SECRET | Random 32+ character secret for the retry worker |
+| CRON_SECRET | Random 32+ character secret for the email retry worker and the daily maintenance job |
 
 Before enabling: publish SPF, DKIM and DMARC records for the sender domain at the DNS provider, and send test messages to a few mailbox providers. The same SMTP account can be configured in Supabase (Authentication → Emails → SMTP settings) so staff invitations and password resets work, after which `NUXT_STAFF_EMAIL_ENABLED=true` can be set. Schedule `GET /api/forge/internal/outbox` with the header `Authorization: Bearer <CRON_SECRET>` every 5–10 minutes (for example with Vercel Schedules) so retries happen without new traffic. Bounces that arrive after the SMTP server has accepted a message are not tracked yet; that needs the chosen provider's webhook.
+
+### Document safety and abuse limits
+
+- **File content checks:** at submission, the first 4 KB of every upload is checked against its extension (PDF, PNG, JPG, DOCX, XLSX, DWG, DXF, IFC). A file whose content does not match, or that was stored with a browser-renderable type (HTML, SVG, XML, script), is deleted and the submission is refused with a bilingual message. Uploads are stored as `application/octet-stream`, and staff downloads are short-lived signed links served as attachments.
+- **Malware scanning is not in place.** Documents stay labelled as unscanned in the dashboard until a scanner is chosen.
+- **Limits:** per client address per hour: 8 quote drafts, 6 contact/career drafts, 40 finalize calls. Per sender email address and form: 4 drafts an hour. Site-wide: 200 drafts and 60 drafts with uploads an hour. API bodies must be JSON of at most 64 KB; server functions on Vercel stop after 60 seconds. Values are in `server/utils/forgeAbuse.ts` and the route files.
+- **Daily maintenance:** `vercel.json` schedules `GET /api/forge/internal/maintenance` at 03:30 UTC. Vercel sends `Authorization: Bearer <CRON_SECRET>`; without the variable the job is refused. It deletes expired drafts (the row first, then only that row's files, so submitted documents are never touched) and then stored files that no record references and that are older than a day. The **Clean up drafts** button in the dashboard runs the same job.
 
 ## 3. Verification before launch
 

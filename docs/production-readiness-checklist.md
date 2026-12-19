@@ -1,82 +1,43 @@
 # FORGE Engineering — production-readiness checklist
 
-**Updated:** 19 December 2026  
+**Updated:** 19 December 2026 — finished items are removed; only remaining work is listed.  
 **Scope:** From functional portfolio reference to a maintainable, secure, real-company B2B website. Actual content entry is a separate handover dependency. No paid upgrade, new vendor, or production activation is implied by listing a task.
 
 **Priority:** P0 = before collecting real customer or applicant data; P1 = before public/company launch; P2 = recommended operational maturity; P3 = optional business expansion.
 
-## Completed baseline
-
-- [x] Responsive bilingual Nuxt website with services, projects, case studies, engineering diagrams, timelines, insights and careers.
-- [x] Corrected language switcher layout and Vercel image prerender issue.
-- [x] Structured content and existing search/filter, SEO, accessibility and build checks.
-- [x] Dedicated Supabase project in Frankfurt; private document bucket; server-only permissions, RLS and rate limits.
-- [x] Eight-step live quotation workflow with persisted records, reference numbers, status and staff notes.
-- [x] Contact and career submission APIs and bilingual forms; optional PDF CV; independent activation flags.
-- [x] Protected staff dashboard and three separate inboxes.
-- [x] Vercel secrets configured; quote flag enabled; synthetic quotation submitted and matching database record verified.
-- [x] Public Auth registration disabled; first individual staff account created, confirmed and allow-listed.
-- [x] 31 unit tests, 20 browser regression tests, type check, lint, production build, GitHub CI and Vercel deployment passed for commit 45474b5.
-
 ## Phase 1 — Close current verification gaps (P0)
 
-- [x] Sign into the live staff dashboard with the first authorized account; verify the synthetic quotation appears and logout works.
+These are live checks; they need a staging environment (Phase 6) and an MFA sign-in.
+
 - [ ] Verify HU/EN live quotation submission with no attachments, a genuine synthetic PDF and multiple permitted technical files.
-- [ ] Verify actual direct signed uploads, attachment size/type errors, duplicate files, interrupted uploads, expiration, retries and final submission.
+- [ ] Verify actual direct signed uploads, attachment size/type errors (including a renamed file being rejected), duplicate files, interrupted uploads, expiration, retries and final submission.
 - [ ] Verify staff-only signed downloads, invalid and expired download links, and denial of anonymous/direct file access.
 - [ ] Test live contact and career flows end to end in an isolated test environment; verify CV upload, submission reference, dashboard item and status update.
 - [ ] Verify correct error/success feedback, no duplicate record after retry, and concurrent edit conflict behavior.
-- [x] Add automated tests exercising the live server/DB workflows, not only the non-transmitting demo and mocked UI.
-- [x] Keep live contact and recruiting disabled on the fictional site; label live quotation testing clearly and do not enter genuine personal or confidential documents until approved launch.
 
 ## Phase 2 — Staff identity, permissions and administration (P0)
 
-- [x] Implement permission tiers: administrator, sales/engineering, HR, content editor, and read-only where needed.
-- [x] Enforce permissions on every server route and download; isolate recruitment/CV information from general staff.
-- [ ] Build staff management for invitation, activation/deactivation, role changes and offboarding. *(Built: roles, activation and offboarding work; invitations wait for SMTP in Phase 3.)*
-- [ ] Add secure password reset and invitation acceptance flows; verify correct redirect allow-list and email delivery. *(Built; email delivery not yet configured or verified.)*
-- [ ] Add MFA for privileged users and appropriate session expiry/re-authentication; verify session revocation.
-- [x] Add a protected audit trail for access-sensitive actions, account changes, status changes, file downloads, and expired-draft cleanup. (Exports and submitted-record deletions are not implemented yet; their audit events must accompany those features.)
-- [x] Test unauthorized, deactivated and wrong-role users against all APIs, including direct requests and ID tampering. *(Automated against a simulated backend; a test fails if a new admin route is not covered. Repeat live in staging.)*
-
-
-### Current verification (19 December 2026)
-
-- Live: the owner confirmed sign-in, quotation visibility, real PDF upload and authorized download, and sign-out. Multiple technical files and expired/invalid signed links still need live checks.
-- Automated: isolated server-handler tests exercise authentication, inactive/revoked accounts, role-based access and direct IDs; draft creation, missing/mismatched file metadata, repeated finalization, expired/incorrect tokens, and stale edits. A real Supabase transaction verified the audit trigger, real Auth session registration/revocation, denied self-demotion and invalid session IDs; all test changes were rolled back.
-- Staff security: six roles; HR-only recruitment access (plus administrators); TOTP for all staff before access to records; Secure HttpOnly SameSite=Strict cookie for up to one hour. Public Auth registration is disabled. Supabase TOTP is enabled and password-only sessions have a 15-minute verification limit. The current authorized account was promoted to administrator. Staff must re-sign in and enroll a TOTP authenticator themselves.
-- Staff emails: exact production callback is allow-listed in Supabase; invitation and recovery APIs/UI are implemented but intentionally disabled until SMTP delivery is configured and tested in Phase 3. No new vendor or paid plan was added. A real staging environment and end-to-end CV/contact tests remain outstanding.
-- The fictional site now warns users to submit only synthetic data. HU/EN privacy notice is printable and linked before submission; it is a demonstration notice, not a company-approved GDPR notice. The real controller identity, processing bases, retention and other required details must be completed and approved before actual personal data is collected.
-- Requested UX follow-ups: branded sign-out confirmation and custom bilingual month calendar with direct month entry and year navigation.
+- [ ] Send staff invitations once email works (Phase 3); the rest of staff management is built.
+- [ ] Verify password reset and invitation acceptance emails, including the redirect allow-list, once email works.
+- [ ] Verify live that session revocation works, and that each staff member signs in again and enrolls their own TOTP authenticator.
+- [ ] Repeat the unauthorized, deactivated and wrong-role tests live in staging (they pass against a simulated backend).
 
 ## Phase 3 — Notifications and lead operations (P1; security-sensitive parts P0)
 
-- [ ] Select and configure a transactional email provider and verified sender domain; configure SPF, DKIM and DMARC.
-- [ ] Send a customer/candidate confirmation with reference number and appropriate next-step wording in the selected language. *(Built, bilingual; switched off until SMTP is configured.)*
-- [ ] Route new quote, contact and recruitment notifications to designated staff; avoid PII or confidential attachments in notification emails. *(Built: administrator opt-in per staff member, filtered by role; reference number and link only. Switched off until SMTP is configured.)*
-- [ ] Add an outbox/queue with idempotent delivery, retries, delivery/bounce status and failure alerts. *(Built: idempotent outbox, leased delivery, backoff retries, sent/failed status and a dashboard alert. Not built: post-acceptance bounce tracking, which needs the chosen provider's webhook.)*
-- [x] Add dashboard search, filters by reference/date/status, priority and assignee; retain pagination.
-- [x] Assign owners, internal follow-up dates and reminders; record changes and contact history. *(Reminders are overdue flags and counts in the dashboard; no reminder emails.)*
-- [ ] Add business-approved status pipelines, including contact and hiring workflows; keep hiring outcomes under human control. *(Built: separate contact and recruitment pipelines; outcomes are set only by staff. The stages still need the company's approval.)*
-- [x] Add secure, permission-checked export and reporting with privacy safeguards, or a CRM integration instead of duplicate lead systems.
-- [x] Add dashboard summaries of new, overdue and completed work and basic quote conversion metrics.
-
-### Phase 3 verification (19 December 2026)
-
-- Code: migration `20261219200000_forge_lead_operations.sql`; search, filter and export endpoints; contact history; workload summary; notification opt-in; SMTP email outbox with a scheduled retry worker. See `docs/quote-inquiries-setup.md`.
-- Automated: 67 unit tests (including all admin routes against signed-out, deactivated, revoked and wrong-role sessions; export permissions and audit; assignee limits; cross-inbox ID tampering; outbox retry and failure classification; locale message compilation), 20 browser regression tests, type check, lint and production build all pass. The dashboard was checked visually in both languages and on mobile against a mocked API.
-- Not yet done: the migration has only been syntax-checked with the PostgreSQL parser. It has not been applied to the hosted Supabase project. Email stays switched off (`NUXT_EMAIL_ENABLED=false`) until an SMTP service and sender domain (SPF, DKIM, DMARC) are chosen and verified; this is a vendor decision for the owner. The recruitment stages need business approval.
+- [ ] Choose a transactional email provider (SMTP) and verified sender domain; configure SPF, DKIM and DMARC. *(Owner's vendor decision; this unblocks the items below and Phase 2 emails.)*
+- [ ] Turn on email: set the SMTP variables, `NUXT_EMAIL_ENABLED=true` and `CRON_SECRET`; send test confirmations to a few mail providers.
+- [ ] Choose which staff receive new-submission notifications (Staff management).
+- [ ] Schedule the email retry worker (`/api/forge/internal/outbox`, every 5–10 minutes).
+- [ ] Add bounce tracking through the chosen provider's webhook.
+- [ ] Get the company's approval for the contact and recruitment pipeline stages.
 
 ## Phase 4 — Secure document handling and abuse protection (P0)
 
-- [ ] Define allowed document types, size/count limits, and business requirements for large CAD/BIM transfers.
-- [ ] Validate file content/signature and server-side metadata, not just filenames/MIME declarations.
-- [ ] Quarantine new files; scan for malware using a vetted scanner and release only clean files for staff access.
-- [ ] Restrict risky active content and enforce safe download response headers; never render untrusted uploaded documents inline.
-- [ ] Add automated expired-draft/object reconciliation and orphan cleanup; verify cleanup cannot delete submitted or retained documents.
-- [ ] Harden anti-spam, per-route rate limits, CAPTCHA/bot protection if justified, and request body/time limits.
-- [ ] Add safe idempotency/retry handling, duplicate submission controls and protection against file upload abuse/cost spikes.
-- [ ] Test storage access isolation, signed URL scope/expiry, malicious files, abuse bursts and interrupted requests.
+- [ ] Confirm with the company the allowed types (PDF, DWG, DXF, IFC, XLSX, DOCX, PNG, JPG) and the 10 MB / 5-file limits; decide how large CAD/BIM packages are transferred.
+- [ ] Choose a malware scanner (hosted service or self-hosted) and scan new uploads, releasing only clean files to staff. Until then the dashboard marks documents as unscanned.
+- [ ] Set `CRON_SECRET` (at least 32 characters) in Vercel so the daily cleanup schedule in `vercel.json` runs; check its first run.
+- [ ] Decide whether bot protection (CAPTCHA or Vercel BotID) is needed once real traffic is seen.
+- [ ] Live checks in staging: storage access isolation, signed-link scope and expiry, a burst of submissions, and an interrupted upload.
 
 ## Phase 5 — Data handling, privacy and security review (P0)
 
@@ -93,7 +54,7 @@
 ## Phase 6 — Reliability, environments and recovery (P0/P1)
 
 - [ ] Establish distinct development/staging and production environments, with isolated Supabase projects and synthetic staging data.
-- [ ] Standardize local setup, environment variables, and reproducible Supabase migrations; reconcile hosted/local migration version history.
+- [ ] Standardize local setup, environment variables, and reproducible Supabase migrations; reconcile hosted/local migration version history (hosted versions differ from the repo file names).
 - [ ] Use safe migration rollout/backward compatibility with a documented rollback procedure; rehearse recovery from a failed deploy.
 - [ ] Configure production hosting/database plan and usage limits appropriate to commercial traffic, availability and document volume; no purchase without owner approval.
 - [ ] Configure scheduled database backups and separate Storage-object backups, encrypted and access-controlled as appropriate.

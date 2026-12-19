@@ -118,6 +118,8 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    // Hard time limit for every server request on Vercel; backend calls already time out at 15 s.
+    vercel: { functions: { maxDuration: 60 } },
     compressPublicAssets: {
       gzip: true,
       brotli: true,

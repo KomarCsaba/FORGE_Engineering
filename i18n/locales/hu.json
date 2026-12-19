@@ -150,7 +150,8 @@
       "not_selected": "Nem került kiválasztásra",
       "withdrawn": "Visszalépett"
     },
-    "humanDecision": "A felvételi döntéseket kizárólag munkatársak rögzítik. A rendszer semmilyen automatikus elutasítást vagy rangsorolást nem végez."
+    "humanDecision": "A felvételi döntéseket kizárólag munkatársak rögzítik. A rendszer semmilyen automatikus elutasítást vagy rangsorolást nem végez.",
+    "invalidFile": "Az önéletrajz nem érvényes PDF-fájl, ezért eltávolítottuk. Válasszon másik PDF-et, és küldje el újra."
   },
   "brand": {
     "name": "FORGE Engineering",
@@ -746,7 +747,8 @@
     "confirmationHint": "Őrizze meg a hivatkozási számot a későbbi egyeztetésekhez. Az ajánlatkérés nem minősül kötelező érvényű ajánlatnak vagy mérnöki szakvéleménynek.",
     "restart": "Új ajánlatkérés indítása",
     "submitError": "Az ajánlatkérés elküldése nem sikerült. Az űrlap adatai megmaradtak. Próbálkozzon újra, vagy lépjen közvetlenül kapcsolatba a vállalattal.",
-    "rateError": "Túl sok elküldési kísérlet. Kérjük, próbálkozzon később."
+    "rateError": "Túl sok elküldési kísérlet. Kérjük, próbálkozzon később.",
+    "invalidFile": "Az egyik dokumentum tartalma nem felel meg a fájltípusának (például átnevezett fájl), ezért eltávolítottuk. Távolítsa el vagy cserélje le, majd küldje el újra."
   },
   "inquiryAdmin": {
     "title": "Ajánlatkérések kezelése",

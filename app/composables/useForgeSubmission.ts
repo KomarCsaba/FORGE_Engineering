@@ -22,7 +22,7 @@ export function useForgeSubmission() {
         if (!file) throw new Error('Missing document')
         const formData = new FormData()
         formData.append('cacheControl', '0')
-        formData.append('', file)
+        formData.append('', new Blob([file], { type: 'application/octet-stream' }), file.name)
         const response = await fetch(pending.draft.uploads[0]!.url, { method: 'PUT', body: formData, headers: { 'x-upsert': 'false' }, signal: AbortSignal.timeout(120000) })
         if (!response.ok && response.status !== 409) {
           const failure = await response.json().catch(() => ({})) as { error?: string; code?: string }
@@ -39,9 +39,9 @@ export function useForgeSubmission() {
       return true
     } catch (cause) {
       const code = (cause as { statusCode?: number }).statusCode
-      if (code === 410) pending = undefined
+      if (code === 410 || code === 422) pending = undefined
       if (code === 409 && pending) pending.uploaded = false
-      error.value = code === 429 ? 'inquiryLive.rateError' : 'submissions.error'
+      error.value = code === 429 ? 'inquiryLive.rateError' : code === 422 ? 'submissions.invalidFile' : 'submissions.error'
       return false
     } finally { busy.value = false }
   }

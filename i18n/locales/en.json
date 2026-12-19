@@ -150,7 +150,8 @@
       "not_selected": "Not selected",
       "withdrawn": "Withdrawn"
     },
-    "humanDecision": "Hiring outcomes are recorded by staff only. Nothing in this system rejects or ranks candidates automatically."
+    "humanDecision": "Hiring outcomes are recorded by staff only. Nothing in this system rejects or ranks candidates automatically.",
+    "invalidFile": "The CV is not a valid PDF file and was removed. Choose a different PDF and submit again."
   },
   "brand": {
     "name": "FORGE Engineering",
@@ -746,7 +747,8 @@
     "confirmationHint": "Keep this reference for future communication. An inquiry is not a binding quotation or engineering assessment.",
     "restart": "Start a new inquiry",
     "submitError": "The inquiry could not be completed. Your form has been retained. Please try again or contact the company directly.",
-    "rateError": "Too many submissions. Please try again later."
+    "rateError": "Too many submissions. Please try again later.",
+    "invalidFile": "One of the documents does not match its file type (for example a renamed file) and was removed. Remove or replace it, then submit again."
   },
   "inquiryAdmin": {
     "title": "Inquiry management",

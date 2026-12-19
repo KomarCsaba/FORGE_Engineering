@@ -71,12 +71,9 @@ export async function forgeRequest<T>(event: H3Event, path: string, options: Bac
   return (raw ? JSON.parse(raw) : undefined) as T
 }
 
-export async function takeForgeRateLimit(event: H3Event, scope: string, limit: number) {
+async function takeLimit(event: H3Event, material: string, limit: number) {
   const { rateSecret } = forgeBackend(event)
-  // Vercel supplies this header; do not trust arbitrary X-Forwarded-For values.
-  const address = (process.env.VERCEL ? getRequestHeader(event, 'x-vercel-forwarded-for') : undefined)
-    || getRequestIP(event) || 'unknown'
-  const hash = createHmac('sha256', rateSecret).update(`${scope}:${address}`).digest('hex')
+  const hash = createHmac('sha256', rateSecret).update(material).digest('hex')
   const allowed = await forgeRequest<boolean>(event, '/rest/v1/rpc/forge_take_rate_limit', {
     method: 'POST',
     body: { p_key: hash, p_limit: limit },
@@ -85,6 +82,51 @@ export async function takeForgeRateLimit(event: H3Event, scope: string, limit: n
     setHeader(event, 'Retry-After', 3600)
     throw createError({ statusCode: 429, statusMessage: 'Too many requests; try again later' })
   }
+}
+
+/** Hourly limit per client address. */
+export async function takeForgeRateLimit(event: H3Event, scope: string, limit: number) {
+  // Vercel supplies this header; do not trust arbitrary X-Forwarded-For values.
+  const address = (process.env.VERCEL ? getRequestHeader(event, 'x-vercel-forwarded-for') : undefined)
+    || getRequestIP(event) || 'unknown'
+  await takeLimit(event, `${scope}:${address}`, limit)
+}
+
+/**
+ * Hourly limit keyed on a value (a normalised email address) instead of the client address,
+ * or on the scope alone (value null) for a site-wide cap. Only an HMAC of the key is stored.
+ */
+export async function takeForgeKeyLimit(event: H3Event, scope: string, value: string | null, limit: number) {
+  await takeLimit(event, value === null ? `global:${scope}` : `${scope}#${value.trim().toLowerCase()}`, limit)
+}
+
+/** Reads at most `count` leading bytes of a stored object with the server key (content checks). */
+export async function forgeStorageBytes(event: H3Event, path: string, count: number): Promise<Uint8Array> {
+  const backend = forgeBackend(event)
+  const headers: Record<string, string> = { apikey: backend.secret, Range: `bytes=0-${count - 1}` }
+  if (backend.secret.startsWith('eyJ')) headers.Authorization = `Bearer ${backend.secret}`
+  let response: Response
+  try {
+    response = await fetch(`${backend.url}/storage/v1/object/authenticated/${inquiryBucket}/${storagePath(path)}`, {
+      headers, signal: AbortSignal.timeout(15000), redirect: 'error',
+    })
+  } catch {
+    throw createError({ statusCode: 502, statusMessage: 'Backend connection failed' })
+  }
+  if (!response.ok) throw createError({ statusCode: 502, statusMessage: 'Backend request failed' })
+  // Never buffer more than requested, even if the range header is ignored.
+  const reader = response.body?.getReader()
+  const out = new Uint8Array(count)
+  let filled = 0
+  while (reader && filled < count) {
+    const { done, value } = await reader.read()
+    if (done) break
+    const take = Math.min(value.length, count - filled)
+    out.set(value.subarray(0, take), filled)
+    filled += take
+  }
+  await reader?.cancel().catch(() => {})
+  return out.subarray(0, filled)
 }
 
 export function storagePath(path: string) {

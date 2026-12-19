@@ -145,7 +145,7 @@ async function handleNext() {
         if (!file) throw new Error('Missing local file')
         const formData = new FormData()
         formData.append('cacheControl', '0')
-        formData.append('', file)
+        formData.append('', new Blob([file], { type: 'application/octet-stream' }), file.name)
         const response = await fetch(upload.url, {
           method: 'PUT', body: formData, headers: { 'x-upsert': 'false' },
           signal: AbortSignal.timeout(120000),
@@ -172,9 +172,10 @@ async function handleNext() {
       focusStepHeading()
     } catch (error) {
       const code = (error as { statusCode?: number }).statusCode
-      if (code === 410) pending = undefined
+      // 410: draft expired; 422: a file was rejected and removed, so a new draft is needed.
+      if (code === 410 || code === 422) pending = undefined
       if (code === 409) pending?.uploaded.clear()
-      submitError.value = code === 429 ? 'inquiryLive.rateError' : 'inquiryLive.submitError'
+      submitError.value = code === 429 ? 'inquiryLive.rateError' : code === 422 ? 'inquiryLive.invalidFile' : 'inquiryLive.submitError'
     } finally {
       submitting.value = false
     }

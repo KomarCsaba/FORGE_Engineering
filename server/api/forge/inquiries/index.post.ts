@@ -2,6 +2,7 @@ import { randomBytes, randomUUID, createHash } from 'node:crypto'
 import { inquirySubmissionSchema } from '../../../../app/utils/inquirySchema'
 import type { InquiryDocument, InquiryDraft } from '../../../../app/types/inquiries'
 import { forgeRequest, inquiryBucket, requireSameOrigin, storagePath, storageSignedUrl, takeForgeRateLimit } from '../../../utils/forgeSupabase'
+import { takeDraftLimits } from '../../../utils/forgeAbuse'
 
 export default defineEventHandler(async (event): Promise<InquiryDraft> => {
   requireSameOrigin(event)
@@ -9,6 +10,7 @@ export default defineEventHandler(async (event): Promise<InquiryDraft> => {
   if (!result.success) throw createError({ statusCode: 400, statusMessage: 'Invalid quotation information' })
   await takeForgeRateLimit(event, 'quote', 8)
   const { locale, selection } = result.data
+  await takeDraftLimits(event, 'quote', selection.contact.email, selection.documents.length > 0)
   const { documents, ...payload } = selection
   const id = randomUUID()
   const token = randomBytes(32).toString('hex')

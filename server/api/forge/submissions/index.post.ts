@@ -3,6 +3,7 @@ import { submissionSchema } from '../../../../app/utils/submissionSchema'
 import { CAREER_POSITIONS } from '../../../../app/content/careers'
 import type { InquiryDocument, InquiryDraft } from '../../../../app/types/inquiries'
 import { forgeRequest, inquiryBucket, requireSameOrigin, storagePath, storageSignedUrl, takeForgeRateLimit } from '../../../utils/forgeSupabase'
+import { takeDraftLimits } from '../../../utils/forgeAbuse'
 import { requireSubmissionEnabled } from '../../../utils/forgeSubmissions'
 
 export default defineEventHandler(async (event): Promise<InquiryDraft> => {
@@ -15,6 +16,7 @@ export default defineEventHandler(async (event): Promise<InquiryDraft> => {
     throw createError({ statusCode: 400, statusMessage: 'Invalid position' })
   }
   await takeForgeRateLimit(event, data.kind, 6)
+  await takeDraftLimits(event, data.kind, data.payload.email, data.kind === 'career' && !!data.cv)
   const id = randomUUID()
   const token = randomBytes(32).toString('hex')
   const documents: InquiryDocument[] = []
