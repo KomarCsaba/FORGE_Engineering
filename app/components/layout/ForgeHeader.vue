@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight, Globe, Menu, X } from '@lucide/vue'
+import { trapFocusInContainer } from '~/utils/focusTrap'
 
 /**
  * Fő vállalati navigációs fejléc: egyedi FORGE Engineering wordmark,
@@ -13,6 +14,7 @@ const route = useRoute()
 const isMobileMenuOpen = ref(false)
 const mobileCloseBtnRef = ref<HTMLButtonElement | null>(null)
 const mobileOpenBtnRef = ref<HTMLButtonElement | null>(null)
+const mobileDrawerRef = ref<HTMLElement | null>(null)
 
 const primaryNavLinks = computed(() => [
   { to: localePath('/services'), label: t('nav.services'), code: '01' },
@@ -56,9 +58,12 @@ function closeMobileMenu() {
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && isMobileMenuOpen.value) {
+  if (!isMobileMenuOpen.value) return
+  if (event.key === 'Escape') {
     closeMobileMenu()
+    return
   }
+  trapFocusInContainer(event, mobileDrawerRef.value)
 }
 
 watch(
@@ -210,6 +215,7 @@ onUnmounted(() => {
     <div
       v-if="isMobileMenuOpen"
       id="forge-mobile-drawer"
+      ref="mobileDrawerRef"
       role="dialog"
       aria-modal="true"
       :aria-label="t('nav.openMenu')"

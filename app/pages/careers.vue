@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowUpRight, CheckCircle2, Search, X } from '@lucide/vue'
 import type { CareerPosition, LocaleCode } from '~/types/domain'
+import { trapFocusInContainer } from '~/utils/focusTrap'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
 import { careerFormSchema, cvSchema } from '~/utils/submissionSchema'
 
@@ -30,6 +31,7 @@ const selectedDepartment = ref<string>('all')
 const activeDemoRole = ref<CareerPosition | null>(null)
 const demoConfirmed = ref(false)
 const modalCloseBtnRef = ref<HTMLButtonElement | null>(null)
+const modalPanelRef = ref<HTMLElement | null>(null)
 const previousFocus = shallowRef<HTMLElement | null>(null)
 
 const departments = computed(() => {
@@ -108,9 +110,12 @@ async function submitApplication() {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && activeDemoRole.value) {
+  if (!activeDemoRole.value) return
+  if (event.key === 'Escape') {
     closeApplyDemo()
+    return
   }
+  trapFocusInContainer(event, modalPanelRef.value)
 }
 
 onMounted(() => {
@@ -265,7 +270,7 @@ onUnmounted(() => {
         :aria-label="t(live ? 'submissions.apply' : 'careersPage.demoApplyTitle')"
         class="fixed inset-0 z-50 bg-[#17191C]/90 flex items-center justify-center p-4"
       >
-        <div class="max-w-lg w-full max-h-[90vh] overflow-y-auto border border-[#383D43] bg-[#22252A] p-6 space-y-5">
+        <div ref="modalPanelRef" class="max-w-lg w-full max-h-[90vh] overflow-y-auto border border-[#383D43] bg-[#22252A] p-6 space-y-5">
           <div class="flex items-center justify-between gap-4 border-b border-[#383D43] pb-3">
             <span class="font-mono-tech text-xs uppercase text-[#FF641E]">
               {{ activeDemoRole.code }} {{ live ? '' : '// DEMO' }}
@@ -307,14 +312,20 @@ onUnmounted(() => {
 
           <form v-if="live && !demoConfirmed" class="space-y-4" @submit.prevent="submitApplication">
             <fieldset :disabled="busy" class="space-y-4">
-              <label class="block text-sm text-[#F5F5F2]">{{ t('contactPage.formName') }} *<input v-model="application.name" required autocomplete="name" minlength="2" maxlength="200" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5"></label>
-              <label class="block text-sm text-[#F5F5F2]">{{ t('contactPage.formEmail') }} *<input v-model="application.email" type="email" required autocomplete="email" maxlength="254" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5"></label>
-              <label class="block text-sm text-[#F5F5F2]">{{ t('quote.contact.phone') }}<input v-model="application.phone" type="tel" autocomplete="tel" maxlength="24" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5"></label>
-              <label class="block text-sm text-[#F5F5F2]">{{ t('submissions.coverMessage') }} *<textarea v-model="application.message" required minlength="8" maxlength="5000" rows="3" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5" /></label>
+              <label class="block text-sm text-[#F5F5F2]">{{ t('contactPage.formName') }} *<input v-model="application.name" required autocomplete="name" minlength="2" maxlength="200" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5 text-[#F5F5F2] focus:border-[#FF641E]"></label>
+              <label class="block text-sm text-[#F5F5F2]">{{ t('contactPage.formEmail') }} *<input v-model="application.email" type="email" required autocomplete="email" maxlength="254" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5 text-[#F5F5F2] focus:border-[#FF641E]"></label>
+              <label class="block text-sm text-[#F5F5F2]">{{ t('quote.contact.phone') }}<input v-model="application.phone" type="tel" autocomplete="tel" maxlength="24" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5 text-[#F5F5F2] focus:border-[#FF641E]"></label>
+              <label class="block text-sm text-[#F5F5F2]">{{ t('submissions.coverMessage') }} *<textarea v-model="application.message" required minlength="8" maxlength="5000" rows="3" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5 text-[#F5F5F2] focus:border-[#FF641E]" /></label>
               <label class="block text-sm text-[#F5F5F2]">{{ t('submissions.cv') }}<input type="file" accept=".pdf,application/pdf" class="mt-1 block w-full text-sm" @change="selectCv"></label>
               <label class="flex items-start gap-2 text-sm text-[#D4D5D0]"><input v-model="acknowledged" required type="checkbox" class="mt-1">{{ t('privacy.acknowledge') }}</label>
-                  <NuxtLink :to="localePath('/privacy')" target="_blank" rel="noopener noreferrer" class="text-[#FF8A52] text-sm underline">{{ t('privacy.link') }}</NuxtLink>
-              <p v-if="error" role="alert" class="text-sm text-[#FF8A52]">{{ t(error) }}</p>
+              <NuxtLink :to="localePath('/privacy')" target="_blank" rel="noopener noreferrer" class="inline-block text-[#FF8A52] text-sm underline">{{ t('privacy.link') }}</NuxtLink>
+              <p class="text-xs text-[#A2A8B0] leading-relaxed">{{ t('submissions.nonBindingHint') }}</p>
+              <div v-if="error" role="alert" class="p-3 border border-[#FF641E] bg-[#17191C] space-y-2">
+                <p class="text-sm text-[#FF8A52]">{{ t(error) }}</p>
+                <button type="submit" :disabled="busy" class="font-mono-tech text-xs uppercase font-semibold underline text-[#F5F5F2]">
+                  {{ t('submissions.retry') }}
+                </button>
+              </div>
               <button type="submit" :disabled="busy" class="forge-btn-primary w-full disabled:opacity-50">{{ t(busy ? 'submissions.sending' : 'submissions.send') }}</button>
             </fieldset>
           </form>

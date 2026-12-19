@@ -13,9 +13,17 @@ export function useForgeSubmission() {
     error.value = ''
     reference.value = ''
     try {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        error.value = 'submissions.networkError'
+        return false
+      }
       const snapshot = JSON.stringify(body)
       if (!pending || pending.snapshot !== snapshot || pending.file !== file) {
-        const draft = await $fetch<InquiryDraft>('/api/forge/submissions', { method: 'POST', body })
+        const draft = await $fetch<InquiryDraft>('/api/forge/submissions', {
+          method: 'POST',
+          body,
+          timeout: 30000,
+        })
         pending = { snapshot, draft, file, uploaded: false }
       }
       if (pending.draft.uploads.length && !pending.uploaded) {
@@ -28,12 +36,16 @@ export function useForgeSubmission() {
           const failure = await response.json().catch(() => ({})) as { error?: string; code?: string }
           if (failure.error !== 'Duplicate' && failure.code !== 'ResourceAlreadyExists') {
             if ([400, 401, 403, 404].includes(response.status)) pending = undefined
-            throw new Error('Upload failed')
+            throw Object.assign(new Error('Upload failed'), { statusCode: response.status })
           }
         }
         pending.uploaded = true
       }
-      const result = await $fetch<{ reference: string }>('/api/forge/submissions/finalize', { method: 'POST', body: { id: pending.draft.id, token: pending.draft.token } })
+      const result = await $fetch<{ reference: string }>('/api/forge/submissions/finalize', {
+        method: 'POST',
+        body: { id: pending.draft.id, token: pending.draft.token },
+        timeout: 30000,
+      })
       reference.value = result.reference
       pending = undefined
       return true
@@ -41,7 +53,11 @@ export function useForgeSubmission() {
       const code = (cause as { statusCode?: number }).statusCode
       if (code === 410 || code === 422) pending = undefined
       if (code === 409 && pending) pending.uploaded = false
-      error.value = code === 429 ? 'inquiryLive.rateError' : code === 422 ? 'submissions.invalidFile' : code === 503 ? 'inquiryLive.unavailable' : 'submissions.error'
+      if (!code || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+        error.value = 'submissions.networkError'
+      } else {
+        error.value = code === 429 ? 'inquiryLive.rateError' : code === 422 ? 'submissions.invalidFile' : code === 503 ? 'inquiryLive.unavailable' : 'submissions.error'
+      }
       return false
     } finally { busy.value = false }
   }

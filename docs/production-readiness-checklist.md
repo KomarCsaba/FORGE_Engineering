@@ -69,14 +69,12 @@ Runbook: `docs/operations.md` (local setup, migrations, release, rollback, maint
 
 ## Phase 8 — Public UX, accessibility and performance (P1)
 
-- [ ] Review homepage/service pages, key calls to action and contact paths against the company's actual customer journey.
-- [ ] Improve complex quote wizard guidance, validation, progress saving/recovery and mobile usability without retaining sensitive data unnecessarily.
-- [ ] Make live forms clearly non-binding and provide accurate expected response instructions.
-- [ ] Test mobile/desktop layouts, language switching, long translations, modal focus, keyboard navigation and form error announcements.
-- [ ] Complete manual accessibility testing with keyboard and screen readers; fix remaining automatic/manual findings.
-- [ ] Test Chrome, Firefox, Safari and Edge, supported mobile browsers, low bandwidth and reduced-motion behavior.
-- [ ] Measure Core Web Vitals on deployed production pages; improve mobile LCP, image delivery, caching, loading and JavaScript bundle size.
-- [ ] Add safe 404/error pages, loading states, validation states, broken-link checks and network failure recovery.
+Implemented in code & automated tests: bilingual `app/error.vue` recovery page (`404`/`503`/`5xx`), non-sensitive `sessionStorage` quote draft recovery (`app/utils/quoteDraftStorage.ts`), ARIA validation summaries with first-invalid-field focus, focus trapping in mobile and career modals, live-form offline/network retry recovery, non-binding & expected-response notices, and automated broken-link + WCAG 2.2 AA `axe-core` checks across public routes. Remaining external/manual checks:
+
+- [ ] Review homepage/service pages, key calls to action, contact paths, and form response-time SLAs against the company's actual customer journey.
+- [ ] Complete manual accessibility testing with keyboard and screen readers (VoiceOver, NVDA); fix any remaining manual findings.
+- [ ] Test Firefox, Safari, and Edge alongside physical mobile browsers and real low-bandwidth conditions.
+- [ ] Measure Core Web Vitals on deployed production pages after Phase 10 activation; fine-tune mobile LCP, image delivery, caching, and bundle budgets if needed.
 
 ## Phase 9 — Search visibility and business analytics (P1/P2)
 

@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   FilePlus2,
+  RefreshCw,
   Trash2,
   UploadCloud,
 } from '@lucide/vue'
@@ -45,10 +46,21 @@ const localFiles = new Map<string, File>()
 let pending: { snapshot: string; draft: InquiryDraft; uploaded: Set<string> } | undefined
 
 onMounted(() => {
+  quoteStore.restoreScopingDraft()
   if (route.query.service) {
     quoteStore.applyPreselectedServiceFromQuery(route.query.service)
   }
 })
+
+watch(
+  () => [quoteStore.currentStep, quoteStore.highestUnlockedStep, quoteStore.selection],
+  () => {
+    if (import.meta.client) {
+      quoteStore.persistScopingDraft()
+    }
+  },
+  { deep: true },
+)
 
 watch(
   () => route.query.service,
@@ -107,8 +119,40 @@ const builtInSampleDocs = [
 
 const progressPercent = computed(() => Math.round((quoteStore.currentStep / 8) * 100))
 
+const FIELD_INPUT_IDS: Record<string, string> = {
+  location: 'quote-location',
+  floorArea: 'quote-floor-area',
+  siteArea: 'quote-site-area',
+  currentStatus: 'quote-current-status',
+  plannedStart: 'quote-start-month',
+  targetCompletion: 'quote-end-month',
+  companyName: 'quote-company',
+  contactName: 'quote-contact-name',
+  role: 'quote-role',
+  email: 'quote-email',
+  phone: 'quote-phone',
+}
+
 function focusStepHeading() {
   nextTick(() => {
+    stepHeadingRef.value?.focus()
+  })
+}
+
+function focusFirstInvalidField() {
+  nextTick(() => {
+    for (const [key, domId] of Object.entries(FIELD_INPUT_IDS)) {
+      if (quoteStore.stepErrors[key]) {
+        const el = document.getElementById(domId)
+        if (el) {
+          const inner = el.matches('input, select, textarea, button')
+            ? el
+            : el.querySelector<HTMLElement>('input, select, textarea, button')
+          ;(inner ?? el).focus()
+          return
+        }
+      }
+    }
     stepHeadingRef.value?.focus()
   })
 }
@@ -119,7 +163,7 @@ async function handleNext() {
     const validation = validateQuoteStepsRange(quoteStore.selection)
     if (!validation.valid) {
       quoteStore.validateAndAdvance()
-      focusStepHeading()
+      focusFirstInvalidField()
       return
     }
     if (!acknowledged.value) {
@@ -130,13 +174,21 @@ async function handleNext() {
       submitError.value = 'inquiryLive.missingFiles'
       return
     }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      submitError.value = 'inquiryLive.networkError'
+      return
+    }
     submitting.value = true
     submitError.value = ''
     try {
       const body = { locale: currentLocale.value, selection: quoteStore.selection, acknowledged: true }
       const snapshot = JSON.stringify(body)
       if (!pending || pending.snapshot !== snapshot) {
-        const draft = await $fetch<InquiryDraft>('/api/forge/inquiries', { method: 'POST', body })
+        const draft = await $fetch<InquiryDraft>('/api/forge/inquiries', {
+          method: 'POST',
+          body,
+          timeout: 30000,
+        })
         pending = { snapshot, draft, uploaded: new Set() }
       }
       for (const upload of pending.draft.uploads) {
@@ -156,13 +208,15 @@ async function handleNext() {
           const duplicate = failure.error === 'Duplicate' || failure.code === 'ResourceAlreadyExists'
           if (!duplicate) {
             if ([400, 401, 403, 404].includes(response.status)) pending = undefined
-            throw new Error('Upload failed')
+            throw Object.assign(new Error('Upload failed'), { statusCode: response.status })
           }
         }
         pending.uploaded.add(upload.clientId)
       }
       const result = await $fetch<{ reference: string }>('/api/forge/inquiries/finalize', {
-        method: 'POST', body: { id: pending.draft.id, token: pending.draft.token },
+        method: 'POST',
+        body: { id: pending.draft.id, token: pending.draft.token },
+        timeout: 30000,
       })
       quoteStore.confirmationReference = result.reference
       pending = undefined
@@ -175,7 +229,11 @@ async function handleNext() {
       // 410: draft expired; 422: a file was rejected and removed, so a new draft is needed.
       if (code === 410 || code === 422) pending = undefined
       if (code === 409) pending?.uploaded.clear()
-      submitError.value = code === 429 ? 'inquiryLive.rateError' : code === 422 ? 'inquiryLive.invalidFile' : code === 503 ? 'inquiryLive.unavailable' : 'inquiryLive.submitError'
+      if (!code || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+        submitError.value = 'inquiryLive.networkError'
+      } else {
+        submitError.value = code === 429 ? 'inquiryLive.rateError' : code === 422 ? 'inquiryLive.invalidFile' : code === 503 ? 'inquiryLive.unavailable' : 'inquiryLive.submitError'
+      }
     } finally {
       submitting.value = false
     }
@@ -184,6 +242,8 @@ async function handleNext() {
   const advanced = quoteStore.validateAndAdvance()
   if (advanced) {
     focusStepHeading()
+  } else {
+    focusFirstInvalidField()
   }
 }
 
@@ -311,6 +371,22 @@ function getFieldError(field: string): string | null {
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <!-- Fő űrlaplépés oszlop -->
       <div class="lg:col-span-7 border border-[#383D43] bg-[#22252A] p-5 sm:p-8">
+        <div
+          v-if="quoteStore.draftRestored && quoteStore.currentStep <= 7"
+          role="status"
+          class="mb-5 p-3.5 border border-[#383D43] bg-[#17191C] flex flex-wrap items-center justify-between gap-3 text-xs text-[#D4D5D0]"
+        >
+          <span>{{ t('quote.draftRestored') }}</span>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 font-mono-tech uppercase text-[#FF641E] hover:underline shrink-0"
+            @click="restartQuote"
+          >
+            <RefreshCw class="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{{ t('quote.draftClear') }}</span>
+          </button>
+        </div>
+
         <h2
           ref="stepHeadingRef"
           tabindex="-1"
@@ -318,6 +394,16 @@ function getFieldError(field: string): string | null {
         >
           0{{ quoteStore.currentStep }} // {{ t(`quote.steps.${quoteStore.currentStep}`) }}
         </h2>
+
+        <div
+          v-if="Object.keys(quoteStore.stepErrors).length > 0 && quoteStore.currentStep <= 7"
+          role="alert"
+          aria-live="assertive"
+          class="mb-5 p-3.5 border border-[#FF641E] bg-[#17191C] flex items-center gap-2.5 text-xs text-[#FF8A52] font-mono-tech"
+        >
+          <AlertCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{{ t('quote.validationSummary') }}</span>
+        </div>
 
         <!-- 1. LÉPÉS: PROJEKTTÍPUS -->
         <div v-if="quoteStore.currentStep === 1" class="space-y-4">
@@ -401,10 +487,12 @@ function getFieldError(field: string): string | null {
               v-model="quoteStore.selection.location"
               type="text"
               :placeholder="t('quote.fields.locationPlaceholder')"
+              :aria-invalid="!!getFieldError('location')"
+              :aria-describedby="getFieldError('location') ? 'quote-error-location' : undefined"
               class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm focus:border-[#FF641E]"
               @input="quoteStore.clearFieldError('location')"
             >
-            <p v-if="getFieldError('location')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+            <p v-if="getFieldError('location')" id="quote-error-location" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
               {{ getFieldError('location') }}
             </p>
           </div>
@@ -421,10 +509,12 @@ function getFieldError(field: string): string | null {
                 min="100"
                 step="50"
                 placeholder="12000"
+                :aria-invalid="!!getFieldError('floorArea')"
+                :aria-describedby="getFieldError('floorArea') ? 'quote-error-floor-area' : undefined"
                 class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm font-mono-tech focus:border-[#FF641E]"
                 @input="quoteStore.clearFieldError('floorArea')"
               >
-              <p v-if="getFieldError('floorArea')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+              <p v-if="getFieldError('floorArea')" id="quote-error-floor-area" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('floorArea') }}
               </p>
             </div>
@@ -440,10 +530,12 @@ function getFieldError(field: string): string | null {
                 min="100"
                 step="100"
                 placeholder="25000"
+                :aria-invalid="!!getFieldError('siteArea')"
+                :aria-describedby="getFieldError('siteArea') ? 'quote-error-site-area' : undefined"
                 class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm font-mono-tech focus:border-[#FF641E]"
                 @input="quoteStore.clearFieldError('siteArea')"
               >
-              <p v-if="getFieldError('siteArea')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+              <p v-if="getFieldError('siteArea')" id="quote-error-site-area" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('siteArea') }}
               </p>
             </div>
@@ -456,6 +548,8 @@ function getFieldError(field: string): string | null {
             <select
               id="quote-current-status"
               v-model="quoteStore.selection.currentStatus"
+              :aria-invalid="!!getFieldError('currentStatus')"
+              :aria-describedby="getFieldError('currentStatus') ? 'quote-error-current-status' : undefined"
               class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm focus:border-[#FF641E]"
               @change="quoteStore.clearFieldError('currentStatus')"
             >
@@ -464,7 +558,7 @@ function getFieldError(field: string): string | null {
                 {{ t(`quote.currentStatuses.${st}`) }}
               </option>
             </select>
-            <p v-if="getFieldError('currentStatus')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+            <p v-if="getFieldError('currentStatus')" id="quote-error-current-status" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
               {{ getFieldError('currentStatus') }}
             </p>
           </div>
@@ -475,7 +569,7 @@ function getFieldError(field: string): string | null {
                 {{ t('quote.fields.plannedStart') }} *
               </label>
               <QuoteMonthPicker id="quote-start-month" v-model="quoteStore.selection.plannedStart" :invalid="!!getFieldError('plannedStart')" @update:model-value="quoteStore.clearFieldError('plannedStart')" />
-              <p v-if="getFieldError('plannedStart')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+              <p v-if="getFieldError('plannedStart')" id="quote-error-planned-start" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('plannedStart') }}
               </p>
             </div>
@@ -485,7 +579,7 @@ function getFieldError(field: string): string | null {
                 {{ t('quote.fields.targetCompletion') }} *
               </label>
               <QuoteMonthPicker id="quote-end-month" v-model="quoteStore.selection.targetCompletion" :invalid="!!getFieldError('targetCompletion')" @update:model-value="quoteStore.clearFieldError('targetCompletion')" />
-              <p v-if="getFieldError('targetCompletion')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+              <p v-if="getFieldError('targetCompletion')" id="quote-error-target-completion" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('targetCompletion') }}
               </p>
             </div>
@@ -676,10 +770,12 @@ function getFieldError(field: string): string | null {
                 id="quote-company"
                 v-model="quoteStore.selection.contact.companyName"
                 type="text"
+                :aria-invalid="!!getFieldError('companyName')"
+                :aria-describedby="getFieldError('companyName') ? 'quote-error-company' : undefined"
                 class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm focus:border-[#FF641E]"
                 @input="quoteStore.clearFieldError('companyName')"
               >
-              <p v-if="getFieldError('companyName')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+              <p v-if="getFieldError('companyName')" id="quote-error-company" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('companyName') }}
               </p>
             </div>
@@ -692,10 +788,12 @@ function getFieldError(field: string): string | null {
                 id="quote-contact-name"
                 v-model="quoteStore.selection.contact.contactName"
                 type="text"
+                :aria-invalid="!!getFieldError('contactName')"
+                :aria-describedby="getFieldError('contactName') ? 'quote-error-contact-name' : undefined"
                 class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm focus:border-[#FF641E]"
                 @input="quoteStore.clearFieldError('contactName')"
               >
-              <p v-if="getFieldError('contactName')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+              <p v-if="getFieldError('contactName')" id="quote-error-contact-name" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('contactName') }}
               </p>
             </div>
@@ -708,10 +806,12 @@ function getFieldError(field: string): string | null {
                 id="quote-role"
                 v-model="quoteStore.selection.contact.role"
                 type="text"
+                :aria-invalid="!!getFieldError('role')"
+                :aria-describedby="getFieldError('role') ? 'quote-error-role' : undefined"
                 class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm focus:border-[#FF641E]"
                 @input="quoteStore.clearFieldError('role')"
               >
-              <p v-if="getFieldError('role')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+              <p v-if="getFieldError('role')" id="quote-error-role" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('role') }}
               </p>
             </div>
@@ -724,10 +824,12 @@ function getFieldError(field: string): string | null {
                 id="quote-email"
                 v-model="quoteStore.selection.contact.email"
                 type="email"
+                :aria-invalid="!!getFieldError('email')"
+                :aria-describedby="getFieldError('email') ? 'quote-error-email' : undefined"
                 class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm focus:border-[#FF641E]"
                 @input="quoteStore.clearFieldError('email')"
               >
-              <p v-if="getFieldError('email')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+              <p v-if="getFieldError('email')" id="quote-error-email" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('email') }}
               </p>
             </div>
@@ -740,10 +842,12 @@ function getFieldError(field: string): string | null {
                 id="quote-phone"
                 v-model="quoteStore.selection.contact.phone"
                 type="tel"
+                :aria-invalid="!!getFieldError('phone')"
+                :aria-describedby="getFieldError('phone') ? 'quote-error-phone' : undefined"
                 class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm font-mono-tech focus:border-[#FF641E]"
                 @input="quoteStore.clearFieldError('phone')"
               >
-              <p v-if="getFieldError('phone')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
+              <p v-if="getFieldError('phone')" id="quote-error-phone" role="alert" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('phone') }}
               </p>
             </div>
@@ -858,6 +962,9 @@ function getFieldError(field: string): string | null {
             <span>{{ t('privacy.acknowledge') }}</span>
           </label>
           <NuxtLink v-if="live" :to="localePath('/privacy')" target="_blank" rel="noopener noreferrer" class="inline-block text-[#FF8A52] underline text-sm">{{ t('privacy.link') }}</NuxtLink>
+          <p class="p-3.5 border border-[#383D43] bg-[#17191C] text-xs text-[#A2A8B0] leading-relaxed">
+            {{ t(live ? 'inquiryLive.nonBindingNote' : 'quote.nonBindingNote') }}
+          </p>
         </div>
 
         <!-- 8. LÉPÉS: DEMONSTRÁCIÓS VISSZAIGAZOLÁS -->
@@ -886,9 +993,19 @@ function getFieldError(field: string): string | null {
         </div>
 
         <!-- Alsó lépésváltó gombok (1–7. lépés) -->
-        <p v-if="submitError" role="alert" class="mt-5 border border-[#FF641E] p-3 text-sm text-[#FF8A52]">
-          {{ t(submitError) }}
-        </p>
+        <div v-if="submitError" role="alert" class="mt-5 border border-[#FF641E] bg-[#17191C] p-3.5 text-sm text-[#FF8A52] space-y-2">
+          <p>{{ t(submitError) }}</p>
+          <button
+            v-if="quoteStore.currentStep === 7"
+            type="button"
+            class="inline-flex items-center gap-1.5 font-mono-tech text-xs uppercase text-[#F5F5F2] underline"
+            :disabled="submitting"
+            @click="handleNext"
+          >
+            <RefreshCw class="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{{ t('inquiryLive.retry') }}</span>
+          </button>
+        </div>
         <div
           v-if="quoteStore.currentStep <= 7"
           class="mt-8 pt-6 border-t border-[#383D43] flex flex-wrap items-center justify-between gap-3"

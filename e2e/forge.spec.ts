@@ -208,7 +208,7 @@ test.describe('FORGE Engineering E2E & Accessibility', () => {
   test('19-21. Accessibility (axe-core WCAG 2.2 AA) & reduced motion support', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
 
-    const routesToCheck = ['/hu', '/hu/projects', '/hu/engineering', '/hu/request-quote', '/en']
+    const routesToCheck = ['/hu', '/hu/projects', '/hu/engineering', '/hu/request-quote', '/hu/contact', '/hu/careers', '/en']
     for (const routeUrl of routesToCheck) {
       await page.goto(routeUrl)
       const results = await new AxeBuilder({ page })
@@ -217,5 +217,95 @@ test.describe('FORGE Engineering E2E & Accessibility', () => {
 
       expect(results.violations, `Axe violations on ${routeUrl}`).toEqual([])
     }
+  })
+
+  test('22. Bilingual 404 error recovery & internal broken-link check across public routes', async ({ page, request }) => {
+    // 404 ellenőrzése magyar és angol útvonalon, biztonságos noindex és visszanavigálás mellett
+    const huMissing = await page.goto('/hu/nem-letezo-muszaki-oldal')
+    expect(huMissing?.status()).toBe(404)
+    await expect(page.locator('h1')).toContainText('404 // AZ OLDAL NEM TALÁLHATÓ')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
+    await page.getByRole('button', { name: /Vissza a főoldalra/i }).click()
+    await expect(page).toHaveURL(/\/hu$/)
+
+    const enMissing = await page.goto('/en/non-existent-page')
+    expect(enMissing?.status()).toBe(404)
+    await expect(page.locator('h1')).toContainText('404 // PAGE NOT FOUND')
+    await page.getByRole('button', { name: /Back to Home/i }).click()
+    await expect(page).toHaveURL(/\/en$/)
+
+    // Belső linkek ellenőrzése a főoldalról és kulcsoldalakról (törött linkek kizárása)
+    const pagesToCrawl = [
+      '/hu',
+      '/en',
+      '/hu/services',
+      '/hu/projects',
+      '/hu/engineering',
+      '/hu/process',
+      '/hu/sustainability',
+      '/hu/about',
+      '/hu/team',
+      '/hu/careers',
+      '/hu/insights',
+      '/hu/request-quote',
+      '/hu/contact',
+    ]
+    const seenLinks = new Set<string>()
+
+    for (const url of pagesToCrawl) {
+      await page.goto(url)
+      const hrefs = await page.locator('a[href^="/"]').evaluateAll((anchors) =>
+        anchors.map((a) => a.getAttribute('href') || '').filter((h) => h.startsWith('/') && !h.startsWith('/_')),
+      )
+      for (const href of hrefs) {
+        const clean = href.split('#')[0] || '/'
+        seenLinks.add(clean)
+      }
+    }
+
+    expect(seenLinks.size).toBeGreaterThan(20)
+    for (const target of seenLinks) {
+      const res = await request.get(target)
+      expect(res.status(), `Broken internal link: ${target}`).toBeLessThan(400)
+    }
+  })
+
+  test('23. Safe quote progress recovery excludes sensitive data and announces field validation errors', async ({ page }) => {
+    await page.goto('/en/request-quote')
+    await page.getByRole('radio', { name: /Logistics Hub/i }).click()
+    await page.getByRole('button', { name: /Continue to Next Step/i }).click()
+    await page.getByRole('checkbox', { name: /General Contracting/i }).click()
+    await page.getByRole('button', { name: /Continue to Next Step/i }).click()
+
+    // Üres mezőknél ARIA validációs bejelentés és fókusz az első hibás mezőn
+    await page.getByRole('button', { name: /Continue to Next Step/i }).click()
+    await expect(page.locator('#quote-location')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#quote-location')).toBeFocused()
+    await expect(page.getByRole('alert').first()).toBeVisible()
+
+    // Kitöltjük a 3. lépést, majd elmegyünk a 6. lépésig és megadunk egy személyes nevet
+    await page.fill('#quote-location', 'Debrecen')
+    await page.fill('#quote-floor-area', '14500')
+    await page.selectOption('#quote-current-status', 'site_selected')
+    await page.fill('#quote-start-month', '2027-04')
+    await page.fill('#quote-end-month', '2028-09')
+    await page.getByRole('button', { name: /Continue to Next Step/i }).click()
+    await page.getByRole('radio', { name: /Concept Design Available/i }).click()
+    await page.getByRole('button', { name: /Continue to Next Step/i }).click()
+    await page.getByRole('button', { name: /Continue to Next Step/i }).click()
+    await page.fill('#quote-contact-name', 'Sensitive Person Name')
+
+    // Oldal újratöltésekor a műszaki haladás visszaáll, de a személyes mező nem tárolódik
+    await page.reload()
+    await expect(page.getByRole('status')).toContainText(/Previous project scoping progress/i)
+    const rawSessionDraft = await page.evaluate(() => window.sessionStorage.getItem('forge_quote_scoping_draft_v1'))
+    expect(rawSessionDraft).not.toBeNull()
+    expect(rawSessionDraft).not.toContain('Sensitive Person Name')
+
+    await page.getByRole('button', { name: /03.*Project Data/i }).click()
+    await expect(page.locator('#quote-location')).toHaveValue('Debrecen')
+    await page.getByRole('button', { name: /Clear saved progress/i }).click()
+    const clearedDraft = await page.evaluate(() => window.sessionStorage.getItem('forge_quote_scoping_draft_v1'))
+    expect(clearedDraft).toBeNull()
   })
 })

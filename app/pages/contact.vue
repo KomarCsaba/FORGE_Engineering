@@ -32,6 +32,30 @@ const form = reactive({
 const formErrors = ref<Record<string, string>>({})
 const submitted = ref(false)
 
+function clearContactFieldError(field: 'company' | 'name' | 'email' | 'message') {
+  if (formErrors.value[field]) {
+    const { [field]: _removed, ...rest } = formErrors.value
+    formErrors.value = rest
+  }
+}
+
+function focusFirstContactError(errors: Record<string, string>) {
+  const idMap: Record<string, string> = {
+    company: 'contact-company',
+    name: 'contact-name',
+    email: 'contact-email',
+    message: 'contact-message',
+  }
+  nextTick(() => {
+    for (const key of Object.keys(idMap)) {
+      if (errors[key]) {
+        document.getElementById(idMap[key]!)?.focus()
+        break
+      }
+    }
+  })
+}
+
 async function handleSubmit() {
   if (busy.value) return
   submitted.value = false
@@ -44,6 +68,7 @@ async function handleSubmit() {
       nextErrors[key] = t('submissions.invalidField')
     }
     formErrors.value = nextErrors
+    focusFirstContactError(nextErrors)
     return
   }
 
@@ -160,8 +185,9 @@ async function handleSubmit() {
                   type="text"
                   maxlength="200" autocomplete="organization" required :aria-invalid="!!formErrors.company" :aria-describedby="formErrors.company ? 'contact-company-error' : undefined"
                   class="w-full px-3.5 py-2.5 bg-white border border-[#181A1D]/30 text-sm text-[#181A1D] focus:border-[#FF641E]"
+                  @input="clearContactFieldError('company')"
                 >
-                <p v-if="formErrors.company" id="contact-company-error" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
+                <p v-if="formErrors.company" id="contact-company-error" role="alert" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
                   {{ formErrors.company }}
                 </p>
               </div>
@@ -176,8 +202,9 @@ async function handleSubmit() {
                   type="text"
                   maxlength="200" autocomplete="name" required :aria-invalid="!!formErrors.name" :aria-describedby="formErrors.name ? 'contact-name-error' : undefined"
                   class="w-full px-3.5 py-2.5 bg-white border border-[#181A1D]/30 text-sm text-[#181A1D] focus:border-[#FF641E]"
+                  @input="clearContactFieldError('name')"
                 >
-                <p v-if="formErrors.name" id="contact-name-error" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
+                <p v-if="formErrors.name" id="contact-name-error" role="alert" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
                   {{ formErrors.name }}
                 </p>
               </div>
@@ -193,8 +220,9 @@ async function handleSubmit() {
                 type="email"
                 maxlength="254" autocomplete="email" required :aria-invalid="!!formErrors.email" :aria-describedby="formErrors.email ? 'contact-email-error' : undefined"
                 class="w-full px-3.5 py-2.5 bg-white border border-[#181A1D]/30 text-sm text-[#181A1D] focus:border-[#FF641E]"
+                @input="clearContactFieldError('email')"
               >
-              <p v-if="formErrors.email" id="contact-email-error" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
+              <p v-if="formErrors.email" id="contact-email-error" role="alert" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
                 {{ formErrors.email }}
               </p>
             </div>
@@ -209,15 +237,22 @@ async function handleSubmit() {
                 rows="5"
                 maxlength="5000" required :aria-invalid="!!formErrors.message" :aria-describedby="formErrors.message ? 'contact-message-error' : undefined"
                 class="w-full px-3.5 py-2.5 bg-white border border-[#181A1D]/30 text-sm text-[#181A1D] focus:border-[#FF641E]"
+                @input="clearContactFieldError('message')"
               />
-              <p v-if="formErrors.message" id="contact-message-error" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
+              <p v-if="formErrors.message" id="contact-message-error" role="alert" class="mt-1 text-xs text-[#9E3304] font-mono-tech">
                 {{ formErrors.message }}
               </p>
             </div>
 
             <label v-if="live" class="flex gap-2 items-start text-sm"><input v-model="acknowledged" type="checkbox" required class="mt-1">{{ t('privacy.acknowledge') }}</label>
-            <NuxtLink v-if="live" :to="localePath('/privacy')" target="_blank" rel="noopener noreferrer" class="text-[#FF8A52] text-sm underline">{{ t('privacy.link') }}</NuxtLink>
-            <p v-if="error" role="alert" class="text-sm text-[#9E3304]">{{ t(error) }}</p>
+            <NuxtLink v-if="live" :to="localePath('/privacy')" target="_blank" rel="noopener noreferrer" class="inline-block text-[#9E3304] font-medium text-sm underline">{{ t('privacy.link') }}</NuxtLink>
+            <p v-if="live" class="text-xs text-[#43474D] leading-relaxed">{{ t('submissions.nonBindingHint') }}</p>
+            <div v-if="error" role="alert" class="p-3 border border-[#9E3304] bg-[#F1F1ED] space-y-2">
+              <p class="text-sm text-[#9E3304]">{{ t(error) }}</p>
+              <button type="submit" :disabled="busy" class="font-mono-tech text-xs uppercase font-semibold underline text-[#181A1D]">
+                {{ t('submissions.retry') }}
+              </button>
+            </div>
             <button type="submit" :disabled="busy" class="forge-btn-primary disabled:opacity-50">
               {{ t(busy ? 'submissions.sending' : live ? 'submissions.send' : 'contactPage.formSubmit') }}
             </button>

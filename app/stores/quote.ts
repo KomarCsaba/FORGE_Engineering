@@ -15,6 +15,11 @@ import type {
   QuoteServiceOption,
 } from '~/types/quote'
 import {
+  clearQuoteScopingDraft,
+  loadQuoteScopingDraft,
+  saveQuoteScopingDraft,
+} from '~/utils/quoteDraftStorage'
+import {
   applyProjectTypeDependencies,
   createDemoContactPreset,
   createInitialQuoteSelection,
@@ -33,6 +38,7 @@ export const useQuoteStore = defineStore('forge-quote', () => {
   const documentError = ref<LocalizedText | null>(null)
   const isCompleted = ref<boolean>(false)
   const confirmationReference = ref('')
+  const draftRestored = ref<boolean>(false)
 
   const readinessAssessment = computed(() => buildReadinessAssessment(selection.value))
 
@@ -160,10 +166,44 @@ export const useQuoteStore = defineStore('forge-quote', () => {
       selection.value = createInitialQuoteSelection()
       stepErrors.value = {}
       documentError.value = null
+      draftRestored.value = false
+      clearQuoteScopingDraft()
       return true
     }
 
     return false
+  }
+
+  function restoreScopingDraft(): boolean {
+    if (isCompleted.value) return false
+    if (
+      currentStep.value > 1 ||
+      selection.value.projectType !== '' ||
+      selection.value.location !== '' ||
+      selection.value.floorArea !== null
+    ) {
+      return false
+    }
+
+    const saved = loadQuoteScopingDraft()
+    if (!saved) return false
+
+    const base = createInitialQuoteSelection()
+    selection.value = {
+      ...base,
+      ...saved.scoping,
+      // Megtartjuk az URL-ből előre kiválasztott szolgáltatást is, ha már bekerült
+      services: Array.from(new Set([...saved.scoping.services, ...selection.value.services])),
+    }
+    currentStep.value = saved.currentStep
+    highestUnlockedStep.value = saved.highestUnlockedStep
+    draftRestored.value = true
+    return true
+  }
+
+  function persistScopingDraft() {
+    if (isCompleted.value) return
+    saveQuoteScopingDraft(currentStep.value, highestUnlockedStep.value, selection.value)
   }
 
   function goToStep(step: number) {
@@ -203,6 +243,8 @@ export const useQuoteStore = defineStore('forge-quote', () => {
     documentError.value = null
     isCompleted.value = false
     confirmationReference.value = ''
+    draftRestored.value = false
+    clearQuoteScopingDraft()
   }
 
   return {
@@ -213,6 +255,7 @@ export const useQuoteStore = defineStore('forge-quote', () => {
     documentError,
     isCompleted,
     confirmationReference,
+    draftRestored,
     readinessAssessment,
     applyPreselectedServiceFromQuery,
     setProjectType,
@@ -226,6 +269,8 @@ export const useQuoteStore = defineStore('forge-quote', () => {
     clearContact,
     clearFieldError,
     validateAndAdvance,
+    restoreScopingDraft,
+    persistScopingDraft,
     goToStep,
     goBack,
     resetQuoteDemo,
