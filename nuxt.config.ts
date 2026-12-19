@@ -102,6 +102,8 @@ export default defineNuxtConfig({
       brotli: true,
     },
     prerender: {
+      // A Vercel képoptimalizálási végpontját a platform futásidőben szolgálja ki.
+      ignore: ['/_vercel/image'],
       crawlLinks: true,
       routes: [
         '/hu',
