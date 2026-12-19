@@ -1,32 +1,151 @@
-# FORGE Engineering — production readiness
+# FORGE Engineering — production-readiness checklist
 
-## 1. Data and quotation infrastructure
+**Updated:** 19 December 2026  
+**Scope:** From functional portfolio reference to a maintainable, secure, real-company B2B website. Actual content entry is a separate handover dependency. No paid upgrade, new vendor, or production activation is implied by listing a task.
 
-- [x] Dedicated Supabase project in an EU region.
-- [x] Quotation workflow: validated project brief, unique reference, staff queue, status and notes.
-- [x] Private technical-document storage with signed uploads/downloads.
-- [x] Server-only database grants, row-level security, rate limiting and explicit staff allow-list.
-- [x] Vercel production environment configured with server-only secrets and quotation feature flag.
-- [ ] Verify a non-sensitive test quotation against the hosted database.
-- [ ] Create the first Auth staff account and verify authorized dashboard login.
+**Priority:** P0 = before collecting real customer or applicant data; P1 = before public/company launch; P2 = recommended operational maturity; P3 = optional business expansion.
 
-## 2. Contact and recruitment
+## Completed baseline
 
-- [x] Contact submission API and bilingual form.
-- [x] Application submission API and bilingual form, including optional private PDF CV.
-- [x] Separate contact and recruitment inboxes with status, notes, pagination and signed downloads.
-- [x] Data table and security migration applied to the hosted database.
-- [x] Unit tests and protected-by-default demo mode.
-- [ ] Enable contact and recruitment only after the actual contact details, real vacancies and privacy notices are ready.
-- [ ] Test live contact and application submission, CV download and staff role permissions before launch.
+- [x] Responsive bilingual Nuxt website with services, projects, case studies, engineering diagrams, timelines, insights and careers.
+- [x] Corrected language switcher layout and Vercel image prerender issue.
+- [x] Structured content and existing search/filter, SEO, accessibility and build checks.
+- [x] Dedicated Supabase project in Frankfurt; private document bucket; server-only permissions, RLS and rate limits.
+- [x] Eight-step live quotation workflow with persisted records, reference numbers, status and staff notes.
+- [x] Contact and career submission APIs and bilingual forms; optional PDF CV; independent activation flags.
+- [x] Protected staff dashboard and three separate inboxes.
+- [x] Vercel secrets configured; quote flag enabled; synthetic quotation submitted and matching database record verified.
+- [x] Public Auth registration disabled; first individual staff account created, confirmed and allow-listed.
+- [x] 31 unit tests, 20 browser regression tests, type check, lint, production build, GitHub CI and Vercel deployment passed for commit 45474b5.
 
-## 3. Operational readiness (next)
+## Phase 1 — Close current verification gaps (P0)
 
-- [ ] Staff role separation (sales, HR, administrators), individual accounts and MFA.
-- [ ] Real email notifications for incoming enquiries with delivery monitoring; avoid including attachments or confidential data in notification emails.
-- [ ] Scheduled cleanup, company-approved data retention and deletion procedures.
-- [ ] Malware scanning/quarantine for attachments; separate data and document backups with tested restore drills.
-- [ ] Error monitoring, uptime checks and incident-response ownership.
-- [ ] Production hosting plan, capacity limits, vendor contracts and access reviews.
-- [ ] Real company information, current job listings, company-approved privacy notices, actual domain and indexing settings.
-- [ ] Final accessibility, mobile, performance, security and workflow acceptance tests.
+- [ ] Sign into the live staff dashboard with the first authorized account; verify the synthetic quotation appears and logout works.
+- [ ] Verify HU/EN live quotation submission with no attachments, a genuine synthetic PDF and multiple permitted technical files.
+- [ ] Verify actual direct signed uploads, attachment size/type errors, duplicate files, interrupted uploads, expiration, retries and final submission.
+- [ ] Verify staff-only signed downloads, invalid and expired download links, and denial of anonymous/direct file access.
+- [ ] Test live contact and career flows end to end in an isolated test environment; verify CV upload, submission reference, dashboard item and status update.
+- [ ] Verify correct error/success feedback, no duplicate record after retry, and concurrent edit conflict behavior.
+- [ ] Add automated tests exercising the live server/DB workflows, not only the non-transmitting demo and mocked UI.
+- [ ] Keep live contact and recruiting disabled on the fictional site; label live quotation testing clearly and do not enter genuine personal or confidential documents until approved launch.
+
+## Phase 2 — Staff identity, permissions and administration (P0)
+
+- [ ] Implement permission tiers: administrator, sales/engineering, HR, content editor, and read-only where needed.
+- [ ] Enforce permissions on every server route and download; isolate recruitment/CV information from general staff.
+- [ ] Build staff management for invitation, activation/deactivation, role changes and offboarding.
+- [ ] Add secure password reset and invitation acceptance flows; verify correct redirect allow-list and email delivery.
+- [ ] Add MFA for privileged users and appropriate session expiry/re-authentication; verify session revocation.
+- [ ] Add a protected audit trail for access-sensitive actions, account changes, status changes, file downloads, exports and deletions.
+- [ ] Test unauthorized, deactivated and wrong-role users against all APIs, including direct requests and ID tampering.
+
+## Phase 3 — Notifications and lead operations (P1; security-sensitive parts P0)
+
+- [ ] Select and configure a transactional email provider and verified sender domain; configure SPF, DKIM and DMARC.
+- [ ] Send a customer/candidate confirmation with reference number and appropriate next-step wording in the selected language.
+- [ ] Route new quote, contact and recruitment notifications to designated staff; avoid PII or confidential attachments in notification emails.
+- [ ] Add an outbox/queue with idempotent delivery, retries, delivery/bounce status and failure alerts.
+- [ ] Add dashboard search, filters by reference/date/status, priority and assignee; retain pagination.
+- [ ] Assign owners, internal follow-up dates and reminders; record changes and contact history.
+- [ ] Add business-approved status pipelines, including contact and hiring workflows; keep hiring outcomes under human control.
+- [ ] Add secure, permission-checked export and reporting with privacy safeguards, or a CRM integration instead of duplicate lead systems.
+- [ ] Add dashboard summaries of new, overdue and completed work and basic quote conversion metrics.
+
+## Phase 4 — Secure document handling and abuse protection (P0)
+
+- [ ] Define allowed document types, size/count limits, and business requirements for large CAD/BIM transfers.
+- [ ] Validate file content/signature and server-side metadata, not just filenames/MIME declarations.
+- [ ] Quarantine new files; scan for malware using a vetted scanner and release only clean files for staff access.
+- [ ] Restrict risky active content and enforce safe download response headers; never render untrusted uploaded documents inline.
+- [ ] Add automated expired-draft/object reconciliation and orphan cleanup; verify cleanup cannot delete submitted or retained documents.
+- [ ] Harden anti-spam, per-route rate limits, CAPTCHA/bot protection if justified, and request body/time limits.
+- [ ] Add safe idempotency/retry handling, duplicate submission controls and protection against file upload abuse/cost spikes.
+- [ ] Test storage access isolation, signed URL scope/expiry, malicious files, abuse bursts and interrupted requests.
+
+## Phase 5 — Data handling, privacy and security review (P0)
+
+- [ ] Agree the data inventory, data owners, purpose, retention periods and authorized recipients for quote, contact and applicant data.
+- [ ] Publish company-approved bilingual privacy and recruitment notices, and clear document/confidentiality instructions at relevant forms.
+- [ ] Define and build staff-controlled access, correction, export and deletion requests, including related documents and logs.
+- [ ] Automate approved retention/deletion rules and safe exceptions for records requiring preservation.
+- [ ] Review cookie/analytics behavior and implement appropriate choices for optional tracking before enabling it.
+- [ ] Review hosting/data location, vendor arrangements, confidentiality, logging and access with the company's responsible person/legal reviewer.
+- [ ] Review Nuxt/API security: HTTPS, CSP and other headers, CSRF/origin handling, injection/XSS, request validation, IDOR, session security and caching.
+- [ ] Audit dependency vulnerabilities, secrets in repository/build logs, and permission scope; document credential rotation and incident procedures.
+- [ ] Perform independent security testing and resolve high-risk findings before collecting actual data.
+
+## Phase 6 — Reliability, environments and recovery (P0/P1)
+
+- [ ] Establish distinct development/staging and production environments, with isolated Supabase projects and synthetic staging data.
+- [ ] Standardize local setup, environment variables, and reproducible Supabase migrations; reconcile hosted/local migration version history.
+- [ ] Use safe migration rollout/backward compatibility with a documented rollback procedure; rehearse recovery from a failed deploy.
+- [ ] Configure production hosting/database plan and usage limits appropriate to commercial traffic, availability and document volume; no purchase without owner approval.
+- [ ] Configure scheduled database backups and separate Storage-object backups, encrypted and access-controlled as appropriate.
+- [ ] Test restoring database and files in isolation; document recovery objectives, ownership and recovery instructions.
+- [ ] Configure uptime checks for public pages, APIs, database workflow and dashboard; establish alert recipients.
+- [ ] Add server error reporting, structured redacted logs, request correlation and alerting for failed/slow submissions, email failures and storage limits.
+- [ ] Add maintenance mode, failure messaging and fallback contact route that does not lose submissions.
+- [ ] Load-test representative simultaneous submissions/uploads; measure latency and capacity and remediate bottlenecks.
+
+## Phase 7 — Content management (P1/P2)
+
+- [ ] Build a restricted CMS for services, industries, projects/case studies, team, careers, insights and business/contact settings.
+- [ ] Support CRUD, bilingual HU/EN editing, drafts, preview, publication/unpublication, slugs and redirects.
+- [ ] Validate content relationships, required translations, media attributes, alt text and project timeline/technical fields.
+- [ ] Implement media library with safe staff uploads, image optimization, ownership/credit information and accessible alternatives.
+- [ ] Add editor/publisher role controls, revision history, audit logging and restore previous version.
+- [ ] Ensure published changes update cached pages, project links, SEO metadata, sitemap and feeds safely.
+- [ ] Migrate existing typed demo content into the CMS without losing current visual design or bilingual routes.
+
+## Phase 8 — Public UX, accessibility and performance (P1)
+
+- [ ] Review homepage/service pages, key calls to action and contact paths against the company's actual customer journey.
+- [ ] Improve complex quote wizard guidance, validation, progress saving/recovery and mobile usability without retaining sensitive data unnecessarily.
+- [ ] Make live forms clearly non-binding and provide accurate expected response instructions.
+- [ ] Test mobile/desktop layouts, language switching, long translations, modal focus, keyboard navigation and form error announcements.
+- [ ] Complete manual accessibility testing with keyboard and screen readers; fix remaining automatic/manual findings.
+- [ ] Test Chrome, Firefox, Safari and Edge, supported mobile browsers, low bandwidth and reduced-motion behavior.
+- [ ] Measure Core Web Vitals on deployed production pages; improve mobile LCP, image delivery, caching, loading and JavaScript bundle size.
+- [ ] Add safe 404/error pages, loading states, validation states, broken-link checks and network failure recovery.
+
+## Phase 9 — Search visibility and business analytics (P1/P2)
+
+- [ ] Configure actual canonical domain, HTTPS redirects, localized hreflang, titles/descriptions, sitemap and robots rules.
+- [ ] Add accurate structured data for the real organization, service, article and legitimate job listings; validate it.
+- [ ] Ensure private/admin, staging and demo content stay out of public indexing; enable indexing only after owner approves launch.
+- [ ] Configure Google Search Console and relevant webmaster tools; submit and check the sitemap, canonical URLs and indexed pages.
+- [ ] Set up privacy-aware event tracking for quote starts/completion, contact submissions and service/project interest, without sending personal form details.
+- [ ] Define reporting and conversion metrics useful to the business; validate data quality and alerting for failures.
+
+## Phase 10 — Company handover and launch gate (P0/P1; content inputs excluded from development estimates)
+
+- [ ] Replace fictional contact, organization, services, projects, staff, vacancies, photos and claims with verified, approved real information.
+- [ ] Obtain rights/approval for real imagery, plans, client references, staff details and any claims; remove unverified credentials/certification claims.
+- [ ] Confirm legal/brand/privacy copy and confidentiality expectations with the responsible company stakeholders.
+- [ ] Set up real domain, verified email sender, operational inbox owners and response times.
+- [ ] Document deployment, staff onboarding, editors' workflows, backup/restore, data requests, incident response and ongoing maintenance.
+- [ ] Update README, setup instructions and architectural notes to reflect current live functionality, migrations and feature switches.
+- [ ] Define release acceptance criteria and have staff complete operational UAT: quote, file, contact, HR and content flows.
+- [ ] Run typecheck, lint, unit, integration, end-to-end, accessibility, security, performance and restore checks; record release evidence.
+- [ ] Remove or clearly isolate synthetic test records according to the agreed cleanup process; ensure actual data never enters staging.
+- [ ] Approve the launch checklist, activate eligible feature flags and indexing, smoke-test the production site, and hand over access.
+
+## Phase 11 — Ongoing maintenance (P2)
+
+- [ ] Define maintenance owner, support contact, review intervals and incident escalation process.
+- [ ] Schedule dependency/security upgrades, automated regression tests and regular backup restore drills.
+- [ ] Review permissions, inactive accounts, rate limits, logs, storage/database usage, cost and incident alerts.
+- [ ] Review content freshness, accessibility, broken links, analytics and real enquiry conversion regularly.
+- [ ] Reassess storage/security, retention and hosting arrangements as the company grows.
+
+## Phase 12 — Optional business extensions (P3; only if the company needs them)
+
+- [ ] CRM/ERP integration and automated lead handoff to existing sales tools (if not included in Phase 3).
+- [ ] Client portal with authenticated project/document access and explicit per-client permissions.
+- [ ] Secure tender/document exchange for large BIM/CAD packages with resumable transfer.
+- [ ] Project progress updates and milestone reporting for authorized clients.
+- [ ] Advanced proposal/quotation generation, versioning and approval workflow; no automated binding engineering estimate.
+- [ ] Recruitment ATS integration, interview coordination and applicant communications.
+- [ ] Additional languages, office locations and market-specific services.
+
+**Definition of done:** An authorized business representative can independently manage content, leads and staff; public submissions and private files work securely; incidents, backups and recovery are tested; the real company approves content and data-handling arrangements; and production launch passes documented acceptance checks.
