@@ -4,6 +4,7 @@ import { ENGINEERING_COMPETENCIES } from '~/content/engineering/competencies'
 import { bySlug, projectsByService, relatedServices as findRelatedServices } from '~/utils/contentQueries'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
+import { buildServiceSchema } from '~/utils/structuredData'
 
 /**
  * Szolgáltatás részletes oldala: problémafelvetés, feladatkörök, folyamatlépések,
@@ -13,6 +14,8 @@ const route = useRoute()
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const runtimeConfig = useRuntimeConfig()
+const { trackEvent } = useForgeAnalytics()
 
 const { services, projects } = await useForgeContent('services', 'projects')
 const service = computed(() => bySlug(services.value, String(route.params.slug || '')))
@@ -25,7 +28,21 @@ useForgeSeo(() => ({
   title: service.value ? getLocalizedText(service.value.title, currentLocale.value) : t('services.eyebrow'),
   description: service.value ? getLocalizedText(service.value.summary, currentLocale.value) : '',
   image: service.value?.image.src,
+  forceNoIndex: route.query.preview === '1',
+  structuredData: service.value
+    ? buildServiceSchema(service.value, currentLocale.value, String(runtimeConfig.public.siteUrl || ''), t('brand.name'))
+    : null,
 }))
+
+onMounted(() => {
+  if (service.value && route.query.preview !== '1') {
+    trackEvent('service_viewed', {
+      locale: currentLocale.value,
+      serviceCode: service.value.code,
+      slug: service.value.slug,
+    })
+  }
+})
 
 const relatedProjects = computed(() => service.value ? projectsByService(projects.value, service.value.id) : [])
 const relatedServices = computed(() => service.value ? findRelatedServices(services.value, service.value) : [])

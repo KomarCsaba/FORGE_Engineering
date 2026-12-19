@@ -2,6 +2,7 @@
 import { ArrowRight, ArrowUpRight, Compass, Cpu, HardHat, Layers } from '@lucide/vue'
 import type { LocaleCode } from '~/types/domain'
 import { getLocalizedText } from '~/utils/formatting'
+import { buildOrganizationSchema } from '~/utils/structuredData'
 
 /**
  * FORGE Engineering főoldal.
@@ -13,10 +14,20 @@ const { locale, t, tm, rt } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
 const { industries: INDUSTRIES, projects: PROJECTS, services: SERVICES } = await useForgeContent('industries', 'projects', 'services')
+const runtimeConfig = useRuntimeConfig()
+const siteContact = useSiteContact()
 
 useForgeSeo(() => ({
   title: `${t('brand.name')} — ${t('brand.slogan')}`,
   description: t('home.heroLead'),
+  structuredData: buildOrganizationSchema({
+    siteUrl: String(runtimeConfig.public.siteUrl || ''),
+    locale: currentLocale.value,
+    name: t('brand.name'),
+    description: t('home.heroLead'),
+    email: siteContact.value.email,
+    phone: siteContact.value.phone,
+  }),
 }))
 
 const heroContainerRef = ref<HTMLElement | null>(null)

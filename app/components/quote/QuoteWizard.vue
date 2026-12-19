@@ -44,12 +44,17 @@ const submitError = ref('')
 const acknowledged = ref(false)
 const localFiles = new Map<string, File>()
 let pending: { snapshot: string; draft: InquiryDraft; uploaded: Set<string> } | undefined
+const { trackEvent } = useForgeAnalytics()
 
 onMounted(() => {
   quoteStore.restoreScopingDraft()
   if (route.query.service) {
     quoteStore.applyPreselectedServiceFromQuery(route.query.service)
   }
+  trackEvent('quote_started', {
+    locale: currentLocale.value,
+    ...(typeof route.query.service === 'string' ? { preselectedService: route.query.service } : {}),
+  })
 })
 
 watch(
@@ -222,7 +227,16 @@ async function handleNext() {
       pending = undefined
       localFiles.clear()
       acknowledged.value = false
+      const completedPayload = {
+        locale: currentLocale.value,
+        mode: 'live',
+        projectType: quoteStore.selection.projectType,
+        serviceCount: quoteStore.selection.services.length,
+        budgetBand: quoteStore.selection.budgetBand,
+        hasDocuments: quoteStore.selection.documents.length > 0,
+      }
       quoteStore.validateAndAdvance()
+      trackEvent('quote_submitted', completedPayload)
       focusStepHeading()
     } catch (error) {
       const code = (error as { statusCode?: number }).statusCode
@@ -239,8 +253,24 @@ async function handleNext() {
     }
     return
   }
+  const previousStep = quoteStore.currentStep
+  const demoSnapshot = previousStep === 7
+    ? {
+        locale: currentLocale.value,
+        mode: 'demo',
+        projectType: quoteStore.selection.projectType,
+        serviceCount: quoteStore.selection.services.length,
+        budgetBand: quoteStore.selection.budgetBand,
+        hasDocuments: quoteStore.selection.documents.length > 0,
+      }
+    : null
   const advanced = quoteStore.validateAndAdvance()
   if (advanced) {
+    if (previousStep < 7) {
+      trackEvent('quote_step_completed', { locale: currentLocale.value, step: previousStep })
+    } else if (demoSnapshot) {
+      trackEvent('quote_submitted', demoSnapshot)
+    }
     focusStepHeading()
   } else {
     focusFirstInvalidField()

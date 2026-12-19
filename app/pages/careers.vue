@@ -3,6 +3,8 @@ import { ArrowUpRight, CheckCircle2, Search, X } from '@lucide/vue'
 import type { CareerPosition, LocaleCode } from '~/types/domain'
 import { trapFocusInContainer } from '~/utils/focusTrap'
 import { getLocalizedList, getLocalizedText } from '~/utils/formatting'
+import { isTruthyEnvFlag } from '~/utils/seo'
+import { buildJobPostingSchema } from '~/utils/structuredData'
 import { careerFormSchema, cvSchema } from '~/utils/submissionSchema'
 
 /**
@@ -14,7 +16,9 @@ const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
 const { careers: CAREER_POSITIONS } = await useForgeContent('careers')
 const config = useRuntimeConfig()
-const live = computed(() => String(config.public.inquiriesEnabled) === 'true' && String(config.public.careersEnabled) === 'true')
+const live = computed(() => isTruthyEnvFlag(config.public.inquiriesEnabled) && isTruthyEnvFlag(config.public.careersEnabled))
+const realCompany = computed(() => isTruthyEnvFlag(config.public.realCompanyMode))
+const { trackEvent } = useForgeAnalytics()
 const application = reactive({ name: '', email: '', phone: '', message: '' })
 const cv = shallowRef<File>()
 const acknowledged = ref(false)
@@ -23,7 +27,13 @@ const { busy, error, reference, send, reset } = useForgeSubmission()
 useForgeSeo(() => ({
   title: t('careersPage.title'),
   description: t('careersPage.subtitle'),
-  forceNoIndex: true,
+  forceNoIndex: !realCompany.value || !live.value,
+  structuredData:
+    realCompany.value && live.value
+      ? CAREER_POSITIONS.value.map((pos) =>
+          buildJobPostingSchema(pos, currentLocale.value, String(config.public.siteUrl || ''), t('brand.name')),
+        )
+      : null,
 }))
 
 const searchQuery = ref('')
@@ -103,6 +113,12 @@ async function submitApplication() {
     ...(cv.value ? { cv: { name: cv.value.name, sizeBytes: cv.value.size } } : {}) }, cv.value)
   if (completed) {
     demoConfirmed.value = true
+    trackEvent('career_application_submitted', {
+      locale: currentLocale.value,
+      mode: 'live',
+      positionCode: activeDemoRole.value.code,
+      hasCv: Boolean(cv.value),
+    })
     Object.assign(application, { name: '', email: '', phone: '', message: '' })
     cv.value = undefined
     acknowledged.value = false

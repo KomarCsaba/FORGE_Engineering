@@ -16,6 +16,7 @@ const config = useRuntimeConfig()
 const live = computed(() => String(config.public.inquiriesEnabled) === 'true' && String(config.public.contactEnabled) === 'true')
 const acknowledged = ref(false)
 const { busy, error, reference, send } = useForgeSubmission()
+const { trackEvent } = useForgeAnalytics()
 
 useForgeSeo(() => ({
   title: t('contactPage.title'),
@@ -78,6 +79,10 @@ async function handleSubmit() {
     if (!await send({ kind: 'contact', locale: currentLocale.value, acknowledged: true, payload: result.data })) return
   }
   submitted.value = true
+  trackEvent('contact_submitted', {
+    locale: currentLocale.value,
+    mode: live.value ? 'live' : 'demo',
+  })
   // Demonstrációs űrlap: az adatokat töröljük lezáráskor, nem küldjük sehova
   form.company = ''
   form.name = ''

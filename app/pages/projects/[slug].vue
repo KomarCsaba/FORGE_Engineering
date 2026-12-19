@@ -17,6 +17,7 @@ const route = useRoute()
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const { trackEvent } = useForgeAnalytics()
 
 const { projects, services } = await useForgeContent('projects', 'services')
 const project = computed(() => bySlug(projects.value, String(route.params.slug || '')))
@@ -30,7 +31,19 @@ useForgeSeo(() => ({
   title: project.value ? `${project.value.code} — ${getLocalizedText(project.value.title, currentLocale.value)}` : t('projects.eyebrow'),
   description: project.value ? getLocalizedText(project.value.subtitle, currentLocale.value) : '',
   image: project.value?.coverImage.src,
+  forceNoIndex: route.query.preview === '1',
 }))
+
+onMounted(() => {
+  if (project.value && route.query.preview !== '1') {
+    trackEvent('project_viewed', {
+      locale: currentLocale.value,
+      projectCode: project.value.code,
+      slug: project.value.slug,
+      industry: project.value.industry,
+    })
+  }
+})
 
 const projectServices = computed<Service[]>(() => project.value ? pickByIds(services.value, project.value.serviceIds) : [])
 

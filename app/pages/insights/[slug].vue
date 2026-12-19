@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, Clock } from '@lucide/vue'
 import { bySlug, pickByIds, relatedArticles as findRelatedArticles } from '~/utils/contentQueries'
 import type { LocaleCode, Service } from '~/types/domain'
 import { formatDateLocalized, getLocalizedList, getLocalizedText } from '~/utils/formatting'
+import { buildArticleSchema } from '~/utils/structuredData'
 
 /**
  * Mérnöki magazin cikkoldala (/insights/[slug]).
@@ -11,6 +12,8 @@ const route = useRoute()
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
+const runtimeConfig = useRuntimeConfig()
+const { trackEvent } = useForgeAnalytics()
 
 const { articles, services } = await useForgeContent('articles', 'services')
 const article = computed(() => bySlug(articles.value, String(route.params.slug || '')))
@@ -23,7 +26,22 @@ useForgeSeo(() => ({
   title: article.value ? getLocalizedText(article.value.title, currentLocale.value) : t('insightsPage.eyebrow'),
   description: article.value ? getLocalizedText(article.value.excerpt, currentLocale.value) : '',
   image: article.value?.coverImage.src,
+  ogType: 'article',
+  forceNoIndex: route.query.preview === '1',
+  structuredData: article.value
+    ? buildArticleSchema(article.value, currentLocale.value, String(runtimeConfig.public.siteUrl || ''), t('brand.name'))
+    : null,
 }))
+
+onMounted(() => {
+  if (article.value && route.query.preview !== '1') {
+    trackEvent('article_viewed', {
+      locale: currentLocale.value,
+      articleCode: article.value.code,
+      slug: article.value.slug,
+    })
+  }
+})
 
 const relatedArticles = computed(() => article.value ? findRelatedArticles(articles.value, article.value) : [])
 const relatedServices = computed<Service[]>(() => article.value ? pickByIds(services.value, article.value.relatedServiceIds) : [])

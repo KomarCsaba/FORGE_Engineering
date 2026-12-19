@@ -94,7 +94,7 @@ export default defineNuxtConfig({
     emailFrom: '',
     emailReplyTo: '',
     public: {
-      realCompanyMode: false,
+      realCompanyMode: process.env.NUXT_PUBLIC_REAL_COMPANY_MODE === 'true',
       inquiriesEnabled: process.env.NUXT_PUBLIC_INQUIRIES_ENABLED === 'true',
       contactEnabled: process.env.NUXT_PUBLIC_CONTACT_ENABLED === 'true',
       careersEnabled: process.env.NUXT_PUBLIC_CAREERS_ENABLED === 'true',
@@ -147,6 +147,9 @@ export default defineNuxtConfig({
     ...(cmsEnabled ? { '/hu/**': { headers: contentPageCache }, '/en/**': { headers: contentPageCache } } : {}),
     '/hu/admin': { prerender: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } },
     '/en/admin': { prerender: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } },
+    '/hu/privacy': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
+    '/en/privacy': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
+    '/forge-staff-auth': { prerender: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } },
     '/api/forge/**': { prerender: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } },
     // Published content only; the handler sets a short CDN cache.
     '/api/forge/content/**': { prerender: false, headers: { 'x-robots-tag': 'noindex' } },

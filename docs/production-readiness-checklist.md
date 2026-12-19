@@ -78,12 +78,12 @@ Implemented in code & automated tests: bilingual `app/error.vue` recovery page (
 
 ## Phase 9 — Search visibility and business analytics (P1/P2)
 
-- [ ] Configure actual canonical domain, HTTPS redirects, localized hreflang, titles/descriptions, sitemap and robots rules.
-- [ ] Add accurate structured data for the real organization, service, article and legitimate job listings; validate it.
-- [ ] Ensure private/admin, staging and demo content stay out of public indexing; enable indexing only after owner approves launch.
-- [ ] Configure Google Search Console and relevant webmaster tools; submit and check the sitemap, canonical URLs and indexed pages.
-- [ ] Set up privacy-aware event tracking for quote starts/completion, contact submissions and service/project interest, without sending personal form details.
-- [ ] Define reporting and conversion metrics useful to the business; validate data quality and alerting for failures.
+Implemented in code & automated tests: normalized canonical/hreflang generation (`app/utils/seo.ts`, `useForgeSeo.ts`), preview/demo/staging `noindex` & `robots.txt` guards (`buildRobotsTxt`, `X-Robots-Tag` on `/admin`, `/privacy`, `/forge-staff-auth`, `/api/forge/**`), bilingual `sitemap.xml` with `xhtml:link` alternates and XML escaping, `realCompanyMode`-gated Schema.org JSON-LD builders (`app/utils/structuredData.ts`), and strict PII-free `@vercel/analytics` conversion tracking (`app/utils/analytics.ts`, `useForgeAnalytics.ts`). Remaining launch/external items:
+
+- [ ] Set the live domain (`NUXT_PUBLIC_SITE_URL`), verify HTTPS redirects on the custom domain, and enable `NUXT_PUBLIC_REAL_COMPANY_MODE=true` + `NUXT_PUBLIC_ALLOW_INDEXING=true` only at Phase 10 launch approval.
+- [ ] Validate rendered JSON-LD (`Organization`, `Service`, `Article`, and legitimate `JobPosting`) with Google Rich Results Test / Schema Validator once real company content is active.
+- [ ] Configure Google Search Console and relevant webmaster tools; submit `sitemap.xml`, check canonicals, and verify private/admin/preview routes remain unindexed.
+- [ ] Review live Vercel Web Analytics conversion funnels (`quote_started`, `quote_step_completed`, `quote_submitted`, `contact_submitted`, `career_application_submitted`, content interest) and set up production alerting if tracking failures occur.
 
 ## Phase 10 — Company handover and launch gate (P0/P1; content inputs excluded from development estimates)
 

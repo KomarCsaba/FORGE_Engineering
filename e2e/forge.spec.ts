@@ -308,4 +308,27 @@ test.describe('FORGE Engineering E2E & Accessibility', () => {
     const clearedDraft = await page.evaluate(() => window.sessionStorage.getItem('forge_quote_scoping_draft_v1'))
     expect(clearedDraft).toBeNull()
   })
+
+  test('24. Search visibility: canonical, hreflang, sitemap hreflang alternates, robots and no fake JSON-LD in demo mode', async ({ page, request }) => {
+    await page.goto('/en/services/general-contracting')
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en\/services\/general-contracting$/)
+    await expect(page.locator('link[rel="alternate"][hreflang="hu"]')).toHaveAttribute('href', /\/hu\/services\/general-contracting$/)
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /\/en\/services\/general-contracting$/)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0)
+
+    const robotsRes = await request.get('/robots.txt')
+    expect(robotsRes.status()).toBe(200)
+    expect(await robotsRes.text()).toContain('Disallow: /')
+
+    const sitemapRes = await request.get('/sitemap.xml')
+    expect(sitemapRes.status()).toBe(200)
+    const xml = await sitemapRes.text()
+    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
+    expect(xml).toContain('hreflang="hu"')
+    expect(xml).toContain('hreflang="en"')
+    expect(xml).not.toContain('/careers')
+    expect(xml).not.toContain('/admin')
+    expect(xml).not.toContain('/privacy')
+  })
 })
