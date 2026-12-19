@@ -108,7 +108,9 @@
       "password_changed": "Jelszó módosítva",
       "record_updated": "Rekord módosítva",
       "document_download": "Letöltési hivatkozás kiadva",
-      "draft_cleanup": "Lejárt piszkozatok törölve"
+      "draft_cleanup": "Lejárt piszkozatok törölve",
+      "records_exported": "Rekordok exportálva",
+      "staff_notifications_changed": "Értesítési beállítás módosítva"
     },
     "testingDisclaimer": "Bemutató rendszer: kizárólag mesterséges tesztadatokat küldjön be. Ne töltsön fel személyes, bizalmas vagy üzleti titkot tartalmazó dokumentumokat."
   },
@@ -133,7 +135,22 @@
     "contactInbox": "Kapcsolati üzenetek",
     "careerInbox": "Jelentkezések",
     "select": "Válasszon egy beküldést a részletek megtekintéséhez.",
-    "statuses": { "new": "Új", "reviewing": "Áttekintés alatt", "replied": "Megválaszolva", "closed": "Lezárva" }
+    "statuses": {
+      "new": "Új",
+      "reviewing": "Áttekintés alatt",
+      "replied": "Megválaszolva",
+      "closed": "Lezárva"
+    },
+    "careerStatuses": {
+      "new": "Új",
+      "screening": "Előszűrés",
+      "interview": "Interjú",
+      "offer": "Ajánlat",
+      "hired": "Felvéve",
+      "not_selected": "Nem került kiválasztásra",
+      "withdrawn": "Visszalépett"
+    },
+    "humanDecision": "A felvételi döntéseket kizárólag munkatársak rögzítik. A rendszer semmilyen automatikus elutasítást vagy rangsorolást nem végez."
   },
   "brand": {
     "name": "FORGE Engineering",
@@ -564,14 +581,38 @@
       "8": "Visszaigazolás"
     },
     "projectTypes": {
-      "industrial_facility": { "title": "Ipari létesítmény", "desc": "Gyártócsarnokok, üzemek és technológiai terek" },
-      "logistics_hub": { "title": "Logisztikai központ", "desc": "Nagy fesztávolságú raktárak és cross-dock bázisok" },
-      "commercial_property": { "title": "Kereskedelmi ingatlan", "desc": "Bemutatóterek, üzletközpontok, kereskedelmi egységek" },
-      "office_building": { "title": "Irodaház", "desc": "Többszintes irodakomplexumok és R&D központok" },
-      "residential_development": { "title": "Lakóingatlan-fejlesztés", "desc": "Többlakásos városi társasházak szerkezet- és generálépítése" },
-      "renovation": { "title": "Felújítás és korszerűsítés", "desc": "Meglévő ipari vagy városi épületek megújítása" },
-      "engineering_design": { "title": "Mérnöki tervezés", "desc": "BIM-koordináció, statika és előkészítési dokumentáció" },
-      "other": { "title": "Egyéb beruházás", "desc": "Speciális műszaki vagy vegyes funkciójú projekt" }
+      "industrial_facility": {
+        "title": "Ipari létesítmény",
+        "desc": "Gyártócsarnokok, üzemek és technológiai terek"
+      },
+      "logistics_hub": {
+        "title": "Logisztikai központ",
+        "desc": "Nagy fesztávolságú raktárak és cross-dock bázisok"
+      },
+      "commercial_property": {
+        "title": "Kereskedelmi ingatlan",
+        "desc": "Bemutatóterek, üzletközpontok, kereskedelmi egységek"
+      },
+      "office_building": {
+        "title": "Irodaház",
+        "desc": "Többszintes irodakomplexumok és R&D központok"
+      },
+      "residential_development": {
+        "title": "Lakóingatlan-fejlesztés",
+        "desc": "Többlakásos városi társasházak szerkezet- és generálépítése"
+      },
+      "renovation": {
+        "title": "Felújítás és korszerűsítés",
+        "desc": "Meglévő ipari vagy városi épületek megújítása"
+      },
+      "engineering_design": {
+        "title": "Mérnöki tervezés",
+        "desc": "BIM-koordináció, statika és előkészítési dokumentáció"
+      },
+      "other": {
+        "title": "Egyéb beruházás",
+        "desc": "Speciális műszaki vagy vegyes funkciójú projekt"
+      }
     },
     "servicesList": {
       "design": "Mérnöki tervezés",
@@ -747,5 +788,77 @@
       "won": "Megnyert",
       "lost": "Elveszített"
     }
+  },
+  "leads": {
+    "summaryTitle": "Munkaterhelés áttekintése",
+    "open": "Nyitott",
+    "new": "Új",
+    "overdue": "Lejárt utánkövetés",
+    "unassigned": "Nincs felelős",
+    "last7Days": "Utolsó 7 nap",
+    "conversion": "Ajánlat-konverzió",
+    "conversionHint": "{won} elnyert · {lost} elvesztett",
+    "noDecisions": "Még nincs lezárt ajánlat",
+    "emailTitle": "E-mail-küldés",
+    "emailPending": "Sorban áll",
+    "emailRetrying": "Újrapróbálás",
+    "emailDead": "Sikertelen",
+    "emailSent": "Elküldve (7 nap)",
+    "emailDisabled": "A visszaigazoló és értesítő e-mailek ki vannak kapcsolva, amíg az SMTP-küldés nincs beállítva.",
+    "emailDeadAlert": "Néhány e-mailt többszöri próbálkozás után sem sikerült kézbesíteni. Ellenőrizze az SMTP-fiókot és a küldő domaint.",
+    "search": "Keresés",
+    "searchPlaceholder": "Hivatkozási szám, név, cég vagy e-mail",
+    "searchHint": "Csak betűk, számok, szóköz és {'@'} . _ + - karakterek.",
+    "priority": "Prioritás",
+    "anyPriority": "Bármely prioritás",
+    "assignee": "Felelős",
+    "anyAssignee": "Bárki",
+    "me": "Én",
+    "unassignedOption": "Nincs felelős",
+    "overdueOnly": "Csak lejárt utánkövetések",
+    "from": "Beküldve ettől",
+    "to": "Beküldve eddig",
+    "apply": "Szűrés",
+    "reset": "Visszaállítás",
+    "export": "CSV-export",
+    "exporting": "Exportálás…",
+    "exportHint": "A szűrt listát exportálja (legfeljebb 1000 rekord) jegyzetek és üzenetek nélkül. Az exportálás naplózásra kerül; a fájlt a céges szabályok szerint tárolja és törölje.",
+    "exportTooLarge": "Több mint 1000 rekord felel meg a szűrésnek. Szűkítse a feltételeket az exportálás előtt.",
+    "followUp": "Utánkövetés dátuma",
+    "followUpHint": "Hagyja üresen, ha nincs tervezett utánkövetés.",
+    "clear": "Törlés",
+    "overdueBadge": "Lejárt",
+    "followUpOn": "Utánkövetés: {date}",
+    "noAssignee": "Nincs kiosztva",
+    "invalidSearch": "A keresésben csak betűket, számokat, szóközt és {'@'} . _ + - karaktereket használjon.",
+    "priorities": {
+      "low": "Alacsony",
+      "normal": "Normál",
+      "high": "Magas",
+      "urgent": "Sürgős"
+    },
+    "history": "Kapcsolattartási előzmények és változások",
+    "historyEmpty": "Még nincsenek előzmények.",
+    "addEntry": "Hozzáadás az előzményekhez",
+    "entryKind": "Típus",
+    "entryBody": "Összefoglaló",
+    "entryHint": "Rögzítse, miről egyeztettek és mit állapítottak meg. A bejegyzések nem szerkeszthetők és nem törölhetők.",
+    "entryAdded": "Bejegyzés hozzáadva.",
+    "kinds": {
+      "note": "Jegyzet",
+      "call": "Telefonhívás",
+      "email": "E-mail",
+      "meeting": "Megbeszélés"
+    },
+    "changeStatus": "Állapot: {from} → {to}",
+    "changePriority": "Prioritás: {from} → {to}",
+    "changeAssignee": "Felelős módosítva",
+    "changeFollowUp": "Utánkövetés dátuma módosítva",
+    "changeNotes": "Belső jegyzet szerkesztve",
+    "downloaded": "Dokumentumletöltési hivatkozás kiadva",
+    "unknownActor": "Korábbi munkatárs",
+    "notifications": "E-mail-értesítések",
+    "notificationsHint": "Minden új beküldésről e-mailt kap (csak hivatkozási számmal) azokban a postafiókokban, amelyeket a szerepköre olvashat.",
+    "notificationsSaved": "Értesítési beállítás mentve."
   }
 }

@@ -3,6 +3,9 @@ import { createError, type H3Event } from 'h3'
 import { canAccessStaffArea, staffRoles, type StaffRole } from '../app/types/staff'
 import { inspectForgeStaff, publicStaff, requireForgeStaff } from '../server/utils/forgeStaff'
 import { createHash } from 'node:crypto'
+import { readdirSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const { request, cookie, body, param } = vi.hoisted(() => ({ request: vi.fn(), cookie: vi.fn(), body: vi.fn(), param: vi.fn() }))
 vi.mock('h3', async importOriginal => ({ ...await importOriginal<typeof import('h3')>(), getCookie: cookie }))
@@ -41,6 +44,9 @@ let submissionDownload: Handler
 let quoteList: Handler
 let staffDirectory: Handler
 let protectedHandlers: [string, Handler][]
+let protectedRouteFiles: string[]
+/** Admin routes that are intentionally reachable without a valid staff session. */
+const publicAdminRoutes = ['session.post.ts', 'session.delete.ts', 'recovery/request.post.ts', 'recovery/complete.post.ts']
 beforeAll(async () => {
   vi.stubGlobal('defineEventHandler', (handler: Handler) => handler)
   vi.stubGlobal('createError', createError)
@@ -70,6 +76,19 @@ beforeAll(async () => {
     ['MFA removal', (await import('../server/api/forge/admin/mfa/[id].delete')).default as Handler],
     ['revoke sessions', (await import('../server/api/forge/admin/session/revoke-all.post')).default as Handler],
     ['session info', (await import('../server/api/forge/admin/session.get')).default as Handler],
+    ['assignees', (await import('../server/api/forge/admin/assignees.get')).default as Handler],
+    ['activity history', (await import('../server/api/forge/admin/activity/[area]/[id].get')).default as Handler],
+    ['activity entry', (await import('../server/api/forge/admin/activity/[area]/[id].post')).default as Handler],
+    ['summary', (await import('../server/api/forge/admin/summary.get')).default as Handler],
+    ['export', (await import('../server/api/forge/admin/export.get')).default as Handler],
+    ['staff notifications', (await import('../server/api/forge/admin/staff/[id]/notifications.post')).default as Handler],
+  ]
+  protectedRouteFiles = [
+    'inquiries/index.get.ts', 'submissions/[id].patch.ts', 'submissions/[id]/documents/[documentId].get.ts', 'staff/index.get.ts',
+    'inquiries/[id].patch.ts', 'inquiries/[id]/documents/[documentId].get.ts', 'submissions/index.get.ts', 'staff/[id].patch.ts',
+    'staff/invite.post.ts', 'audit.get.ts', 'cleanup.post.ts', 'mfa/enroll.post.ts', 'mfa/verify.post.ts', 'mfa/[id].delete.ts',
+    'session/revoke-all.post.ts', 'session.get.ts', 'assignees.get.ts', 'activity/[area]/[id].get.ts', 'activity/[area]/[id].post.ts',
+    'summary.get.ts', 'export.get.ts', 'staff/[id]/notifications.post.ts',
   ]
 })
 beforeEach(() => { vi.resetAllMocks(); param.mockReturnValue(draftId) })
@@ -96,6 +115,14 @@ describe('Protected server routes and staff authorization (simulated Auth/REST p
       auth('admin', { valid: false })
       await expect(handler(event), name).rejects.toMatchObject({ statusCode: 401 })
     }
+  })
+  it('covers every admin API route with the authentication checks above', () => {
+    const root = fileURLToPath(new URL('../server/api/forge/admin/', import.meta.url))
+    const files = readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile() && entry.name.endsWith('.ts'))
+      .map(entry => relative(root, join(entry.parentPath, entry.name)).split(sep).join('/'))
+    expect(protectedRouteFiles).toHaveLength(protectedHandlers.length)
+    expect([...files].sort()).toEqual([...protectedRouteFiles, ...publicAdminRoutes].sort())
   })
   it('rejects a disabled staff account and a revoked session', async () => {
     auth('admin', { active: false })
@@ -191,7 +218,10 @@ describe('Actual draft/finalize and submission handlers (isolated simulated REST
       if (path.startsWith('/rest/v1/forge_submissions?')) return opt?.method === 'PATCH' ? [] : [{ kind: 'career' }]
       return handler(ev, path, opt)
     })
-    body.mockResolvedValue({ status: 'reviewing', staff_notes: '', updated_at: '2026-12-19T13:00:00Z' })
+    body.mockResolvedValue({ status: 'screening', staff_notes: '', updated_at: '2026-12-19T13:00:00Z' })
     await expect(submissionPatch(event)).rejects.toMatchObject({ statusCode: 409 })
+    // Recruitment records accept only the recruitment pipeline, never contact statuses.
+    body.mockResolvedValue({ status: 'replied', staff_notes: '', updated_at: '2026-12-19T13:00:00Z' })
+    await expect(submissionPatch(event)).rejects.toMatchObject({ statusCode: 400 })
   })
 })

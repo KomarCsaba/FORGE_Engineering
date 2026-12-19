@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { submissionStatuses } from '../types/submissions'
+import { leadUpdateFields } from './leadSchema'
 
 const identity = {
   name: z.string().trim().min(2).max(200),
@@ -26,4 +27,5 @@ export const submissionUpdateSchema = z.object({
   status: z.enum(submissionStatuses),
   staff_notes: z.string().trim().max(5000),
   updated_at: z.iso.datetime({ offset: true }),
-})
+  ...leadUpdateFields,
+}).partial({ priority: true, assignee_id: true, follow_up_at: true })

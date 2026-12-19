@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowDownToLine, ArrowLeft, ArrowRight, LogOut, RefreshCw, ShieldCheck } from '@lucide/vue'
-import { inquiryStatuses, type InquiryRecord, type InquiryStatus } from '~/types/inquiries'
+import { inquiryStatuses, inquiryTerminalStatuses, type InquiryRecord, type InquiryStatus } from '~/types/inquiries'
+import { emptyInboxFilters, inboxFilterQuery, isOverdue, type LeadWorkflowUpdate } from '~/types/leads'
 import { formatFileSize, formatAreaSqm } from '~/utils/formatting'
 import { canAccessStaffArea, type StaffSession, type StaffArea } from '~/types/staff'
 
@@ -21,7 +22,7 @@ const availableTabs = computed<StaffTab[]>(() => {
   const areas = (['quotes', 'contact', 'career'] as const).filter(area => canAccessStaffArea(staff.value!.role, area, 'read'))
   return [...areas, ...(staff.value.role === 'admin' ? ['management' as const] : []), 'security']
 })
-function allowed(area: StaffArea, action: 'read' | 'update' | 'download') { return !!staff.value?.mfaVerified && canAccessStaffArea(staff.value.role, area, action) }
+function allowed(area: StaffArea, action: 'read' | 'update' | 'download' | 'export') { return !!staff.value?.mfaVerified && canAccessStaffArea(staff.value.role, area, action) }
 function tabLabel(item: StaffTab) { return item === 'quotes' ? 'inquiryAdmin.inquiries' : item === 'contact' ? 'submissions.contactInbox' : item === 'career' ? 'submissions.careerInbox' : item === 'management' ? 'staffSecurity.management' : 'staffSecurity.security' }
 const recovery = ref(false)
 const signOutDialog = ref<HTMLDialogElement | null>(null)
@@ -34,12 +35,13 @@ const busy = ref(false)
 const errorKey = ref('')
 const message = ref('')
 const records = ref<InquiryRecord[]>([])
-const filter = ref<InquiryStatus | ''>('')
+const filters = ref(emptyInboxFilters())
 const page = ref(0)
 const hasMore = ref(false)
 const selected = ref<InquiryRecord | null>(null)
-const selectedStatus = ref<InquiryStatus>('new')
-const notes = ref('')
+const exporting = ref(false)
+const summaryPanel = ref<{ load: () => Promise<void> } | null>(null)
+const { assignees, loadAssignees, assigneeEmail, exportCsv } = useLeadTools(() => 'quotes')
 const statusClass: Record<InquiryStatus, string> = {
   new: 'border-[#FF641E] text-[#FF8A52]',
   reviewing: 'border-[#A2A8B0] text-[#D4D5D0]',
@@ -72,8 +74,7 @@ function clearStaff() {
 
 function chooseRecord(record: InquiryRecord) {
   selected.value = record
-  selectedStatus.value = record.status
-  notes.value = record.staff_notes
+  message.value = ''
 }
 
 async function loadRecords() {
@@ -82,7 +83,7 @@ async function loadRecords() {
   errorKey.value = ''
   try {
     const data = await $fetch<{ records: InquiryRecord[]; hasMore: boolean }>('/api/forge/admin/inquiries', {
-      query: { page: page.value, ...(filter.value ? { status: filter.value } : {}) },
+      query: { page: page.value, ...inboxFilterQuery(filters.value) },
     })
     records.value = data.records
     hasMore.value = data.hasMore
@@ -108,7 +109,7 @@ async function signIn() {
 async function selectInitialTab() {
   if (!staff.value?.mfaVerified) return
   inbox.value = availableTabs.value[0] || 'security'
-  if (inbox.value === 'quotes') await loadRecords()
+  if (inbox.value === 'quotes') { void loadAssignees(); await loadRecords() }
 }
 async function updateStaff(value: StaffSession) {
   const justVerified = !staff.value?.mfaVerified && value.mfaVerified
@@ -133,7 +134,7 @@ async function signOut() {
   } catch (error) { handleError(error) }
 }
 
-async function save() {
+async function save(update: LeadWorkflowUpdate) {
   if (!selected.value || busy.value || !allowed('quotes', 'update')) return
   busy.value = true
   errorKey.value = ''
@@ -141,14 +142,23 @@ async function save() {
   try {
     const updated = await $fetch<InquiryRecord>(`/api/forge/admin/inquiries/${selected.value.id}`, {
       method: 'PATCH',
-      body: { status: selectedStatus.value, staff_notes: notes.value, updated_at: selected.value.updated_at },
+      body: { ...update, updated_at: selected.value.updated_at },
     })
     records.value = records.value.map(record => record.id === updated.id ? updated : record)
-    if (filter.value && filter.value !== updated.status) records.value = records.value.filter(record => record.id !== updated.id)
     chooseRecord(updated)
     message.value = t('inquiryAdmin.saved')
+    void summaryPanel.value?.load()
   } catch (error) { handleError(error) } finally { busy.value = false }
 }
+
+async function runExport() {
+  if (exporting.value) return
+  exporting.value = true
+  errorKey.value = ''
+  try { errorKey.value = await exportCsv(filters.value) } finally { exporting.value = false }
+}
+
+function overdue(record: InquiryRecord) { return isOverdue(record, inquiryTerminalStatuses) }
 
 async function download(id: string) {
   if (!selected.value || busy.value || !allowed('quotes', 'download')) return
@@ -170,7 +180,7 @@ async function cleanup() {
   } catch (error) { handleError(error) } finally { busy.value = false }
 }
 
-function changeFilter() {
+function applyFilters() {
   page.value = 0
   void loadRecords()
 }
@@ -259,24 +269,19 @@ onMounted(async () => {
         </div>
         <p v-if="errorKey" role="alert" class="p-3 border border-[#FF641E] text-[#FF8A52]">{{ t(errorKey) }}</p>
         <p v-if="message" role="status" class="p-3 border border-[#74C799] text-[#9CE3B9]">{{ message }}</p>
+        <AdminInboxSummary v-if="availableTabs.some(tab => tab === 'quotes' || tab === 'contact' || tab === 'career')" ref="summaryPanel" @unauthorized="clearStaff" />
         <nav :aria-label="t('submissions.inboxes')" class="flex flex-wrap gap-2">
           <button v-for="item in availableTabs" :key="item" type="button" :aria-pressed="inbox === item" :disabled="busy" class="px-4 py-2 border font-mono-tech text-xs uppercase" :class="inbox === item ? 'bg-[#FF641E] border-[#FF641E] text-[#17191C]' : 'border-[#383D43] text-[#F5F5F2]'" @click="inbox = item">{{ t(tabLabel(item)) }}</button>
         </nav>
         <AdminStaffMfa v-if="inbox === 'security'" :staff="staff" @updated="updateStaff" @signed-out="clearStaff" />
         <AdminStaffManagement v-else-if="inbox === 'management' && staff.role === 'admin'" :user-id="staff.id" />
-        <AdminSubmissionInbox v-else-if="inbox === 'contact' || inbox === 'career'" :key="inbox" :kind="inbox" :can-update="allowed(inbox, 'update')" :can-download="allowed(inbox, 'download')" @unauthorized="clearStaff" />
+        <AdminSubmissionInbox v-else-if="inbox === 'contact' || inbox === 'career'" :key="inbox" :kind="inbox" :can-update="allowed(inbox, 'update')" :can-download="allowed(inbox, 'download')" :can-export="allowed(inbox, 'export')" @unauthorized="clearStaff" @changed="summaryPanel?.load()" />
         <div v-else-if="inbox === 'quotes' && allowed('quotes', 'read')" class="grid lg:grid-cols-12 gap-6 items-start">
           <section aria-label="Inquiries" class="lg:col-span-6 xl:col-span-5 border border-[#383D43] bg-[#22252A]">
-            <div class="p-4 border-b border-[#383D43] flex flex-wrap items-center justify-between gap-3">
+            <div class="p-4 border-b border-[#383D43]">
               <h2 class="font-display text-2xl font-bold">{{ t('inquiryAdmin.inquiries') }}</h2>
-              <label class="flex items-center gap-2 text-xs">
-                {{ t('inquiryAdmin.filter') }}
-                <select v-model="filter" :disabled="busy" class="bg-[#17191C] border border-[#383D43] p-2" @change="changeFilter">
-                  <option value="">{{ t('inquiryAdmin.all') }}</option>
-                  <option v-for="status in inquiryStatuses" :key="status" :value="status">{{ t(`inquiryAdmin.statuses.${status}`) }}</option>
-                </select>
-              </label>
             </div>
+            <AdminInboxFilters v-model="filters" :statuses="inquiryStatuses" status-key="inquiryAdmin.statuses" :assignees="assignees" :busy="busy" :can-export="allowed('quotes', 'export')" :exporting="exporting" @apply="applyFilters" @export="runExport" />
             <p v-if="busy && !records.length" role="status" class="p-5 text-[#A2A8B0] text-sm">{{ t('inquiryAdmin.loading') }}</p>
             <p v-else-if="!records.length" class="p-5 text-[#A2A8B0] text-sm">{{ t('inquiryAdmin.empty') }}</p>
             <ul v-else class="divide-y divide-[#383D43]">
@@ -286,8 +291,13 @@ onMounted(async () => {
                     <p class="font-mono-tech text-xs text-[#FF8A52]">{{ record.reference }}</p>
                     <p class="font-semibold mt-1 break-words">{{ record.payload.contact.companyName }}</p>
                     <p class="text-xs text-[#A2A8B0] mt-1 break-words">{{ record.payload.location }} · {{ dateLabel(record.submitted_at) }}</p>
+                    <p class="text-xs text-[#A2A8B0] break-all">{{ assigneeEmail(record.assignee_id) || t('leads.noAssignee') }}</p>
                   </div>
-                  <span class="shrink-0 border px-2 py-1 font-mono-tech text-[10px] uppercase" :class="statusClass[record.status]">{{ t(`inquiryAdmin.statuses.${record.status}`) }}</span>
+                  <span class="shrink-0 flex flex-col items-end gap-1">
+                    <span class="border px-2 py-1 font-mono-tech text-[10px] uppercase" :class="statusClass[record.status]">{{ t(`inquiryAdmin.statuses.${record.status}`) }}</span>
+                    <span v-if="record.priority === 'high' || record.priority === 'urgent'" class="text-[10px] uppercase" :class="record.priority === 'urgent' ? 'text-[#F0A7A7]' : 'text-[#E6C16B]'">{{ t(`leads.priorities.${record.priority}`) }}</span>
+                    <span v-if="overdue(record)" class="text-[10px] uppercase text-[#F0A7A7]">{{ t('leads.overdueBadge') }}</span>
+                  </span>
                 </button>
               </li>
             </ul>
@@ -304,7 +314,7 @@ onMounted(async () => {
               <div>
                 <p class="font-mono-tech text-[#FF8A52] text-xs">{{ selected.reference }}</p>
                 <h2 class="font-display text-3xl font-bold break-words">{{ selected.payload.contact.companyName }}</h2>
-                <p class="text-[#A2A8B0] text-xs">{{ dateLabel(selected.submitted_at) }} · {{ selected.locale.toUpperCase() }}</p>
+                <p class="text-[#A2A8B0] text-xs">{{ dateLabel(selected.submitted_at) }} · {{ selected.locale.toUpperCase() }}<template v-if="selected.follow_up_at"> · <span :class="overdue(selected) ? 'text-[#F0A7A7]' : ''">{{ t('leads.followUpOn', { date: dateLabel(selected.follow_up_at) }) }}</span></template></p>
               </div>
               <dl class="grid sm:grid-cols-2 gap-4 border-y border-[#383D43] py-5 text-sm">
                 <div><dt class="text-[#A2A8B0] text-xs">{{ t('quote.contact.contactName') }}</dt><dd class="break-words">{{ selected.payload.contact.contactName }} · {{ selected.payload.contact.role }}</dd></div>
@@ -334,19 +344,8 @@ onMounted(async () => {
                   </ul>
                 </template>
               </div>
-              <form v-if="allowed('quotes', 'update')" class="space-y-4 border-t border-[#383D43] pt-5" @submit.prevent="save">
-                <label class="block text-xs font-mono-tech uppercase">
-                  {{ t('inquiryAdmin.status') }}
-                  <select v-model="selectedStatus" class="mt-2 w-full bg-[#17191C] border border-[#383D43] p-3 text-sm" :disabled="busy">
-                    <option v-for="status in inquiryStatuses" :key="status" :value="status">{{ t(`inquiryAdmin.statuses.${status}`) }}</option>
-                  </select>
-                </label>
-                <label class="block text-xs font-mono-tech uppercase">
-                  {{ t('inquiryAdmin.notes') }}
-                  <textarea v-model="notes" rows="4" maxlength="5000" class="mt-2 w-full bg-[#17191C] border border-[#383D43] p-3 text-sm normal-case" :disabled="busy" />
-                </label>
-                <button type="submit" class="forge-btn-primary disabled:opacity-50" :disabled="busy">{{ t('inquiryAdmin.save') }}</button>
-              </form>
+              <AdminLeadWorkflow v-if="allowed('quotes', 'update')" :record="selected" :statuses="inquiryStatuses" status-key="inquiryAdmin.statuses" :assignees="assignees" :busy="busy" @save="save" />
+              <AdminActivityLog area="quotes" :record-id="selected.id" :can-update="allowed('quotes', 'update')" status-key="inquiryAdmin.statuses" :version="selected.updated_at" @unauthorized="clearStaff" />
             </div>
           </section>
         </div>

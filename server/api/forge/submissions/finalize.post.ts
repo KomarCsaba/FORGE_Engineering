@@ -4,6 +4,7 @@ import type { SubmissionKind } from '../../../../app/types/submissions'
 import { finalizeInquirySchema } from '../../../../app/utils/inquirySchema'
 import { forgeRequest, inquiryBucket, requireSameOrigin } from '../../../utils/forgeSupabase'
 import { requireSubmissionEnabled } from '../../../utils/forgeSubmissions'
+import { deliverSoon, enqueueRecordEmails } from '../../../utils/forgeOutbox'
 
 export default defineEventHandler(async (event) => {
   requireSameOrigin(event)
@@ -17,7 +18,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Submission not found' })
   }
   requireSubmissionEnabled(event, row.kind)
-  if (row.state === 'submitted') return { reference: row.reference }
+  if (row.state === 'submitted') {
+    if (await enqueueRecordEmails(event, row.kind, id)) deliverSoon(event)
+    return { reference: row.reference }
+  }
   if (Date.parse(row.expires_at) < Date.now()) throw createError({ statusCode: 410, statusMessage: 'Submission expired' })
   if (row.documents.length) {
     const objects = await forgeRequest<{ name: string; metadata?: { size?: number | string } }[]>(event, `/storage/v1/object/list/${inquiryBucket}`,
@@ -30,5 +34,6 @@ export default defineEventHandler(async (event) => {
   await forgeRequest(event, `/rest/v1/forge_submissions?id=eq.${id}&state=eq.draft`, {
     method: 'PATCH', body: { state: 'submitted', submitted_at: now, updated_at: now },
   })
+  if (await enqueueRecordEmails(event, row.kind, id)) deliverSoon(event)
   return { reference: row.reference }
 })

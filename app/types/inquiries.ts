@@ -1,4 +1,5 @@
 import type { QuoteSelection } from './quote'
+import type { LeadFields } from './leads'
 
 export const inquiryStatuses = ['new', 'reviewing', 'consultation', 'proposal_sent', 'won', 'lost'] as const
 export type InquiryStatus = typeof inquiryStatuses[number]
@@ -10,7 +11,9 @@ export interface InquiryDocument {
   path: string
 }
 
-export interface InquiryRecord {
+export const inquiryTerminalStatuses: readonly InquiryStatus[] = ['won', 'lost']
+
+export interface InquiryRecord extends LeadFields {
   id: string
   reference: string
   locale: 'hu' | 'en'

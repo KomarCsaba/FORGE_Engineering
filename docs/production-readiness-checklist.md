@@ -33,11 +33,11 @@
 
 - [x] Implement permission tiers: administrator, sales/engineering, HR, content editor, and read-only where needed.
 - [x] Enforce permissions on every server route and download; isolate recruitment/CV information from general staff.
-- [ ] Build staff management for invitation, activation/deactivation, role changes and offboarding.
-- [ ] Add secure password reset and invitation acceptance flows; verify correct redirect allow-list and email delivery.
+- [ ] Build staff management for invitation, activation/deactivation, role changes and offboarding. *(Built: roles, activation and offboarding work; invitations wait for SMTP in Phase 3.)*
+- [ ] Add secure password reset and invitation acceptance flows; verify correct redirect allow-list and email delivery. *(Built; email delivery not yet configured or verified.)*
 - [ ] Add MFA for privileged users and appropriate session expiry/re-authentication; verify session revocation.
 - [x] Add a protected audit trail for access-sensitive actions, account changes, status changes, file downloads, and expired-draft cleanup. (Exports and submitted-record deletions are not implemented yet; their audit events must accompany those features.)
-- [ ] Test unauthorized, deactivated and wrong-role users against all APIs, including direct requests and ID tampering.
+- [x] Test unauthorized, deactivated and wrong-role users against all APIs, including direct requests and ID tampering. *(Automated against a simulated backend; a test fails if a new admin route is not covered. Repeat live in staging.)*
 
 
 ### Current verification (19 December 2026)
@@ -52,14 +52,20 @@
 ## Phase 3 — Notifications and lead operations (P1; security-sensitive parts P0)
 
 - [ ] Select and configure a transactional email provider and verified sender domain; configure SPF, DKIM and DMARC.
-- [ ] Send a customer/candidate confirmation with reference number and appropriate next-step wording in the selected language.
-- [ ] Route new quote, contact and recruitment notifications to designated staff; avoid PII or confidential attachments in notification emails.
-- [ ] Add an outbox/queue with idempotent delivery, retries, delivery/bounce status and failure alerts.
-- [ ] Add dashboard search, filters by reference/date/status, priority and assignee; retain pagination.
-- [ ] Assign owners, internal follow-up dates and reminders; record changes and contact history.
-- [ ] Add business-approved status pipelines, including contact and hiring workflows; keep hiring outcomes under human control.
-- [ ] Add secure, permission-checked export and reporting with privacy safeguards, or a CRM integration instead of duplicate lead systems.
-- [ ] Add dashboard summaries of new, overdue and completed work and basic quote conversion metrics.
+- [ ] Send a customer/candidate confirmation with reference number and appropriate next-step wording in the selected language. *(Built, bilingual; switched off until SMTP is configured.)*
+- [ ] Route new quote, contact and recruitment notifications to designated staff; avoid PII or confidential attachments in notification emails. *(Built: administrator opt-in per staff member, filtered by role; reference number and link only. Switched off until SMTP is configured.)*
+- [ ] Add an outbox/queue with idempotent delivery, retries, delivery/bounce status and failure alerts. *(Built: idempotent outbox, leased delivery, backoff retries, sent/failed status and a dashboard alert. Not built: post-acceptance bounce tracking, which needs the chosen provider's webhook.)*
+- [x] Add dashboard search, filters by reference/date/status, priority and assignee; retain pagination.
+- [x] Assign owners, internal follow-up dates and reminders; record changes and contact history. *(Reminders are overdue flags and counts in the dashboard; no reminder emails.)*
+- [ ] Add business-approved status pipelines, including contact and hiring workflows; keep hiring outcomes under human control. *(Built: separate contact and recruitment pipelines; outcomes are set only by staff. The stages still need the company's approval.)*
+- [x] Add secure, permission-checked export and reporting with privacy safeguards, or a CRM integration instead of duplicate lead systems.
+- [x] Add dashboard summaries of new, overdue and completed work and basic quote conversion metrics.
+
+### Phase 3 verification (19 December 2026)
+
+- Code: migration `20261219200000_forge_lead_operations.sql`; search, filter and export endpoints; contact history; workload summary; notification opt-in; SMTP email outbox with a scheduled retry worker. See `docs/quote-inquiries-setup.md`.
+- Automated: 67 unit tests (including all admin routes against signed-out, deactivated, revoked and wrong-role sessions; export permissions and audit; assignee limits; cross-inbox ID tampering; outbox retry and failure classification; locale message compilation), 20 browser regression tests, type check, lint and production build all pass. The dashboard was checked visually in both languages and on mobile against a mocked API.
+- Not yet done: the migration has only been syntax-checked with the PostgreSQL parser. It has not been applied to the hosted Supabase project. Email stays switched off (`NUXT_EMAIL_ENABLED=false`) until an SMTP service and sender domain (SPF, DKIM, DMARC) are chosen and verified; this is a vendor decision for the owner. The recruitment stages need business approval.
 
 ## Phase 4 — Secure document handling and abuse protection (P0)
 

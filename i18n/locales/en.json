@@ -108,7 +108,9 @@
       "password_changed": "Password changed",
       "record_updated": "Record updated",
       "document_download": "Document download link issued",
-      "draft_cleanup": "Expired drafts cleaned up"
+      "draft_cleanup": "Expired drafts cleaned up",
+      "records_exported": "Records exported",
+      "staff_notifications_changed": "Notification setting changed"
     },
     "testingDisclaimer": "Demonstration backend: submit synthetic test data only. Do not upload personal, confidential or proprietary documents."
   },
@@ -133,7 +135,22 @@
     "contactInbox": "Contact messages",
     "careerInbox": "Applications",
     "select": "Select a submission to review its details.",
-    "statuses": { "new": "New", "reviewing": "Reviewing", "replied": "Replied", "closed": "Closed" }
+    "statuses": {
+      "new": "New",
+      "reviewing": "Reviewing",
+      "replied": "Replied",
+      "closed": "Closed"
+    },
+    "careerStatuses": {
+      "new": "New",
+      "screening": "Screening",
+      "interview": "Interview",
+      "offer": "Offer",
+      "hired": "Hired",
+      "not_selected": "Not selected",
+      "withdrawn": "Withdrawn"
+    },
+    "humanDecision": "Hiring outcomes are recorded by staff only. Nothing in this system rejects or ranks candidates automatically."
   },
   "brand": {
     "name": "FORGE Engineering",
@@ -564,14 +581,38 @@
       "8": "Confirmation"
     },
     "projectTypes": {
-      "industrial_facility": { "title": "Industrial Facility", "desc": "Manufacturing halls, plants, and process spaces" },
-      "logistics_hub": { "title": "Logistics Hub", "desc": "Long-span warehouses and cross-dock bases" },
-      "commercial_property": { "title": "Commercial Property", "desc": "Showrooms, retail centers, and commercial complexes" },
-      "office_building": { "title": "Office Building", "desc": "Multi-story corporate campuses and R&D centers" },
-      "residential_development": { "title": "Residential Development", "desc": "Multi-unit urban residential frames and contracting" },
-      "renovation": { "title": "Renovation & Retrofit", "desc": "Modernization of existing industrial or urban assets" },
-      "engineering_design": { "title": "Engineering Design", "desc": "BIM coordination, structural concept, and pre-construction" },
-      "other": { "title": "Other Investment", "desc": "Specialized technical or mixed-use facility" }
+      "industrial_facility": {
+        "title": "Industrial Facility",
+        "desc": "Manufacturing halls, plants, and process spaces"
+      },
+      "logistics_hub": {
+        "title": "Logistics Hub",
+        "desc": "Long-span warehouses and cross-dock bases"
+      },
+      "commercial_property": {
+        "title": "Commercial Property",
+        "desc": "Showrooms, retail centers, and commercial complexes"
+      },
+      "office_building": {
+        "title": "Office Building",
+        "desc": "Multi-story corporate campuses and R&D centers"
+      },
+      "residential_development": {
+        "title": "Residential Development",
+        "desc": "Multi-unit urban residential frames and contracting"
+      },
+      "renovation": {
+        "title": "Renovation & Retrofit",
+        "desc": "Modernization of existing industrial or urban assets"
+      },
+      "engineering_design": {
+        "title": "Engineering Design",
+        "desc": "BIM coordination, structural concept, and pre-construction"
+      },
+      "other": {
+        "title": "Other Investment",
+        "desc": "Specialized technical or mixed-use facility"
+      }
     },
     "servicesList": {
       "design": "Engineering Design",
@@ -747,5 +788,77 @@
       "won": "Won",
       "lost": "Lost"
     }
+  },
+  "leads": {
+    "summaryTitle": "Workload overview",
+    "open": "Open",
+    "new": "New",
+    "overdue": "Overdue follow-up",
+    "unassigned": "Unassigned",
+    "last7Days": "Last 7 days",
+    "conversion": "Quote conversion",
+    "conversionHint": "{won} won · {lost} lost",
+    "noDecisions": "No decided quotes yet",
+    "emailTitle": "Email delivery",
+    "emailPending": "Queued",
+    "emailRetrying": "Retrying",
+    "emailDead": "Failed",
+    "emailSent": "Sent (7 days)",
+    "emailDisabled": "Confirmation and notification emails are switched off until SMTP delivery is configured.",
+    "emailDeadAlert": "Some emails could not be delivered after repeated attempts. Check the SMTP account and sender domain.",
+    "search": "Search",
+    "searchPlaceholder": "Reference, name, company or email",
+    "searchHint": "Letters, numbers, spaces and {'@'} . _ + - only.",
+    "priority": "Priority",
+    "anyPriority": "Any priority",
+    "assignee": "Assigned to",
+    "anyAssignee": "Anyone",
+    "me": "Me",
+    "unassignedOption": "Unassigned",
+    "overdueOnly": "Overdue follow-ups only",
+    "from": "Submitted from",
+    "to": "Submitted until",
+    "apply": "Apply filters",
+    "reset": "Reset",
+    "export": "Export CSV",
+    "exporting": "Exporting…",
+    "exportHint": "Exports the filtered list (max. 1,000 records) without notes or messages. Exports are audited; store and delete them according to company policy.",
+    "exportTooLarge": "More than 1,000 records match. Narrow the filter before exporting.",
+    "followUp": "Follow-up date",
+    "followUpHint": "Leave empty if no follow-up is planned.",
+    "clear": "Clear",
+    "overdueBadge": "Overdue",
+    "followUpOn": "Follow up {date}",
+    "noAssignee": "Not assigned",
+    "invalidSearch": "Use only letters, numbers, spaces and {'@'} . _ + - in the search.",
+    "priorities": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "history": "Contact history and changes",
+    "historyEmpty": "No history yet.",
+    "addEntry": "Add to history",
+    "entryKind": "Type",
+    "entryBody": "Summary",
+    "entryHint": "Record what was discussed and agreed. Entries cannot be edited or deleted.",
+    "entryAdded": "History entry added.",
+    "kinds": {
+      "note": "Note",
+      "call": "Phone call",
+      "email": "Email",
+      "meeting": "Meeting"
+    },
+    "changeStatus": "Status: {from} → {to}",
+    "changePriority": "Priority: {from} → {to}",
+    "changeAssignee": "Owner changed",
+    "changeFollowUp": "Follow-up date changed",
+    "changeNotes": "Internal notes edited",
+    "downloaded": "Document download link issued",
+    "unknownActor": "Former staff member",
+    "notifications": "Email notifications",
+    "notificationsHint": "Receives an email (reference number only) for each new submission in the inboxes this role can read.",
+    "notificationsSaved": "Notification setting saved."
   }
 }

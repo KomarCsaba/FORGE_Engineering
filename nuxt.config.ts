@@ -54,6 +54,14 @@ export default defineNuxtConfig({
     inquiryRateLimitSecret: '',
     staffAuthOrigin: process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '',
     staffEmailEnabled: false,
+    // Transactional email (confirmations and staff notifications). Off until SMTP is configured and tested.
+    emailEnabled: false,
+    smtpHost: '',
+    smtpPort: 587,
+    smtpUser: '',
+    smtpPassword: '',
+    emailFrom: '',
+    emailReplyTo: '',
     public: {
       realCompanyMode: false,
       inquiriesEnabled: process.env.NUXT_PUBLIC_INQUIRIES_ENABLED === 'true',

@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import type { InquiryDocument } from '../../../../app/types/inquiries'
 import { finalizeInquirySchema } from '../../../../app/utils/inquirySchema'
 import { forgeRequest, inquiryBucket, requireSameOrigin } from '../../../utils/forgeSupabase'
+import { deliverSoon, enqueueRecordEmails } from '../../../utils/forgeOutbox'
 
 interface DraftRow {
   id: string
@@ -24,7 +25,11 @@ export default defineEventHandler(async (event) => {
   if (!row || !/^[a-f0-9]{64}$/.test(row.token_hash) || !timingSafeEqual(hash, Buffer.from(row.token_hash, 'hex'))) {
     throw createError({ statusCode: 404, statusMessage: 'Submission not found' })
   }
-  if (row.state === 'submitted') return { reference: row.reference }
+  if (row.state === 'submitted') {
+    // A retry after a lost response re-queues idempotently; nothing is sent twice.
+    if (await enqueueRecordEmails(event, 'inquiry', id)) deliverSoon(event)
+    return { reference: row.reference }
+  }
   if (Date.parse(row.expires_at) < Date.now()) throw createError({ statusCode: 410, statusMessage: 'Submission expired' })
   if (row.documents.length) {
     const objects = await forgeRequest<{ name: string; metadata?: { size?: number | string } }[]>(event,
@@ -40,5 +45,6 @@ export default defineEventHandler(async (event) => {
     method: 'PATCH',
     body: { state: 'submitted', submitted_at: now, updated_at: now },
   })
+  if (await enqueueRecordEmails(event, 'inquiry', id)) deliverSoon(event)
   return { reference: row.reference }
 })
