@@ -200,5 +200,5 @@ See [live inquiry setup](docs/quote-inquiries-setup.md) for the Supabase databas
 ## 16. Ügyfélátadás és élesítés
 
 - [Ügyfél előtti fejlesztési checklist](docs/production-readiness-checklist.md) — a valódi ügyfél nélkül elvégezhető teendők.
-- [Élesítési és ügyfélátadási kézikönyv, 1.1 (irányadó, szerkeszthető forrás)](docs/FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.md) — az ügyfélfüggő és az átadás utáni munkák. A [PDF](docs/FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.pdf) a korábbi változat, amíg az új render feltöltése be nem fejeződik.
+- [Élesítési és ügyfélátadási kézikönyv, 1.1 (PDF)](docs/FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.pdf) — az ügyfélfüggő és az átadás utáni munkák. [Szerkeszthető forrás](docs/FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.md).
 - PDF újragenerálása: `python scripts/render-launch-manual.py` (Python 3 + ReportLab).

@@ -3,7 +3,7 @@
 **Updated:** 19 December 2026  
 **Scope:** Remaining development, synthetic staging verification and reusable documentation that can be completed without a real customer, company data, a customer-owned domain or paid provider. Completed items are not listed. This is **not** a production launch approval.
 
-**After a client is signed:** Follow the [revised Hungarian launch and handover manual (v1.1)](FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.md). The [PDF](FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.pdf) on GitHub is still the earlier revision; use the v1.1 source until the regenerated PDF has been uploaded. Customer-dependent procurement, configuration, final acceptance, live activation, ongoing customer operations and optional business extensions are documented there, not in this checklist. No real personal or confidential data in developer staging.
+**After a client is signed:** Follow the [Hungarian launch and handover manual (v1.1 PDF)](FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.pdf) (editable [source](FORGE_Elesitesi_es_Ugyfelatadasi_Kezikonyv.md)). Customer-dependent procurement, configuration, final acceptance, live activation, ongoing customer operations and optional business extensions are documented there, not in this checklist. No real personal or confidential data in developer staging.
 
 **Priority:** P0 = reusable security or functional gate; P1 = pre-client quality/verification; P2 = reusable maintenance preparation. Phase numbers remain aligned with the previous roadmap.
 
