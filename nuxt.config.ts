@@ -52,7 +52,10 @@ export default defineNuxtConfig({
     supabasePublishableKey: '',
     supabaseSecretKey: '',
     inquiryRateLimitSecret: '',
+    staffAuthOrigin: process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '',
+    staffEmailEnabled: false,
     public: {
+      realCompanyMode: false,
       inquiriesEnabled: process.env.NUXT_PUBLIC_INQUIRIES_ENABLED === 'true',
       contactEnabled: process.env.NUXT_PUBLIC_CONTACT_ENABLED === 'true',
       careersEnabled: process.env.NUXT_PUBLIC_CAREERS_ENABLED === 'true',

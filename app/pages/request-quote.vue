@@ -5,6 +5,7 @@
 const { t } = useI18n()
 const config = useRuntimeConfig()
 const live = computed(() => String(config.public.inquiriesEnabled) === 'true')
+const realCompany = computed(() => String(config.public.realCompanyMode) === 'true')
 
 useForgeSeo(() => ({
   title: t('quote.title'),
@@ -25,6 +26,7 @@ useForgeSeo(() => ({
           class="!mb-0"
         />
         <UiForgeDemoBanner v-if="!live" :text="t('quote.disclaimer')" />
+        <UiForgeDemoBanner v-else-if="!realCompany" :text="t('staffSecurity.testingDisclaimer')" />
       </div>
     </section>
 

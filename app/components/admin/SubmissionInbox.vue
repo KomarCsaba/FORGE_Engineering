@@ -4,7 +4,7 @@ import { submissionStatuses, type SubmissionKind, type SubmissionRecord, type Su
 import { CAREER_POSITIONS } from '~/content/careers'
 import { getLocalizedText } from '~/utils/formatting'
 
-const props = defineProps<{ kind: SubmissionKind }>()
+const props = defineProps<{ kind: SubmissionKind; canUpdate: boolean; canDownload: boolean }>()
 const emit = defineEmits<{ unauthorized: [] }>()
 const { locale, t } = useI18n()
 const records = ref<SubmissionRecord[]>([])
@@ -39,7 +39,7 @@ async function load() {
   } catch (cause) { records.value = []; handleError(cause) } finally { busy.value = false }
 }
 async function save() {
-  if (!selected.value || busy.value) return
+  if (!selected.value || busy.value || !props.canUpdate) return
   busy.value = true; error.value = ''; saved.value = false
   try {
     const updated = await $fetch<SubmissionRecord>(`/api/forge/admin/submissions/${selected.value.id}`, { method: 'PATCH', body: { status: status.value, staff_notes: notes.value, updated_at: selected.value.updated_at } })
@@ -48,7 +48,7 @@ async function save() {
   } catch (cause) { handleError(cause) } finally { busy.value = false }
 }
 async function download(id: string) {
-  if (!selected.value || busy.value) return
+  if (!selected.value || busy.value || !props.canDownload) return
   busy.value = true; error.value = ''
   try {
     const { url } = await $fetch<{ url: string }>(`/api/forge/admin/submissions/${selected.value.id}/documents/${id}`)
@@ -93,8 +93,8 @@ onMounted(load)
         <template v-else>
           <div><p class="font-mono-tech text-xs text-[#FF8A52]">{{ selected.reference }} · {{ selected.locale.toUpperCase() }}</p><h3 class="font-display text-3xl font-bold break-words">{{ selected.payload.name }}</h3><p class="text-xs text-[#A2A8B0]">{{ dateLabel(selected.submitted_at) }}</p></div>
           <dl class="grid sm:grid-cols-2 gap-4 text-sm border-y border-[#383D43] py-5"><div><dt class="text-xs text-[#A2A8B0]">{{ t('contactPage.formEmail') }}</dt><dd class="break-all"><a :href="`mailto:${selected.payload.email}`" class="text-[#FF8A52] underline">{{ selected.payload.email }}</a></dd></div><div v-if="selected.kind === 'contact'"><dt class="text-xs text-[#A2A8B0]">{{ t('inquiryLive.companyName') }}</dt><dd class="break-words">{{ selected.payload.company }}</dd></div><div v-else><dt class="text-xs text-[#A2A8B0]">{{ t('submissions.position') }}</dt><dd>{{ position(selected.payload.position) }}</dd></div><div v-if="selected.payload.phone"><dt class="text-xs text-[#A2A8B0]">{{ t('quote.contact.phone') }}</dt><dd>{{ selected.payload.phone }}</dd></div><div class="sm:col-span-2"><dt class="text-xs text-[#A2A8B0]">{{ t('contactPage.formMessage') }}</dt><dd class="whitespace-pre-wrap break-words">{{ selected.payload.message }}</dd></div></dl>
-          <div v-if="selected.documents.length"><p class="text-xs text-[#E6C16B] mb-3">{{ t('inquiryAdmin.unscanned') }}</p><ul class="space-y-2"><li v-for="doc in selected.documents" :key="doc.id" class="flex items-center justify-between border border-[#383D43] p-3 gap-3"><span class="text-sm break-all">{{ doc.name }}</span><button type="button" :disabled="busy" :aria-label="`${t('inquiryAdmin.download')} ${doc.name}`" class="p-2 border border-[#383D43]" @click="download(doc.id)"><ArrowDownToLine class="w-4 h-4" /></button></li></ul></div>
-          <form class="space-y-4" @submit.prevent="save"><label class="block text-xs font-mono-tech uppercase">{{ t('inquiryAdmin.status') }}<select v-model="status" :disabled="busy" class="mt-2 block w-full bg-[#17191C] border border-[#383D43] p-3 text-sm"><option v-for="s in submissionStatuses" :key="s" :value="s">{{ t(`submissions.statuses.${s}`) }}</option></select></label><label class="block text-xs font-mono-tech uppercase">{{ t('inquiryAdmin.notes') }}<textarea v-model="notes" :disabled="busy" rows="4" maxlength="5000" class="mt-2 block w-full bg-[#17191C] border border-[#383D43] p-3 text-sm normal-case" /></label><button type="submit" :disabled="busy" class="forge-btn-primary disabled:opacity-50">{{ t('inquiryAdmin.save') }}</button></form>
+          <div v-if="selected.documents.length"><p class="text-xs text-[#E6C16B] mb-3">{{ t('inquiryAdmin.unscanned') }}</p><ul class="space-y-2"><li v-for="doc in selected.documents" :key="doc.id" class="flex items-center justify-between border border-[#383D43] p-3 gap-3"><span class="text-sm break-all">{{ doc.name }}</span><button v-if="canDownload" type="button" :disabled="busy" :aria-label="`${t('inquiryAdmin.download')} ${doc.name}`" class="p-2 border border-[#383D43]" @click="download(doc.id)"><ArrowDownToLine class="w-4 h-4" /></button></li></ul></div>
+          <form v-if="canUpdate" class="space-y-4" @submit.prevent="save"><label class="block text-xs font-mono-tech uppercase">{{ t('inquiryAdmin.status') }}<select v-model="status" :disabled="busy" class="mt-2 block w-full bg-[#17191C] border border-[#383D43] p-3 text-sm"><option v-for="s in submissionStatuses" :key="s" :value="s">{{ t(`submissions.statuses.${s}`) }}</option></select></label><label class="block text-xs font-mono-tech uppercase">{{ t('inquiryAdmin.notes') }}<textarea v-model="notes" :disabled="busy" rows="4" maxlength="5000" class="mt-2 block w-full bg-[#17191C] border border-[#383D43] p-3 text-sm normal-case" /></label><button type="submit" :disabled="busy" class="forge-btn-primary disabled:opacity-50">{{ t('inquiryAdmin.save') }}</button></form>
         </template>
       </section>
     </div>

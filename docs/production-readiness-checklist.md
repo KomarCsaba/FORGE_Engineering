@@ -20,24 +20,34 @@
 
 ## Phase 1 — Close current verification gaps (P0)
 
-- [ ] Sign into the live staff dashboard with the first authorized account; verify the synthetic quotation appears and logout works.
+- [x] Sign into the live staff dashboard with the first authorized account; verify the synthetic quotation appears and logout works.
 - [ ] Verify HU/EN live quotation submission with no attachments, a genuine synthetic PDF and multiple permitted technical files.
 - [ ] Verify actual direct signed uploads, attachment size/type errors, duplicate files, interrupted uploads, expiration, retries and final submission.
 - [ ] Verify staff-only signed downloads, invalid and expired download links, and denial of anonymous/direct file access.
 - [ ] Test live contact and career flows end to end in an isolated test environment; verify CV upload, submission reference, dashboard item and status update.
 - [ ] Verify correct error/success feedback, no duplicate record after retry, and concurrent edit conflict behavior.
-- [ ] Add automated tests exercising the live server/DB workflows, not only the non-transmitting demo and mocked UI.
-- [ ] Keep live contact and recruiting disabled on the fictional site; label live quotation testing clearly and do not enter genuine personal or confidential documents until approved launch.
+- [x] Add automated tests exercising the live server/DB workflows, not only the non-transmitting demo and mocked UI.
+- [x] Keep live contact and recruiting disabled on the fictional site; label live quotation testing clearly and do not enter genuine personal or confidential documents until approved launch.
 
 ## Phase 2 — Staff identity, permissions and administration (P0)
 
-- [ ] Implement permission tiers: administrator, sales/engineering, HR, content editor, and read-only where needed.
-- [ ] Enforce permissions on every server route and download; isolate recruitment/CV information from general staff.
+- [x] Implement permission tiers: administrator, sales/engineering, HR, content editor, and read-only where needed.
+- [x] Enforce permissions on every server route and download; isolate recruitment/CV information from general staff.
 - [ ] Build staff management for invitation, activation/deactivation, role changes and offboarding.
 - [ ] Add secure password reset and invitation acceptance flows; verify correct redirect allow-list and email delivery.
 - [ ] Add MFA for privileged users and appropriate session expiry/re-authentication; verify session revocation.
-- [ ] Add a protected audit trail for access-sensitive actions, account changes, status changes, file downloads, exports and deletions.
+- [x] Add a protected audit trail for access-sensitive actions, account changes, status changes, file downloads, and expired-draft cleanup. (Exports and submitted-record deletions are not implemented yet; their audit events must accompany those features.)
 - [ ] Test unauthorized, deactivated and wrong-role users against all APIs, including direct requests and ID tampering.
+
+
+### Current verification (19 December 2026)
+
+- Live: the owner confirmed sign-in, quotation visibility, real PDF upload and authorized download, and sign-out. Multiple technical files and expired/invalid signed links still need live checks.
+- Automated: isolated server-handler tests exercise authentication, inactive/revoked accounts, role-based access and direct IDs; draft creation, missing/mismatched file metadata, repeated finalization, expired/incorrect tokens, and stale edits. A real Supabase transaction verified the audit trigger, real Auth session registration/revocation, denied self-demotion and invalid session IDs; all test changes were rolled back.
+- Staff security: six roles; HR-only recruitment access (plus administrators); TOTP for all staff before access to records; Secure HttpOnly SameSite=Strict cookie for up to one hour. Public Auth registration is disabled. Supabase TOTP is enabled and password-only sessions have a 15-minute verification limit. The current authorized account was promoted to administrator. Staff must re-sign in and enroll a TOTP authenticator themselves.
+- Staff emails: exact production callback is allow-listed in Supabase; invitation and recovery APIs/UI are implemented but intentionally disabled until SMTP delivery is configured and tested in Phase 3. No new vendor or paid plan was added. A real staging environment and end-to-end CV/contact tests remain outstanding.
+- The fictional site now warns users to submit only synthetic data. HU/EN privacy notice is printable and linked before submission; it is a demonstration notice, not a company-approved GDPR notice. The real controller identity, processing bases, retention and other required details must be completed and approved before actual personal data is collected.
+- Requested UX follow-ups: branded sign-out confirmation and custom bilingual month calendar with direct month entry and year navigation.
 
 ## Phase 3 — Notifications and lead operations (P1; security-sensitive parts P0)
 

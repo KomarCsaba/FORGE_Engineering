@@ -4,7 +4,7 @@ import { forgeRequest } from '../../../../utils/forgeSupabase'
 import { requireForgeStaff } from '../../../../utils/forgeStaff'
 
 export default defineEventHandler(async (event) => {
-  await requireForgeStaff(event)
+  await requireForgeStaff(event, { area: 'quotes', action: 'read' })
   const parsed = z.object({
     page: z.coerce.number().int().min(0).max(1000).default(0),
     status: z.enum(inquiryStatuses).optional(),

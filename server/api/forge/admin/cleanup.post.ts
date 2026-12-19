@@ -1,10 +1,10 @@
 import type { InquiryDocument } from '../../../../app/types/inquiries'
-import { requireForgeStaff } from '../../../utils/forgeStaff'
+import { auditStaff, requireForgeStaff } from '../../../utils/forgeStaff'
 import { forgeRequest, inquiryBucket, requireSameOrigin } from '../../../utils/forgeSupabase'
 
 export default defineEventHandler(async (event) => {
   requireSameOrigin(event)
-  await requireForgeStaff(event)
+  const staff = await requireForgeStaff(event, { admin: true })
   // Allow an extra hour for in-flight uploads after their signed URLs expire.
   const cutoff = new Date(Date.now() - 60 * 60 * 1000).toISOString()
   const query = new URLSearchParams({ state: 'eq.draft', expires_at: `lt.${cutoff}`, select: 'id,documents', limit: '50' })
@@ -19,5 +19,6 @@ export default defineEventHandler(async (event) => {
       removed += 1
     }
   }
+  await auditStaff(event, staff.id, 'draft_cleanup', 'drafts', null, { removed })
   return { removed }
 })

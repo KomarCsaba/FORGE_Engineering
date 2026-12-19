@@ -1,4 +1,117 @@
 {
+  "monthPicker": {
+    "open": "Hónapválasztó megnyitása",
+    "previous": "Előző év",
+    "next": "Következő év"
+  },
+  "privacy": {
+    "eyebrow": "ADATVÉDELEM",
+    "title": "Adatkezelési tájékoztató",
+    "intro": "Tájékoztatás a bemutató weboldal űrlapjain megadott és technikai adatok kezeléséről.",
+    "demo": "Ez egy fiktív portfólióoldal működő teszt-ajánlatkérő rendszerrel. Kizárólag mesterséges tesztadatokat használjon; valós személyes adatot vagy bizalmas dokumentumot ne adjon meg.",
+    "link": "Adatkezelési tájékoztató megtekintése",
+    "acknowledge": "Elolvastam az adatkezelési tájékoztatót, és tudomásul veszem az űrlapon megadott adatok kezelését.",
+    "print": "Nyomtatás / Mentés PDF-ként",
+    "gdpr": "Általános adatvédelmi rendelet (EU 2016/679)",
+    "authority": "Nemzeti Adatvédelmi és Információszabadság Hatóság (NAIH)",
+    "sections": {
+      "scope": {
+        "title": "1. A tájékoztató hatálya és az üzemeltető",
+        "body": "A FORGE Engineering fiktív koncepció, nem működő mérnöki vállalat. Ez az oldal a bemutatórendszer működését ismerteti. Éles indulás előtt meg kell nevezni a tényleges adatkezelőt, annak hivatalos nevét, címét, adatvédelmi elérhetőségét és szükség esetén adatvédelmi tisztviselőjét."
+      },
+      "data": {
+        "title": "2. A kezelt adatok köre",
+        "body": "Az ajánlatkérő űrlap projektadatokat, kapcsolattartói és cégadatokat, időpontokat, megjegyzéseket és feltöltött dokumentumokat fogadhat. A kapcsolatfelvételi és karrierűrlap jelenleg nem továbbít adatokat; éles változata kapcsolattartói adatokat, üzeneteket és opcionális önéletrajzokat fogadhat. A rendszer a munkatársi belépéshez szükséges sütiket, illetve a visszaélések korlátozásához kivonatolt hálózati azonosítókat használ."
+      },
+      "purpose": {
+        "title": "3. Az adatkezelés célja és jogalapja",
+        "body": "A jelenlegi cél a szoftver bemutatása és tesztelése mesterséges adatokkal. A tényleges üzemeltetőnek célonként kell meghatároznia a megfelelő jogalapot, például ajánlatkérés megválaszolásához, üzleti kapcsolattartáshoz vagy álláspályázatok kezeléséhez. A tájékoztató tudomásulvétele nem jelent általános hozzájárulást más célú adatkezeléshez."
+      },
+      "access": {
+        "title": "4. Tárhely és hozzáférés",
+        "body": "A weboldalt a Vercel szolgálja ki. Az adatbázist és a privát dokumentumtárolót a Supabase biztosítja; a projekt Frankfurtban, Németországban található. A beküldött adatokhoz csak megfelelő jogosultságú munkatársak férhetnek hozzá; a dokumentumok rövid ideig érvényes hivatkozással érhetők el. Éles indulás előtt ellenőrizni kell az adatfeldolgozói szerződéseket, az esetleges nemzetközi adattovábbítást és annak garanciáit."
+      },
+      "retention": {
+        "title": "5. Megőrzés és törlés",
+        "body": "Az átmeneti feltöltések és befejezetlen piszkozatok lejárnak, és rendszergazda törölheti őket. A beküldött tesztrekordok jogosult törlésig megmaradnak. Még nincs elfogadott vállalati megőrzési szabályzat; éles indulás előtt minden adatkategóriára megőrzési időt és törlési eljárást kell meghatározni."
+      },
+      "rights": {
+        "title": "6. Az érintettek jogai",
+        "body": "A GDPR alkalmazása esetén az érintettet a körülményektől függően megilletheti a hozzáférés, helyesbítés, törlés, korlátozás, adathordozhatóság és tiltakozás joga. Hozzájáruláson alapuló adatkezelésnél a hozzájárulás visszavonható. Panasz tehető az illetékes felügyeleti hatóságnál, Magyarországon a NAIH-nál. A tényleges adatkezelőnek működő elérhetőséget kell biztosítania e kérelmekhez."
+      },
+      "launch": {
+        "title": "7. Éles indulás előtt",
+        "body": "Ez bemutató tájékoztató, nem jóváhagyott dokumentum valódi ügyfelek vagy álláspályázók adataihoz. A vállalatnak meg kell határoznia az adatkezelő adatait, elérhetőségét, a célokat és jogalapokat, címzetteket, adattovábbítást, megőrzést, kötelező adatokat és az esetleges automatizált döntéshozatalt, majd jóvá kell hagynia és közzétennie a végleges tájékoztatót."
+      }
+    }
+  },
+  "logout": {
+    "title": "Kijelentkezés",
+    "message": "Biztosan kijelentkezik a munkatársi felületről?",
+    "cancel": "Mégse",
+    "confirm": "Kijelentkezés"
+  },
+  "staffSecurity": {
+    "mfaTitle": "Fiókbiztonság",
+    "mfaActive": "A bejelentkezést kétlépcsős hitelesítés védi.",
+    "mfaRequired": "A céges adatok eléréséhez igazolja magát a hitelesítő alkalmazással.",
+    "authenticator": "Hitelesítő {number}",
+    "remove": "Eltávolítás",
+    "setupAuthenticator": "Hitelesítő beállítása",
+    "setupInstructions": "A hitelesítő alkalmazásban hozzon létre FORGE néven időalapú (TOTP) fiókot. Adja meg ezt a kulcsot, majd írja be a hatjegyű kódot.",
+    "secretWarning": "A kulcsot tartsa titokban. Senkivel ne ossza meg.",
+    "chooseAuthenticator": "Hitelesítő",
+    "code": "Hatjegyű kód",
+    "verify": "Hitelesítés",
+    "mfaError": "A hitelesítő kezelése sikertelen. Próbálja újra.",
+    "codeError": "A kód ellenőrzése sikertelen. Ellenőrizze a hitelesítőt, majd próbálja újra.",
+    "removeConfirm": "Eltávolítja ezt a hitelesítőt? Legalább egy ellenőrzött hitelesítőt meg kell tartani.",
+    "revokeConfirm": "Kijelentkezik minden eszközről, erről is?",
+    "revokeAll": "Kijelentkezés minden eszközről",
+    "revokeHint": "A munkatársi munkamenetek legfeljebb egy óráig érvényesek.",
+    "management": "Munkatársak kezelése",
+    "security": "Biztonság",
+    "staff": "Munkatársi fiókok",
+    "audit": "Eseménynapló",
+    "invite": "Munkatárs meghívása",
+    "inviteHint": "A meghívókhoz beállított és ellenőrzött e-mail-szolgáltatás szükséges.",
+    "role": "Jogosultság",
+    "active": "Aktív",
+    "self": "Saját fiók",
+    "confirmed": "Megerősítve",
+    "pendingInvite": "Függő meghívás",
+    "changeConfirm": "Menti a jogosultságokat? A munkatárs jelenlegi munkamenetei megszűnnek.",
+    "staffSaved": "A jogosultságok mentve.",
+    "inviteConfirm": "Meghívó küldése erre a címre: {email}?",
+    "invited": "Meghívó elküldve.",
+    "emailDisabled": "A munkatársi e-mail-küldés még nincs beállítva. Keresse a rendszergazdát.",
+    "forgotPassword": "Elfelejtette jelszavát?",
+    "sendRecovery": "Jelszó-visszaállítás kérése",
+    "recoverySent": "Jogosult fiók esetén jelszó-visszaállító e-mailt küldünk.",
+    "roles": {
+      "admin": "Rendszergazda",
+      "sales": "Értékesítés",
+      "engineering": "Mérnökség",
+      "hr": "Humánerőforrás",
+      "editor": "Tartalomszerkesztő",
+      "viewer": "Csak olvasás"
+    },
+    "actions": {
+      "signed_in": "Bejelentkezés",
+      "signed_out": "Kijelentkezés",
+      "mfa_enrollment_started": "Hitelesítő beállításának indítása",
+      "mfa_verified": "Hitelesítő ellenőrizve",
+      "mfa_factor_removed": "Hitelesítő eltávolítva",
+      "sessions_revoked": "Munkamenetek visszavonva",
+      "staff_invited": "Munkatárs meghívva",
+      "staff_changed": "Jogosultságok módosítva",
+      "password_changed": "Jelszó módosítva",
+      "record_updated": "Rekord módosítva",
+      "document_download": "Letöltési hivatkozás kiadva",
+      "draft_cleanup": "Lejárt piszkozatok törölve"
+    },
+    "testingDisclaimer": "Bemutató rendszer: kizárólag mesterséges tesztadatokat küldjön be. Ne töltsön fel személyes, bizalmas vagy üzleti titkot tartalmazó dokumentumokat."
+  },
   "submissions": {
     "contactTitle": "Kapcsolatfelvétel",
     "contactSubtitle": "Küldje el üzenetét csapatunknak áttekintésre.",

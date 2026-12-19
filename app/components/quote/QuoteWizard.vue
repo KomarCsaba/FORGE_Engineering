@@ -473,13 +473,7 @@ function getFieldError(field: string): string | null {
               <label for="quote-start-month" class="block font-mono-tech text-xs uppercase tracking-wider text-[#D4D5D0] mb-1.5">
                 {{ t('quote.fields.plannedStart') }} *
               </label>
-              <input
-                id="quote-start-month"
-                v-model="quoteStore.selection.plannedStart"
-                type="month"
-                class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm font-mono-tech focus:border-[#FF641E]"
-                @input="quoteStore.clearFieldError('plannedStart')"
-              >
+              <QuoteMonthPicker id="quote-start-month" v-model="quoteStore.selection.plannedStart" :invalid="!!getFieldError('plannedStart')" @update:model-value="quoteStore.clearFieldError('plannedStart')" />
               <p v-if="getFieldError('plannedStart')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('plannedStart') }}
               </p>
@@ -489,13 +483,7 @@ function getFieldError(field: string): string | null {
               <label for="quote-end-month" class="block font-mono-tech text-xs uppercase tracking-wider text-[#D4D5D0] mb-1.5">
                 {{ t('quote.fields.targetCompletion') }} *
               </label>
-              <input
-                id="quote-end-month"
-                v-model="quoteStore.selection.targetCompletion"
-                type="month"
-                class="w-full px-3.5 py-2.5 bg-[#17191C] border border-[#383D43] text-[#F5F5F2] text-sm font-mono-tech focus:border-[#FF641E]"
-                @input="quoteStore.clearFieldError('targetCompletion')"
-              >
+              <QuoteMonthPicker id="quote-end-month" v-model="quoteStore.selection.targetCompletion" :invalid="!!getFieldError('targetCompletion')" @update:model-value="quoteStore.clearFieldError('targetCompletion')" />
               <p v-if="getFieldError('targetCompletion')" class="mt-1 text-xs text-[#FF8A52] font-mono-tech">
                 {{ getFieldError('targetCompletion') }}
               </p>
@@ -866,8 +854,9 @@ function getFieldError(field: string): string | null {
           </div>
           <label v-if="live" class="flex items-start gap-3 p-4 border border-[#383D43] text-sm text-[#D4D5D0]">
             <input v-model="acknowledged" type="checkbox" class="mt-1 accent-[#FF641E]">
-            <span>{{ t('inquiryLive.acknowledgement') }}</span>
+            <span>{{ t('privacy.acknowledge') }}</span>
           </label>
+          <NuxtLink v-if="live" :to="localePath('/privacy')" target="_blank" rel="noopener noreferrer" class="inline-block text-[#FF8A52] underline text-sm">{{ t('privacy.link') }}</NuxtLink>
         </div>
 
         <!-- 8. LÉPÉS: DEMONSTRÁCIÓS VISSZAIGAZOLÁS -->

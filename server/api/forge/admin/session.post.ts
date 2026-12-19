@@ -1,6 +1,6 @@
 import { staffLoginSchema } from '../../../../app/utils/inquirySchema'
 import { forgeRequest, requireSameOrigin, takeForgeRateLimit } from '../../../utils/forgeSupabase'
-import { setForgeStaffCookie, verifyForgeStaff } from '../../../utils/forgeStaff'
+import { auditStaff, inspectForgeStaff, publicStaff, setForgeStaffCookie } from '../../../utils/forgeStaff'
 
 export default defineEventHandler(async (event) => {
   requireSameOrigin(event)
@@ -11,7 +11,8 @@ export default defineEventHandler(async (event) => {
     '/auth/v1/token?grant_type=password', {
       method: 'POST', body: result.data, publicKey: true, allowAuthError: true,
     })
-  const staff = await verifyForgeStaff(event, session.access_token)
+  const staff = await inspectForgeStaff(event, session.access_token, true)
+  await auditStaff(event, staff.id, 'signed_in', 'session', staff.sessionId)
   setForgeStaffCookie(event, session.access_token, session.expires_in)
-  return staff
+  return publicStaff(staff)
 })

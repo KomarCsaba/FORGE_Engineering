@@ -214,7 +214,8 @@ async function handleSubmit() {
               </p>
             </div>
 
-            <label v-if="live" class="flex gap-2 items-start text-sm"><input v-model="acknowledged" type="checkbox" required class="mt-1">{{ t('submissions.acknowledgement') }}</label>
+            <label v-if="live" class="flex gap-2 items-start text-sm"><input v-model="acknowledged" type="checkbox" required class="mt-1">{{ t('privacy.acknowledge') }}</label>
+            <NuxtLink v-if="live" :to="localePath('/privacy')" target="_blank" rel="noopener noreferrer" class="text-[#FF8A52] text-sm underline">{{ t('privacy.link') }}</NuxtLink>
             <p v-if="error" role="alert" class="text-sm text-[#9E3304]">{{ t(error) }}</p>
             <button type="submit" :disabled="busy" class="forge-btn-primary disabled:opacity-50">
               {{ t(busy ? 'submissions.sending' : live ? 'submissions.send' : 'contactPage.formSubmit') }}

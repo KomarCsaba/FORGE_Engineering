@@ -10,6 +10,7 @@ import { careerFormSchema, cvSchema } from '~/utils/submissionSchema'
  * keresőmotorokból tiltott (noindex) állapotban és adatgyűjtés nélküli jelentkezési demóval.
  */
 const { locale, t } = useI18n()
+const localePath = useLocalePath()
 const currentLocale = computed<LocaleCode>(() => (locale.value === 'en' ? 'en' : 'hu'))
 const config = useRuntimeConfig()
 const live = computed(() => String(config.public.inquiriesEnabled) === 'true' && String(config.public.careersEnabled) === 'true')
@@ -310,7 +311,8 @@ onUnmounted(() => {
               <label class="block text-sm text-[#F5F5F2]">{{ t('quote.contact.phone') }}<input v-model="application.phone" type="tel" autocomplete="tel" maxlength="24" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5"></label>
               <label class="block text-sm text-[#F5F5F2]">{{ t('submissions.coverMessage') }} *<textarea v-model="application.message" required minlength="8" maxlength="5000" rows="3" class="mt-1 block w-full bg-[#17191C] border border-[#383D43] p-2.5" /></label>
               <label class="block text-sm text-[#F5F5F2]">{{ t('submissions.cv') }}<input type="file" accept=".pdf,application/pdf" class="mt-1 block w-full text-sm" @change="selectCv"></label>
-              <label class="flex items-start gap-2 text-sm text-[#D4D5D0]"><input v-model="acknowledged" required type="checkbox" class="mt-1">{{ t('submissions.acknowledgement') }}</label>
+              <label class="flex items-start gap-2 text-sm text-[#D4D5D0]"><input v-model="acknowledged" required type="checkbox" class="mt-1">{{ t('privacy.acknowledge') }}</label>
+                  <NuxtLink :to="localePath('/privacy')" target="_blank" rel="noopener noreferrer" class="text-[#FF8A52] text-sm underline">{{ t('privacy.link') }}</NuxtLink>
               <p v-if="error" role="alert" class="text-sm text-[#FF8A52]">{{ t(error) }}</p>
               <button type="submit" :disabled="busy" class="forge-btn-primary w-full disabled:opacity-50">{{ t(busy ? 'submissions.sending' : 'submissions.send') }}</button>
             </fieldset>

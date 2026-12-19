@@ -1,3 +1,3 @@
-import { requireForgeStaff } from '../../../utils/forgeStaff'
+import { publicStaff, requireForgeStaff } from '../../../utils/forgeStaff'
 
-export default defineEventHandler(event => requireForgeStaff(event))
+export default defineEventHandler(async event => publicStaff(await requireForgeStaff(event, { pendingMfa: true })))

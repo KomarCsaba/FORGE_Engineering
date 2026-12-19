@@ -1,4 +1,117 @@
 {
+  "monthPicker": {
+    "open": "Open month calendar",
+    "previous": "Previous year",
+    "next": "Next year"
+  },
+  "privacy": {
+    "eyebrow": "DATA PROTECTION",
+    "title": "Privacy notice",
+    "intro": "Information about how submissions and technical data are handled on this demonstration website.",
+    "demo": "This is a fictional portfolio website with a live test quotation backend. Use only synthetic information; do not enter real personal data or confidential files.",
+    "link": "Read the privacy notice",
+    "acknowledge": "I have read the privacy notice and understand how this submission is handled.",
+    "print": "Print / Save as PDF",
+    "gdpr": "General Data Protection Regulation (EU 2016/679)",
+    "authority": "Hungarian data protection authority (NAIH)",
+    "sections": {
+      "scope": {
+        "title": "1. Scope and operator",
+        "body": "FORGE Engineering is a fictional concept, not an operating engineering company. This page describes the demonstration system. Before a real launch, an actual controller must be identified, with its legal name, address, privacy contact and, where applicable, its data protection officer."
+      },
+      "data": {
+        "title": "2. Information processed",
+        "body": "The quotation form can receive project specifications, company and contact details, dates, notes and document uploads. The contact and career forms are currently non-transmitting demos; their live versions can receive contact details, messages and optional CVs. The system also uses essential staff session cookies and hashed network identifiers to help prevent abuse."
+      },
+      "purpose": {
+        "title": "3. Purpose and legal basis",
+        "body": "The current purpose is to demonstrate and test the software using synthetic data. A real operator must specify the lawful basis for each purpose, such as responding to a quotation request, handling business correspondence or reviewing applications. Acknowledging this notice is not blanket consent to unrelated processing."
+      },
+      "access": {
+        "title": "4. Hosting and access",
+        "body": "The site is hosted on Vercel. The database and private document storage are provided by Supabase, with the project located in Frankfurt, Germany. Access to submitted records is limited to authorized staff according to role; files are available through short-lived links. A real controller must verify processor arrangements, any international transfers and safeguards before launch."
+      },
+      "retention": {
+        "title": "5. Retention and deletion",
+        "body": "Temporary uploads and unfinished drafts expire and can be cleaned up by an administrator. Submitted test records remain until authorized removal. No real-company retention policy has been adopted; before production launch, defined retention periods and deletion procedures are required for every category of data."
+      },
+      "rights": {
+        "title": "6. Your rights",
+        "body": "Where the GDPR applies, individuals may have rights of access, correction, erasure, restriction, portability and objection, as applicable. Consent, where used, can be withdrawn. A complaint may be made to the competent supervisory authority, including NAIH in Hungary. The final controller must provide a working privacy contact for these requests."
+      },
+      "launch": {
+        "title": "7. Before a company goes live",
+        "body": "This is a demonstration notice, not an approved notice for real customer or applicant data. The company must confirm its identity, contact channels, specific purposes and lawful bases, recipients, transfers, retention, mandatory information and any automated decision-making, then approve and publish its own completed notice."
+      }
+    }
+  },
+  "logout": {
+    "title": "Sign out?",
+    "message": "Are you sure you want to sign out of the staff dashboard?",
+    "cancel": "Cancel",
+    "confirm": "Sign out"
+  },
+  "staffSecurity": {
+    "mfaTitle": "Account security",
+    "mfaActive": "Your sign-in is protected by two-factor authentication.",
+    "mfaRequired": "Verify your authenticator before accessing company information.",
+    "authenticator": "Authenticator {number}",
+    "remove": "Remove",
+    "setupAuthenticator": "Set up authenticator",
+    "setupInstructions": "In your authenticator app, add a time-based (TOTP) account named FORGE. Enter this setup key, then type the six-digit code.",
+    "secretWarning": "Keep this key private. Never share it, including with support.",
+    "chooseAuthenticator": "Authenticator",
+    "code": "Six-digit code",
+    "verify": "Verify",
+    "mfaError": "Unable to manage your authenticator. Try again.",
+    "codeError": "The code could not be verified. Check your authenticator and try again.",
+    "removeConfirm": "Remove this authenticator? Keep at least one verified authenticator.",
+    "revokeConfirm": "Sign out every session, including this one?",
+    "revokeAll": "Sign out all devices",
+    "revokeHint": "Staff sessions expire after at most one hour.",
+    "management": "Staff management",
+    "security": "Security",
+    "staff": "Staff accounts",
+    "audit": "Audit log",
+    "invite": "Invite staff member",
+    "inviteHint": "Email invitations require a configured and verified staff email service.",
+    "role": "Role",
+    "active": "Active",
+    "self": "Your account",
+    "confirmed": "Confirmed",
+    "pendingInvite": "Pending invitation",
+    "changeConfirm": "Save these permissions? This will revoke the staff member’s existing sessions.",
+    "staffSaved": "Staff permissions saved.",
+    "inviteConfirm": "Send an invitation to {email}?",
+    "invited": "Invitation sent.",
+    "emailDisabled": "Staff email delivery is not configured yet. Contact an administrator.",
+    "forgotPassword": "Forgot your password?",
+    "sendRecovery": "Request password reset",
+    "recoverySent": "If the account is eligible, a password reset email will be sent.",
+    "roles": {
+      "admin": "Administrator",
+      "sales": "Sales",
+      "engineering": "Engineering",
+      "hr": "Human resources",
+      "editor": "Content editor",
+      "viewer": "Read-only"
+    },
+    "actions": {
+      "signed_in": "Signed in",
+      "signed_out": "Signed out",
+      "mfa_enrollment_started": "Authenticator enrollment started",
+      "mfa_verified": "Authenticator verified",
+      "mfa_factor_removed": "Authenticator removed",
+      "sessions_revoked": "Sessions revoked",
+      "staff_invited": "Staff invited",
+      "staff_changed": "Staff permissions changed",
+      "password_changed": "Password changed",
+      "record_updated": "Record updated",
+      "document_download": "Document download link issued",
+      "draft_cleanup": "Expired drafts cleaned up"
+    },
+    "testingDisclaimer": "Demonstration backend: submit synthetic test data only. Do not upload personal, confidential or proprietary documents."
+  },
   "submissions": {
     "contactTitle": "Contact us",
     "contactSubtitle": "Send your message to our team for review.",

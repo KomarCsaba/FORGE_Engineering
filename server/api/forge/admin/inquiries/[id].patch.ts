@@ -6,7 +6,7 @@ import { forgeRequest, requireSameOrigin } from '../../../../utils/forgeSupabase
 
 export default defineEventHandler(async (event) => {
   requireSameOrigin(event)
-  const staff = await requireForgeStaff(event)
+  const staff = await requireForgeStaff(event, { area: 'quotes', action: 'update' })
   const id = z.string().uuid().safeParse(getRouterParam(event, 'id'))
   const update = staffUpdateSchema.safeParse(await readBody(event))
   if (!id.success || !update.success) throw createError({ statusCode: 400, statusMessage: 'Invalid update' })

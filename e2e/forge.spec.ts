@@ -139,7 +139,11 @@ test.describe('FORGE Engineering E2E & Accessibility', () => {
     await expect(page.getByText(/tervezett kezdés után kell lennie/i)).toBeVisible()
 
     // Helyes dátum megadása
-    await page.fill('#quote-end-month', '2028-04')
+    await page.locator('#quote-end-month').locator('..').getByRole('button').click()
+    await expect(page.locator('#quote-end-month-calendar')).toBeVisible()
+    await page.getByRole('button', { name: 'Következő év' }).click()
+    await page.getByRole('button', { name: 'április 2028' }).click()
+    await expect(page.locator('#quote-end-month')).toHaveValue('2028-04')
     await page.getByRole('button', { name: /Tovább a következő lépésre/i }).click()
 
     // 4. lépés – Előkészítettség

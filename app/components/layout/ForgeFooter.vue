@@ -129,6 +129,7 @@ const currentLocale = computed(() => (locale.value === 'en' ? 'en' : 'hu'))
         <div class="lg:col-span-3 lg:text-right font-mono-tech text-xs text-[#A2A8B0] uppercase">
           <p>FORGE ENGINEERING CONCEPT</p>
           <p class="mt-1">PORTFOLIO REFERENCE // NUXT + VUE 3</p>
+          <NuxtLink :to="localePath('/privacy')" class="mt-3 inline-block normal-case text-[#FF8A52] underline">{{ t('privacy.title') }}</NuxtLink>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 import { ArrowDownToLine, ArrowLeft, ArrowRight, LogOut, RefreshCw, ShieldCheck } from '@lucide/vue'
 import { inquiryStatuses, type InquiryRecord, type InquiryStatus } from '~/types/inquiries'
 import { formatFileSize, formatAreaSqm } from '~/utils/formatting'
+import { canAccessStaffArea, type StaffSession, type StaffArea } from '~/types/staff'
 
 definePageMeta({ layout: false })
 const { locale, t } = useI18n()
@@ -12,8 +13,20 @@ const enabled = computed(() => String(config.public.inquiriesEnabled) === 'true'
 const language = computed(() => locale.value === 'hu' ? 'hu' : 'en')
 useForgeSeo(() => ({ title: t('inquiryAdmin.title'), description: t('inquiryAdmin.title'), forceNoIndex: true }))
 
-const staff = ref<{ id: string; email: string } | null>(null)
-const inbox = ref<'quotes' | 'contact' | 'career'>('quotes')
+const staff = ref<StaffSession | null>(null)
+type StaffTab = StaffArea | 'security' | 'management'
+const inbox = ref<StaffTab>('quotes')
+const availableTabs = computed<StaffTab[]>(() => {
+  if (!staff.value?.mfaVerified) return []
+  const areas = (['quotes', 'contact', 'career'] as const).filter(area => canAccessStaffArea(staff.value!.role, area, 'read'))
+  return [...areas, ...(staff.value.role === 'admin' ? ['management' as const] : []), 'security']
+})
+function allowed(area: StaffArea, action: 'read' | 'update' | 'download') { return !!staff.value?.mfaVerified && canAccessStaffArea(staff.value.role, area, action) }
+function tabLabel(item: StaffTab) { return item === 'quotes' ? 'inquiryAdmin.inquiries' : item === 'contact' ? 'submissions.contactInbox' : item === 'career' ? 'submissions.careerInbox' : item === 'management' ? 'staffSecurity.management' : 'staffSecurity.security' }
+const recovery = ref(false)
+const signOutDialog = ref<HTMLDialogElement | null>(null)
+function confirmSignOut() { signOutDialog.value?.showModal() }
+async function finishSignOut() { signOutDialog.value?.close(); await signOut() }
 const email = ref('')
 const password = ref('')
 const checking = ref(true)
@@ -64,7 +77,7 @@ function chooseRecord(record: InquiryRecord) {
 }
 
 async function loadRecords() {
-  if (busy.value) return
+  if (busy.value || !allowed('quotes', 'read')) return
   busy.value = true
   errorKey.value = ''
   try {
@@ -84,12 +97,30 @@ async function signIn() {
   errorKey.value = ''
   busy.value = true
   try {
-    staff.value = await $fetch('/api/forge/admin/session', {
+    staff.value = await $fetch<StaffSession>('/api/forge/admin/session', {
       method: 'POST', body: { email: email.value, password: password.value },
     })
     password.value = ''
-  } catch (error) { handleError(error) } finally { busy.value = false }
-  if (staff.value) await loadRecords()
+  } catch (error) { handleError(error) } finally { password.value = ''; busy.value = false }
+  if (staff.value) await selectInitialTab()
+}
+
+async function selectInitialTab() {
+  if (!staff.value?.mfaVerified) return
+  inbox.value = availableTabs.value[0] || 'security'
+  if (inbox.value === 'quotes') await loadRecords()
+}
+async function updateStaff(value: StaffSession) {
+  const justVerified = !staff.value?.mfaVerified && value.mfaVerified
+  staff.value = value
+  if (justVerified) await selectInitialTab()
+}
+async function requestRecovery() {
+  if (busy.value) return
+  busy.value = true; errorKey.value = ''; message.value = ''
+  try { await $fetch('/api/forge/admin/recovery/request', { method: 'POST', body: { email: email.value } }); message.value = t('staffSecurity.recoverySent') }
+  catch (error) { errorKey.value = (error as { statusCode?: number }).statusCode === 503 ? 'staffSecurity.emailDisabled' : 'inquiryAdmin.requestError' }
+  finally { busy.value = false }
 }
 
 async function signOut() {
@@ -103,7 +134,7 @@ async function signOut() {
 }
 
 async function save() {
-  if (!selected.value || busy.value) return
+  if (!selected.value || busy.value || !allowed('quotes', 'update')) return
   busy.value = true
   errorKey.value = ''
   message.value = ''
@@ -120,7 +151,7 @@ async function save() {
 }
 
 async function download(id: string) {
-  if (!selected.value || busy.value) return
+  if (!selected.value || busy.value || !allowed('quotes', 'download')) return
   busy.value = true
   errorKey.value = ''
   try {
@@ -130,7 +161,7 @@ async function download(id: string) {
 }
 
 async function cleanup() {
-  if (busy.value || !window.confirm(t('inquiryAdmin.cleanupConfirm'))) return
+  if (staff.value?.role !== 'admin' || busy.value || !window.confirm(t('inquiryAdmin.cleanupConfirm'))) return
   busy.value = true
   errorKey.value = ''
   try {
@@ -156,8 +187,8 @@ function dateLabel(value: string) {
 onMounted(async () => {
   if (!enabled.value) { checking.value = false; return }
   try {
-    staff.value = await $fetch('/api/forge/admin/session')
-    await loadRecords()
+    staff.value = await $fetch<StaffSession>('/api/forge/admin/session')
+    await selectInitialTab()
   } catch (error) {
     if ((error as { statusCode?: number }).statusCode !== 401) handleError(error)
   } finally { checking.value = false }
@@ -175,12 +206,18 @@ onMounted(async () => {
         <div class="flex items-center gap-3 text-xs">
           <NuxtLink :to="switchLocalePath('hu')" class="px-2 py-1 border border-[#383D43]" :class="language === 'hu' ? 'bg-[#F5F5F2] text-[#17191C]' : ''">HU</NuxtLink>
           <NuxtLink :to="switchLocalePath('en')" class="px-2 py-1 border border-[#383D43]" :class="language === 'en' ? 'bg-[#F5F5F2] text-[#17191C]' : ''">EN</NuxtLink>
-          <button v-if="staff" type="button" class="inline-flex items-center gap-2 text-[#D4D5D0] hover:text-[#FF641E]" @click="signOut">
+          <button v-if="staff" type="button" class="inline-flex items-center gap-2 text-[#D4D5D0] hover:text-[#FF641E]" @click="confirmSignOut">
             <LogOut class="w-4 h-4" aria-hidden="true" />{{ t('inquiryAdmin.signOut') }}
           </button>
         </div>
       </div>
     </header>
+
+    <dialog ref="signOutDialog" aria-labelledby="signout-title" class="m-auto w-[min(90vw,420px)] bg-[#22252A] border border-[#555B63] text-[#F5F5F2] p-6 backdrop:bg-black/70">
+      <h2 id="signout-title" class="font-display text-3xl font-bold mb-3">{{ t('logout.title') }}</h2>
+      <p class="text-sm text-[#D4D5D0] mb-6">{{ t('logout.message') }}</p>
+      <div class="flex flex-wrap justify-end gap-3"><button type="button" autofocus class="forge-btn-secondary-dark" @click="signOutDialog?.close()">{{ t('logout.cancel') }}</button><button type="button" class="forge-btn-primary" @click="finishSignOut">{{ t('logout.confirm') }}</button></div>
+    </dialog>
 
     <main id="main-content" class="max-w-[1600px] mx-auto px-5 lg:px-10 py-10 lg:py-14">
       <div v-if="!enabled || checking || !staff" class="max-w-lg mx-auto mt-10 border border-[#383D43] bg-[#22252A] p-6 sm:p-9">
@@ -188,29 +225,33 @@ onMounted(async () => {
         <h1 class="font-display text-4xl font-bold uppercase mb-3">{{ t('inquiryAdmin.title') }}</h1>
         <p v-if="!enabled" class="text-[#A2A8B0] text-sm">{{ t('inquiryAdmin.disabled') }}</p>
         <p v-else-if="checking" role="status" class="text-sm">{{ t('inquiryAdmin.loading') }}</p>
-        <form v-else class="space-y-5" @submit.prevent="signIn">
+        <form v-else class="space-y-5" @submit.prevent="recovery ? requestRecovery() : signIn()">
           <p class="text-sm text-[#A2A8B0]">{{ t('inquiryAdmin.loginHint') }}</p>
           <label class="block text-xs font-mono-tech uppercase">
             {{ t('inquiryAdmin.email') }}
             <input v-model="email" type="email" required autocomplete="username" maxlength="254" class="mt-2 w-full bg-[#17191C] border border-[#383D43] p-3 text-sm normal-case">
           </label>
-          <label class="block text-xs font-mono-tech uppercase">
+          <label v-if="!recovery" class="block text-xs font-mono-tech uppercase">
             {{ t('inquiryAdmin.password') }}
             <input v-model="password" type="password" required autocomplete="current-password" maxlength="1024" class="mt-2 w-full bg-[#17191C] border border-[#383D43] p-3 text-sm normal-case">
           </label>
-          <button type="submit" class="forge-btn-primary w-full disabled:opacity-50" :disabled="busy">{{ t(busy ? 'inquiryAdmin.loading' : 'inquiryAdmin.signIn') }}</button>
+          <button type="submit" class="forge-btn-primary w-full disabled:opacity-50" :disabled="busy">{{ t(busy ? 'inquiryAdmin.loading' : recovery ? 'staffSecurity.sendRecovery' : 'inquiryAdmin.signIn') }}</button>
+          <button type="button" class="text-[#FF8A52] text-sm underline" @click="recovery = !recovery; errorKey = ''; message = ''; password = ''">{{ t(recovery ? 'inquiryAdmin.signIn' : 'staffSecurity.forgotPassword') }}</button>
         </form>
         <p v-if="errorKey" role="alert" class="mt-4 p-3 border border-[#FF641E] text-[#FF8A52] text-sm">{{ t(errorKey) }}</p>
+        <p v-if="message" role="status" class="mt-4 text-sm text-[#9CE3B9]">{{ message }}</p>
       </div>
+
+      <AdminStaffMfa v-else-if="!staff.mfaVerified" :staff="staff" class="mx-auto" @updated="updateStaff" @signed-out="clearStaff" />
 
       <div v-else class="space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#383D43] pb-5">
           <div>
-            <p class="text-xs font-mono-tech text-[#A2A8B0] mb-2">{{ staff.email }}</p>
+            <p class="text-xs font-mono-tech text-[#A2A8B0] mb-2">{{ staff.email }} · {{ t(`staffSecurity.roles.${staff.role}`) }}</p>
             <h1 class="text-4xl sm:text-5xl font-display font-bold uppercase">{{ t('inquiryAdmin.title') }}</h1>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <button type="button" :disabled="busy" class="forge-btn-secondary-dark !py-2 !px-3 disabled:opacity-50" @click="cleanup">{{ t('inquiryAdmin.cleanup') }}</button>
+            <button v-if="staff.role === 'admin'" type="button" :disabled="busy" class="forge-btn-secondary-dark !py-2 !px-3 disabled:opacity-50" @click="cleanup">{{ t('inquiryAdmin.cleanup') }}</button>
             <button v-if="inbox === 'quotes'" type="button" :disabled="busy" class="forge-btn-secondary-dark !py-2 !px-3 disabled:opacity-50" @click="loadRecords">
               <RefreshCw class="w-4 h-4" aria-hidden="true" />{{ t('inquiryAdmin.refresh') }}
             </button>
@@ -219,10 +260,12 @@ onMounted(async () => {
         <p v-if="errorKey" role="alert" class="p-3 border border-[#FF641E] text-[#FF8A52]">{{ t(errorKey) }}</p>
         <p v-if="message" role="status" class="p-3 border border-[#74C799] text-[#9CE3B9]">{{ message }}</p>
         <nav :aria-label="t('submissions.inboxes')" class="flex flex-wrap gap-2">
-          <button v-for="item in (['quotes', 'contact', 'career'] as const)" :key="item" type="button" :aria-pressed="inbox === item" :disabled="busy" class="px-4 py-2 border font-mono-tech text-xs uppercase" :class="inbox === item ? 'bg-[#FF641E] border-[#FF641E] text-[#17191C]' : 'border-[#383D43] text-[#F5F5F2]'" @click="inbox = item">{{ t(item === 'quotes' ? 'inquiryAdmin.inquiries' : item === 'contact' ? 'submissions.contactInbox' : 'submissions.careerInbox') }}</button>
+          <button v-for="item in availableTabs" :key="item" type="button" :aria-pressed="inbox === item" :disabled="busy" class="px-4 py-2 border font-mono-tech text-xs uppercase" :class="inbox === item ? 'bg-[#FF641E] border-[#FF641E] text-[#17191C]' : 'border-[#383D43] text-[#F5F5F2]'" @click="inbox = item">{{ t(tabLabel(item)) }}</button>
         </nav>
-        <AdminSubmissionInbox v-if="inbox !== 'quotes'" :key="inbox" :kind="inbox" @unauthorized="clearStaff" />
-        <div v-else class="grid lg:grid-cols-12 gap-6 items-start">
+        <AdminStaffMfa v-if="inbox === 'security'" :staff="staff" @updated="updateStaff" @signed-out="clearStaff" />
+        <AdminStaffManagement v-else-if="inbox === 'management' && staff.role === 'admin'" :user-id="staff.id" />
+        <AdminSubmissionInbox v-else-if="inbox === 'contact' || inbox === 'career'" :key="inbox" :kind="inbox" :can-update="allowed(inbox, 'update')" :can-download="allowed(inbox, 'download')" @unauthorized="clearStaff" />
+        <div v-else-if="inbox === 'quotes' && allowed('quotes', 'read')" class="grid lg:grid-cols-12 gap-6 items-start">
           <section aria-label="Inquiries" class="lg:col-span-6 xl:col-span-5 border border-[#383D43] bg-[#22252A]">
             <div class="p-4 border-b border-[#383D43] flex flex-wrap items-center justify-between gap-3">
               <h2 class="font-display text-2xl font-bold">{{ t('inquiryAdmin.inquiries') }}</h2>
@@ -286,12 +329,12 @@ onMounted(async () => {
                   <ul class="space-y-2">
                     <li v-for="doc in selected.documents" :key="doc.id" class="flex items-center justify-between gap-3 border border-[#383D43] p-3">
                       <span class="min-w-0 text-sm break-all">{{ doc.name }} <span class="block text-xs text-[#A2A8B0]">{{ formatFileSize(doc.sizeBytes, language) }}</span></span>
-                      <button type="button" class="shrink-0 border border-[#383D43] p-2 hover:border-[#FF641E]" :disabled="busy" :aria-label="`${t('inquiryAdmin.download')} ${doc.name}`" @click="download(doc.id)"><ArrowDownToLine class="w-4 h-4" /></button>
+                      <button v-if="allowed('quotes', 'download')" type="button" class="shrink-0 border border-[#383D43] p-2 hover:border-[#FF641E]" :disabled="busy" :aria-label="`${t('inquiryAdmin.download')} ${doc.name}`" @click="download(doc.id)"><ArrowDownToLine class="w-4 h-4" /></button>
                     </li>
                   </ul>
                 </template>
               </div>
-              <form class="space-y-4 border-t border-[#383D43] pt-5" @submit.prevent="save">
+              <form v-if="allowed('quotes', 'update')" class="space-y-4 border-t border-[#383D43] pt-5" @submit.prevent="save">
                 <label class="block text-xs font-mono-tech uppercase">
                   {{ t('inquiryAdmin.status') }}
                   <select v-model="selectedStatus" class="mt-2 w-full bg-[#17191C] border border-[#383D43] p-3 text-sm" :disabled="busy">
